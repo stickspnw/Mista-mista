@@ -89,9 +89,13 @@
     }
     #err-banner {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50;
+      background: rgba(30, 41, 59, 0.95); color: #fde68a;
+      border: 1px solid #f59e0b; border-radius: 10px; padding: 10px;
+      font-size: 12px; display: block; word-break: break-word;
+    }
+    #err-banner.is-error {
       background: rgba(127, 29, 29, 0.95); color: #fecaca;
-      border: 1px solid #f87171; border-radius: 10px; padding: 10px;
-      font-size: 12px; display: none; word-break: break-word;
+      border-color: #f87171;
     }
   </style>
   <script type="importmap">
@@ -105,7 +109,7 @@
 </head>
 <body>
   <div id="canvas-wrap"></div>
-  <div id="err-banner"></div>
+  <div id="err-banner">Booting script...</div>
 
   <div class="hud-top">
     <div class="panel">
@@ -152,399 +156,1036 @@
   </div>
 
   <script>
-    function showRuntimeError(msg) {
+    function setStatusBanner(msg, isError = false) {
       const b = document.getElementById('err-banner');
       if (b) {
         b.style.display = 'block';
-        b.textContent = 'Runtime error: ' + (msg || 'Unknown error');
+        b.classList.toggle('is-error', isError);
+        b.textContent = (isError ? 'Error: ' : 'Status: ') + (msg || 'Unknown');
       }
     }
-    window.addEventListener('error', (ev) => showRuntimeError(ev.message));
+    window.addEventListener('error', (ev) => setStatusBanner(ev.message, true));
     window.addEventListener('unhandledrejection', (ev) => {
       const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Promise rejected');
-      showRuntimeError(reason);
+      setStatusBanner(reason, true);
     });
   </script>
 
   <script type="module">
+    setStatusBanner('1. Module started, loading Three.js...');
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const EARTH_ANIMAL_NOTES = [
-      { title: 'Earth Oceans & Climate', fact: 'Oceans cover ~71% of Earth and circulate heat globally, shaping weather patterns, coastlines, and marine life.' },
-      { title: 'Octopuses & Cephalopods', fact: 'Octopuses have three hearts, blue copper-based blood, and distributed neurons across their arms for tactile problem-solving.' },
-      { title: 'African Elephants', fact: 'Elephants use low-frequency infrasound rumbles across kilometers, maintain complex family herds, and reshape savanna ecosystems.' },
-      { title: 'Arctic Terns & Migration', fact: 'Arctic terns travel tens of thousands of miles each year between polar regions, following daylight across hemispheres.' }
-    ];
+    try {
+      setStatusBanner('2. THREE & OrbitControls loaded, building world...');
 
-    const FALLBACK = {
-      worldDay: 1,
-      worldMinutes: 1320,
-      simClock: 'Day 1 • 22:00',
-      timeOfDay: 'night',
-      weather: 'clear',
-      vehicleState: 'parked',
-      activePainting: { title: 'First Light on the Curb', palette: ['#38bdf8', '#f97316', '#0f172a'], progress: 0.4 },
-      cash: 55, rentDue: 75, fuel: 85, hunger: 32, thirst: 28, stress: 22, mowedYards: 0,
-      worldRequests: ['A quiet bench by the pond with warm lanterns', 'More wildflower patches near the south road'],
-      obsessions: [
-        { topic: 'Rent & Financial Survival', intensity: 68, days_active: 1, open_question: 'Why does obligation return even after paying it down?' },
-        { topic: 'Existence & Purpose', intensity: 54, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' }
-      ],
-      learnedRules: [
-        { rule: 'Driving the truck and trailer to the fuel pump restores fuel to 100% for $15.', confidence: 0.75, trials: 2 }
-      ],
-      todayTopics: { 'Existence & Purpose': 2 },
-      journals: [],
-      latest: {
-        world_target: 'home_office',
-        existential_question: 'What am I in relation to this body, these streets, and time?',
-        thought_chain: ['Checking what I need & want', 'Reading Earth & animal notes', 'Writing a world request']
-      },
-      recentLogs: []
-    };
+      const EARTH_ANIMAL_NOTES = [
+        { title: 'Earth Oceans & Climate', fact: 'Oceans cover ~71% of Earth and circulate heat globally, shaping weather patterns, coastlines, and marine life.' },
+        { title: 'Octopuses & Cephalopods', fact: 'Octopuses have three hearts, blue copper-based blood, and distributed neurons across their arms for tactile problem-solving.' },
+        { title: 'African Elephants', fact: 'Elephants use low-frequency infrasound rumbles across kilometers, maintain complex family herds, and reshape savanna ecosystems.' },
+        { title: 'Arctic Terns & Migration', fact: 'Arctic terns travel tens of thousands of miles each year between polar regions, following daylight across hemispheres.' }
+      ];
 
-    let STATE = { ...FALLBACK };
-    let worldRequests = [...(FALLBACK.worldRequests || [])];
-    let simWorldDay = Number(STATE.worldDay || 1);
-    let simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-    let simCash = STATE.cash ?? 55, simRent = STATE.rentDue ?? 75, simFuel = STATE.fuel ?? 85;
-    let simHunger = STATE.hunger ?? 32, simThirst = STATE.thirst ?? 28, simStress = STATE.stress ?? 22;
-    let mowedCount = STATE.mowedYards || 0;
-    let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
-    let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
-    let logsList = [...(STATE.recentLogs || [])];
-    let lastRentMonthCycle = Math.floor((simWorldDay - 1) / 30);
+      const FALLBACK = {
+        worldDay: 1,
+        worldMinutes: 1320,
+        simClock: 'Day 1 • 22:00',
+        timeOfDay: 'night',
+        weather: 'clear',
+        vehicleState: 'parked',
+        activePainting: { title: 'First Light on the Curb', palette: ['#38bdf8', '#f97316', '#0f172a'], progress: 0.4 },
+        cash: 55, rentDue: 75, fuel: 85, hunger: 32, thirst: 28, stress: 22, mowedYards: 0,
+        worldRequests: ['A quiet bench by the pond with warm lanterns', 'More wildflower patches near the south road'],
+        obsessions: [
+          { topic: 'Rent & Financial Survival', intensity: 68, days_active: 1, open_question: 'Why does obligation return even after paying it down?' },
+          { topic: 'Existence & Purpose', intensity: 54, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' }
+        ],
+        learnedRules: [
+          { rule: 'Driving the truck and trailer to the fuel pump restores fuel to 100% for $15.', confidence: 0.75, trials: 2 }
+        ],
+        todayTopics: { 'Existence & Purpose': 2 },
+        journals: [],
+        latest: {
+          world_target: 'home_office',
+          existential_question: 'What am I in relation to this body, these streets, and time?',
+          thought_chain: ['Checking what I need & want', 'Reading Earth & animal notes', 'Writing a world request']
+        },
+        recentLogs: []
+      };
 
-    let activeKey = STATE.latest?.world_target || 'home_office';
-    let currentMotivation = 'Want: check Earth notes on PC';
-    let waypoints = [], rigWaypoints = [];
-    let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating needs & wants...'])];
-    let thoughtTimer = 0, taskElapsed = 0, taskDuration = 16;
-    let applied = false, sleepingOnBed = false, mowingActive = false;
+      let STATE = { ...FALLBACK };
+      let worldRequests = [...(FALLBACK.worldRequests || [])];
+      let simWorldDay = Number(STATE.worldDay || 1);
+      let simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
+      let simCash = STATE.cash ?? 55, simRent = STATE.rentDue ?? 75, simFuel = STATE.fuel ?? 85;
+      let simHunger = STATE.hunger ?? 32, simThirst = STATE.thirst ?? 28, simStress = STATE.stress ?? 22;
+      let mowedCount = STATE.mowedYards || 0;
+      let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
+      let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
+      let logsList = [...(STATE.recentLogs || [])];
+      let lastRentMonthCycle = Math.floor((simWorldDay - 1) / 30);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
-    camera.position.set(0, 16, 30);
+      let activeKey = STATE.latest?.world_target || 'home_office';
+      let currentMotivation = 'Want: check Earth notes on PC';
+      let waypoints = [], rigWaypoints = [];
+      let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating needs & wants...'])];
+      let thoughtTimer = 0, taskElapsed = 0, taskDuration = 16;
+      let applied = false, sleepingOnBed = false, mowingActive = false;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
+      camera.position.set(0, 16, 30);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.maxPolarAngle = Math.PI / 2 - 0.04;
-    controls.target.set(0, 1.2, 0);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      document.getElementById('canvas-wrap').appendChild(renderer.domElement);
 
-    let followThirdPerson = true;
-    const camBtn = document.getElementById('toggle-cam');
-    function updateCamButton() {
-      camBtn.textContent = followThirdPerson ? 'Cam: 3rd Person (200%)' : 'Cam: Free Orbit';
-      camBtn.classList.toggle('active-mode', followThirdPerson);
-    }
-    camBtn.onclick = () => {
-      followThirdPerson = !followThirdPerson;
-      updateCamButton();
-    };
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI / 2 - 0.04;
+      controls.target.set(0, 1.2, 0);
 
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    sun.position.set(22, 34, 18);
-    sun.castShadow = true;
-    scene.add(hemi, sun);
+      let followThirdPerson = true;
+      const camBtn = document.getElementById('toggle-cam');
+      function updateCamButton() {
+        camBtn.textContent = followThirdPerson ? 'Cam: 3rd Person (200%)' : 'Cam: Free Orbit';
+        camBtn.classList.toggle('active-mode', followThirdPerson);
+      }
+      camBtn.onclick = () => {
+        followThirdPerson = !followThirdPerson;
+        updateCamButton();
+      };
 
-    const skyPresets = {
-      morning:   { bg: 0x4a7ab0, fog: 0x5c8bc2, hemi: 1.2,  sun: 1.65, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false, sunny: true },
-      afternoon: { bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 2.05, sunColor: 0xffffff, sunPos: [18, 34, 14],  night: false, sunny: true },
-      sunset:    { bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.45, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true,  sunny: false },
-      night:     { bg: 0x060b14, fog: 0x0a111f, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true,  sunny: false }
-    };
-    const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
-    const weatherOrder = ['clear', 'overcast', 'rain'];
-    let manualTimeOverride = null;
-    let currentTime = STATE.timeOfDay || 'night';
-    let currentWeather = STATE.weather || 'clear';
-    const lampBulbs = [], winMats = [], doorPivots = [];
+      const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+      sun.position.set(22, 34, 18);
+      sun.castShadow = true;
+      scene.add(hemi, sun);
 
-    const rainCount = 650;
-    const rainGeo = new THREE.BufferGeometry();
-    const rainPos = new Float32Array(rainCount * 3);
-    for (let i = 0; i < rainCount; i++) {
-      rainPos[i * 3] = (Math.random() - 0.5) * 76;
-      rainPos[i * 3 + 1] = Math.random() * 24;
-      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
-    }
-    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-    const rainPoints = new THREE.Points(
-      rainGeo,
-      new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.75 })
-    );
-    scene.add(rainPoints);
+      const skyPresets = {
+        morning:   { bg: 0x4a7ab0, fog: 0x5c8bc2, hemi: 1.2,  sun: 1.65, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false, sunny: true },
+        afternoon: { bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 2.05, sunColor: 0xffffff, sunPos: [18, 34, 14],  night: false, sunny: true },
+        sunset:    { bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.45, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true,  sunny: false },
+        night:     { bg: 0x060b14, fog: 0x0a111f, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true,  sunny: false }
+      };
+      const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
+      const weatherOrder = ['clear', 'overcast', 'rain'];
+      let manualTimeOverride = null;
+      let currentTime = STATE.timeOfDay || 'night';
+      let currentWeather = STATE.weather || 'clear';
+      const lampBulbs = [], winMats = [], doorPivots = [];
 
-    function timeFromMinutes(mins) {
-      const h = Math.floor((mins % 1440) / 60);
-      if (h >= 5 && h < 11) return 'morning';
-      if (h >= 11 && h < 17) return 'afternoon';
-      if (h >= 17 && h < 21) return 'sunset';
-      return 'night';
-    }
+      const rainCount = 650;
+      const rainGeo = new THREE.BufferGeometry();
+      const rainPos = new Float32Array(rainCount * 3);
+      for (let i = 0; i < rainCount; i++) {
+        rainPos[i * 3] = (Math.random() - 0.5) * 76;
+        rainPos[i * 3 + 1] = Math.random() * 24;
+        rainPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
+      }
+      rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+      const rainPoints = new THREE.Points(
+        rainGeo,
+        new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.75 })
+      );
+      scene.add(rainPoints);
 
-    function isSunlitNow() {
-      const p = skyPresets[currentTime] || skyPresets.afternoon;
-      return Boolean(p.sunny) && currentWeather !== 'rain';
-    }
+      function timeFromMinutes(mins) {
+        const h = Math.floor((mins % 1440) / 60);
+        if (h >= 5 && h < 11) return 'morning';
+        if (h >= 11 && h < 17) return 'afternoon';
+        if (h >= 17 && h < 21) return 'sunset';
+        return 'night';
+      }
 
-    function interruptSleepIfSunlit() {
-      if (sleepingOnBed && isSunlitNow()) {
+      function isSunlitNow() {
+        const p = skyPresets[currentTime] || skyPresets.afternoon;
+        return Boolean(p.sunny) && currentWeather !== 'rain';
+      }
+
+      function interruptSleepIfSunlit() {
+        if (sleepingOnBed && isSunlitNow()) {
+          sleepingOnBed = false;
+          bodyRig.rotation.x = 0;
+          bodyRig.position.y = 0;
+          simStress = Math.max(0, simStress - 8);
+          setThought('Sun came up—waking up!');
+          setActivityLabel('Woken by sunlight');
+          syncHud();
+          startMove('home_office');
+        }
+      }
+
+      function applyAtmosphere() {
+        const p = skyPresets[currentTime] || skyPresets.afternoon;
+        const bg = new THREE.Color(p.bg);
+        const fg = new THREE.Color(p.fog);
+        let si = p.sun, fd = 0.011;
+        if (currentWeather === 'overcast') {
+          bg.lerp(new THREE.Color(0x475569), 0.55);
+          fg.lerp(new THREE.Color(0x475569), 0.6);
+          si *= 0.55; fd = 0.015;
+        } else if (currentWeather === 'rain') {
+          bg.lerp(new THREE.Color(0x1e293b), 0.72);
+          fg.lerp(new THREE.Color(0x1e293b), 0.78);
+          si *= 0.4; fd = 0.018;
+        }
+        scene.background = bg;
+        scene.fog = new THREE.FogExp2(fg.getHex(), fd);
+        hemi.intensity = p.hemi;
+        sun.intensity = si;
+        sun.color.setHex(p.sunColor);
+        sun.position.set(...p.sunPos);
+        const lampsOn = p.night || currentWeather === 'rain';
+        for (const b of lampBulbs) b.material.emissiveIntensity = lampsOn ? 1.5 : 0.05;
+        for (const w of winMats) w.emissiveIntensity = lampsOn ? 0.9 : 0.22;
+        rainPoints.visible = currentWeather === 'rain';
+        document.getElementById('cycle-time').textContent = currentTime;
+        document.getElementById('cycle-weather').textContent = currentWeather;
+        interruptSleepIfSunlit();
+      }
+
+      function makeSign(txt, bg, fg) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 128;
+        const x = c.getContext('2d');
+        x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
+        x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(10, 10, 492, 108);
+        x.fillStyle = fg; x.font = 'bold 36px system-ui, sans-serif';
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(txt, 256, 66);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function buildOpenRoom(width, depth, wallHeight, wallColor, floorColor, doorWidth = 1.45) {
+        const room = new THREE.Group();
+        const fl = new THREE.Mesh(
+          new THREE.BoxGeometry(width, 0.14, depth),
+          new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.84 })
+        );
+        fl.position.y = 0.07;
+
+        const wMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.78 });
+        const backW = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, 0.22), wMat);
+        backW.position.set(0, wallHeight / 2 + 0.07, -depth / 2 + 0.11);
+
+        const leftW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
+        leftW.position.set(-width / 2 + 0.11, wallHeight / 2 + 0.07, 0);
+
+        const rightW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
+        rightW.position.set(width / 2 - 0.11, wallHeight / 2 + 0.07, 0);
+
+        const sideSpan = Math.max(0.6, (width - doorWidth) / 2);
+        const frontL = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
+        frontL.position.set(-(doorWidth / 2 + sideSpan / 2), wallHeight / 2 + 0.07, depth / 2 - 0.11);
+
+        const frontR = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
+        frontR.position.set(doorWidth / 2 + sideSpan / 2, wallHeight / 2 + 0.07, depth / 2 - 0.11);
+
+        const headerH = 0.62;
+        const header = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.1, headerH, 0.22), wMat);
+        header.position.set(0, wallHeight - headerH / 2 + 0.07, depth / 2 - 0.11);
+
+        const pivot = new THREE.Group();
+        pivot.position.set(-doorWidth / 2 + 0.06, 0.14, depth / 2 - 0.08);
+        const doorPanel = new THREE.Mesh(
+          new THREE.BoxGeometry(doorWidth - 0.12, wallHeight - headerH - 0.12, 0.09),
+          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 })
+        );
+        doorPanel.position.set((doorWidth - 0.12) / 2, (wallHeight - headerH - 0.12) / 2, 0);
+        pivot.add(doorPanel);
+
+        const hingeWorldAnchor = new THREE.Group();
+        hingeWorldAnchor.position.set(0, 0, depth / 2 + 0.35);
+
+        room.add(fl, backW, leftW, rightW, frontL, frontR, header, pivot, hingeWorldAnchor);
+        doorPivots.push({ pivot, anchor: hingeWorldAnchor });
+        return room;
+      }
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+      const walkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
+      const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+      for (const [w, d, x, z] of [[5.4, 92, 0, 0], [92, 5.4, 0, 0], [74, 4.8, 0, 18]]) {
+        const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+        r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true; scene.add(r);
+      }
+      for (const [w, d, x, z] of [[26, 15.5, -16.5, -11], [24, 15, 16, -11], [24, 11, -16, 9.5], [24, 11, 16, 9.5], [48, 9, 0, 26]]) {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, 0.11, d + 0.24), curbMat); c.position.set(x, 0.055, z);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), walkMat); p.position.set(x, 0.06, z); p.receiveShadow = true;
+        scene.add(c, p);
+      }
+
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.35 });
+      for (const [lx, lz] of [[-3.2, -12], [3.2, -12], [-3.2, 6], [3.2, 6], [-12, -3.2], [12, -3.2], [-12, 15.2], [12, 15.2]]) {
+        const l = new THREE.Group();
+        const po = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, 3.6, 10), poleMat); po.position.y = 1.8;
+        const bu = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 }));
+        bu.position.set(0.35, 3.55, 0); lampBulbs.push(bu);
+        l.add(po, bu); l.position.set(lx, 0, lz); scene.add(l);
+      }
+
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      for (const [tx, tz, s] of [[-28, -16, 1.05], [-5.2, -16, 0.9], [6, -16, 1.0], [26, -16, 1.1], [-26, 6, 0.95], [26, 6, 1.05], [-21, 27, 1.15], [21, 27, 1.0], [11, 24, 0.85], [19, 28, 1.1]]) {
+        const tr = new THREE.Group();
+        const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat); tk.position.y = 0.95; tk.castShadow = true;
+        const cn = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s, 1), leafMat); cn.position.y = 2.55 * s; cn.castShadow = true;
+        tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
+      }
+
+      const spots = {}, pickables = [];
+      function tagMeshes(obj, k) {
+        obj.traverse(o => {
+          if (o.isMesh) {
+            o.castShadow = true;
+            o.receiveShadow = true;
+            o.userData.spotKey = k;
+            if (!pickables.includes(o)) pickables.push(o);
+          }
+        });
+      }
+      function regSpot(k, g, sp, lbl) {
+        spots[k] = { group: g, standPos: new THREE.Vector3(...sp), label: lbl };
+        tagMeshes(g, k);
+        scene.add(g);
+      }
+
+      const pcScreenTexCanvas = document.createElement('canvas'); pcScreenTexCanvas.width = 256; pcScreenTexCanvas.height = 160;
+      const pcScreenCtx = pcScreenTexCanvas.getContext('2d');
+      const pcScreenTex = new THREE.CanvasTexture(pcScreenTexCanvas);
+      function drawPcScreen() {
+        pcScreenCtx.fillStyle = '#0f172a'; pcScreenCtx.fillRect(0, 0, 256, 160);
+        pcScreenCtx.strokeStyle = '#38bdf8'; pcScreenCtx.lineWidth = 4; pcScreenCtx.strokeRect(8, 8, 240, 144);
+        pcScreenCtx.fillStyle = '#7dd3fc'; pcScreenCtx.font = 'bold 18px system-ui, sans-serif';
+        pcScreenCtx.fillText('EARTH & ANIMALS OS', 20, 38);
+        pcScreenCtx.fillStyle = '#e2e8f0'; pcScreenCtx.font = '14px system-ui, sans-serif';
+        pcScreenCtx.fillText('• Oceans, Forests & Wild Fauna', 20, 68);
+        pcScreenCtx.fillText('• World Request Box Active', 20, 94);
+        pcScreenCtx.fillStyle = '#fbbf24';
+        pcScreenCtx.fillText(`Requests queued: ${worldRequests.length}`, 20, 124);
+        pcScreenTex.needsUpdate = true;
+      }
+      drawPcScreen();
+
+      const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
+      const homeGroup = new THREE.Group();
+      const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
+      homeRoom.position.set(-2.6, 0, 0);
+      const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-4.1, 0.56, -0.75);
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.15), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-4.1, 0.57, -0.4);
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
+      const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
+      homeSign.position.set(-2.6, 3.02, 2.24);
+      homeGroup.add(homeRoom, bedFrame, mattress, blanket, pillow, homeSign);
+
+      const officeGroup = new THREE.Group();
+      const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
+      officeRoom.position.set(2.0, 0, 0);
+      const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
+      const monitorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 0.08), new THREE.MeshStandardMaterial({ map: pcScreenTex })); monitorMesh.position.set(2.0, 1.35, -1.45);
+      const officeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('OFFICE & PC', '#0f172a', '#67e8f9') }));
+      officeSign.position.set(2.0, 3.02, 2.24);
+      officeGroup.add(officeRoom, deskMesh, monitorMesh, officeSign);
+
+      houseComplex.add(homeGroup, officeGroup);
+      scene.add(houseComplex);
+      tagMeshes(homeGroup, 'home_rest');
+      tagMeshes(officeGroup, 'home_office');
+
+      const bedWorldPos = new THREE.Vector3(-15.6, 0.82, -11.25);
+      const officeWorldPos = new THREE.Vector3(-9.5, 0.12, -10.8);
+      spots.home_rest = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'house bed' };
+      spots.home_office = { group: officeGroup, standPos: new THREE.Vector3(-9.5, 0, -4.4), label: 'office & computer' };
+      spots.pay_rent = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'monthly rent desk' };
+
+      const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
+      const storeRoom = buildOpenRoom(7.4, 5.2, 3.0, 0xf8fafc, 0xdbeafe, 1.6);
+      const storeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.45, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); storeRoof.position.set(0, 3.25, 0);
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FRESH MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.55, 2.68);
+      const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 0.85), new THREE.MeshStandardMaterial({ color: 0x475569 })); shelfRack.position.set(0, 0.82, -1.45);
+      const foodItems = [];
+      for (let i = 0; i < 8; i++) {
+        const item = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.34, 0.36),
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0x0ea5e9 })
+        );
+        item.position.set(-1.55 + i * 0.44, 1.66, -1.45);
+        storeG.add(item); foodItems.push(item);
+      }
+      storeG.add(storeRoom, storeRoof, ms, shelfRack);
+      regSpot('grocery_store', storeG, [10, 0, -4.4], 'market food shelf');
+
+      const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
+      const dinerRoom = buildOpenRoom(6.6, 4.8, 2.8, 0xe11d48, 0xfef3c7, 1.5);
+      const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
+      const dinerCounter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.95, 0.8), new THREE.MeshStandardMaterial({ color: 0x991b1b })); dinerCounter.position.set(0, 0.62, -1.25);
+      const dinerFood = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.25, 14), new THREE.MeshStandardMaterial({ color: 0xfbbf24 })); dinerFood.position.set(0, 1.22, -1.25);
+      dinerG.add(dinerRoom, ds, dinerCounter, dinerFood);
+      regSpot('diner', dinerG, [21.5, 0, -4.4], 'diner meal');
+
+      const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
+      const gasKiosk = buildOpenRoom(4.2, 3.4, 2.6, 0x1e3a8a, 0xcbd5e1, 1.3);
+      gasKiosk.position.set(0, 0, -0.8);
+      const gr = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.38, 5.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.set(0, 3.1, 0.4);
+      const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FUEL PUMP', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.15, 2.95);
+      const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.7), new THREE.MeshStandardMaterial({ color: 0xef4444 })); fuelPump.position.set(0, 0.92, 1.55);
+      gasG.add(gasKiosk, gr, gs, fuelPump);
+      const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.4);
+      regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'fuel pump');
+
+      const rigG = new THREE.Group(); rigG.position.set(-10.5, 0.12, 9.5);
+      const trMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.3 });
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 1.5), trMat); cab.position.set(0, 1.05, 0.95);
+      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.52, 1.2), trMat); cabRoof.position.set(0, 1.8, 0.85);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), trMat); hood.position.set(0, 0.85, 2.2);
+      const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b })); hitch.position.set(0, 0.55, -2.5);
+      const trl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 })); trl.position.set(0, 0.58, -4.3);
+      const mow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a })); mow.position.set(0, 0.95, -4.3);
+      const mowBlade = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
+      mowBlade.position.set(0, 0.52, -4.3);
+      const wheelMeshes = [];
+      const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
+      const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]]) {
+        const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); rigG.add(wh); wheelMeshes.push(wh);
+      }
+      rigG.add(cab, cabRoof, hood, hitch, trl, mow, mowBlade);
+      regSpot('lawn_job', rigG, [-10.5, 0, 4.2], 'mowing work');
+
+      const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
+      const arcRoom = buildOpenRoom(6.2, 4.6, 2.9, 0x312e81, 0xe2e8f0, 1.5);
+      const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('PAINTING STUDIO', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.22, 2.25);
+      const artCanvasEl = document.createElement('canvas'); artCanvasEl.width = 256; artCanvasEl.height = 192;
+      const artCtx = artCanvasEl.getContext('2d');
+      const artTex = new THREE.CanvasTexture(artCanvasEl);
+      const studioEasel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.45, 0.12), new THREE.MeshStandardMaterial({ map: artTex }));
+      studioEasel.position.set(0, 1.45, -1.25);
+      const easelStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 0.14), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      easelStand.position.set(0, 0.85, -1.35);
+      arcG.add(arcRoom, asg, studioEasel, easelStand);
+      regSpot('arcade', arcG, [10.5, 0, 4.2], 'painting canvas');
+
+      function updatePaintingCanvas(art) {
+        const p = Array.isArray(art?.palette) && art.palette.length >= 3 ? art.palette : ['#38bdf8', '#f97316', '#0f172a'];
+        const prog = Math.max(0.15, Math.min(1, Number(art?.progress ?? 0.5)));
+        artCtx.fillStyle = p[2] || '#0f172a';
+        artCtx.fillRect(0, 0, 256, 192);
+        artCtx.fillStyle = p[0] || '#38bdf8';
+        artCtx.beginPath();
+        artCtx.arc(85, 96, 48 * prog, 0, Math.PI * 2);
+        artCtx.fill();
+        artCtx.fillStyle = p[1] || '#f97316';
+        artCtx.fillRect(120, 52, 96 * prog, 88 * prog);
+        artCtx.strokeStyle = '#f8fafc';
+        artCtx.lineWidth = 4;
+        artCtx.strokeRect(10, 10, 236, 172);
+        artTex.needsUpdate = true;
+      }
+      updatePaintingCanvas(STATE.activePainting);
+
+      const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
+      const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })); pond.position.set(0, 0.04, 0);
+      const ps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.14), new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })); ps.position.set(-4.2, 1.2, -2.8);
+      parkG.add(pond, ps);
+      regSpot('city_park', parkG, [9.5, 0, 22.5], 'pond walk');
+
+      const grassBlades = [], bGeo = new THREE.ConeGeometry(0.08, 0.62, 5), bMat = new THREE.MeshStandardMaterial({ color: 0x4ade80 });
+      for (let i = 0; i < 48; i++) {
+        const p = i < 24 ? 0 : 1, idx = i % 24;
+        const bl = new THREE.Mesh(bGeo, bMat);
+        bl.position.set((p === 0 ? 17.5 : -24.5) + (idx % 6) * 1.1, 0.31, (p === 0 ? 6.5 : -6.8) + Math.floor(idx / 6) * 1.1);
+        scene.add(bl); grassBlades.push(bl);
+      }
+      function refreshGrass() {
+        const tr = Math.min(grassBlades.length, mowedCount * 6);
+        for (let i = 0; i < grassBlades.length; i++) {
+          grassBlades[i].scale.y = i < tr ? 0.25 : 1;
+          grassBlades[i].position.y = i < tr ? 0.07 : 0.31;
+        }
+      }
+      refreshGrass();
+
+      const mista = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
+      const bodyRig = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.85, 16), skin); torso.position.y = 0.78;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 20), skin); head.scale.set(1.12, 0.94, 1); head.position.y = 1.46;
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2563eb })); cap.position.y = 1.66;
+      const heldFood = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+      heldFood.position.set(0.42, 0.95, 0.22); heldFood.visible = false;
+      bodyRig.add(torso, head, cap, heldFood);
+
+      const bCanvas = document.createElement('canvas'); bCanvas.width = 512; bCanvas.height = 160;
+      const bCtx = bCanvas.getContext('2d'), bTex = new THREE.CanvasTexture(bCanvas);
+      const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true, depthTest: false }));
+      bubble.scale.set(4.5, 1.35, 1); bubble.position.set(0, 2.75, 0); bubble.renderOrder = 999;
+
+      function fillRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function setThought(txt) {
+        bCtx.clearRect(0, 0, 512, 160);
+        bCtx.fillStyle = 'rgba(15,23,42,0.93)'; bCtx.strokeStyle = '#38bdf8'; bCtx.lineWidth = 6;
+        fillRoundRect(bCtx, 18, 14, 476, 114, 32);
+        bCtx.fill(); bCtx.stroke();
+        bCtx.fillStyle = '#f8fafc'; bCtx.font = 'bold 24px system-ui, sans-serif';
+        bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+        bCtx.fillText(String(txt).slice(0, 42), 256, 74);
+        bTex.needsUpdate = true;
+      }
+
+      mista.add(bodyRig, bubble);
+      mista.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      mista.position.set(-9.5, 0, -4.4); scene.add(mista);
+
+      function formatClock() {
+        const m = Math.floor(simWorldMinutes) % 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        const monthDay = ((simWorldDay - 1) % 30) + 1;
+        return `Day ${simWorldDay} (M-Day ${monthDay}/30) • ${hh}:${mm}`;
+      }
+
+      function setActivityLabel(label) {
+        document.getElementById('hud-activity').textContent = label;
+      }
+
+      function checkMonthlyRentRollover() {
+        const cycle = Math.floor((simWorldDay - 1) / 30);
+        if (cycle > lastRentMonthCycle) {
+          lastRentMonthCycle = cycle;
+          simRent += 75;
+          setThought('New month: $75 rent due');
+        }
+      }
+
+      function renderOfficeTab() {
+        const notesHtml = EARTH_ANIMAL_NOTES.map(n =>
+          `<div class="card"><strong>${n.title}</strong><div style="margin-top:4px;color:#e2e8f0">${n.fact}</div></div>`
+        ).join('');
+        const reqItemsHtml = worldRequests.length
+          ? worldRequests.map((r, i) => `<div class="card"><strong>Request #${i + 1}</strong><div style="margin-top:4px">${r}</div></div>`).join('')
+          : '<div class="meta">No world requests yet.</div>';
+
+        document.getElementById('tab-content-office').innerHTML =
+          `<div class="card"><strong>Office Computer • World Request Box</strong><div class="meta">Submit something Mista wants or asks for in his world:</div>` +
+          `<div class="req-row"><input class="req-input" id="world-req-input" placeholder="Request a feature, object, or change in Mista's world..." /><button class="btn" id="submit-world-req">Send</button></div>` +
+          `<div style="margin-top:8px">${reqItemsHtml}</div></div>` +
+          `<div class="card"><strong>Earth &amp; Animals Encyclopedia</strong><div class="meta">Reference notes loaded on the office computer:</div></div>` +
+          notesHtml;
+
+        const btn = document.getElementById('submit-world-req');
+        const inp = document.getElementById('world-req-input');
+        if (btn && inp) {
+          const sendReq = () => {
+            const val = inp.value.trim();
+            if (!val) return;
+            worldRequests.unshift(val);
+            worldRequests = worldRequests.slice(0, 12);
+            STATE.worldRequests = worldRequests;
+            drawPcScreen();
+            renderOfficeTab();
+            setThought(`Logged request: ${val.slice(0, 26)}`);
+          };
+          btn.onclick = sendReq;
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendReq(); });
+        }
+      }
+
+      function syncHud() {
+        document.getElementById('hud-clock').textContent = formatClock();
+        document.getElementById('hud-focus').textContent = obsList[0]?.topic || 'Existence & Purpose';
+        document.getElementById('hud-cash').textContent = `$${simCash.toLocaleString()}`;
+        document.getElementById('hud-rent').textContent = `$${simRent}`;
+        document.getElementById('hud-fuel').textContent = `${simFuel}%`;
+        document.getElementById('hud-hunger').textContent = `${simHunger}%`;
+        document.getElementById('hud-thirst').textContent = `${simThirst}%`;
+        document.getElementById('hud-stress').textContent = `${simStress}%`;
+        document.getElementById('hud-lawns').textContent = `${mowedCount}`;
+        drawPcScreen();
+
+        const tot = Object.values(todayTopics).reduce((a, b) => a + b, 0) || 1;
+        const tRows = Object.entries(todayTopics).sort((a, b) => b[1] - a[1]).map(([t, c]) => {
+          const p = Math.round((c / tot) * 100);
+          return `<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${p}%</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
+        }).join('') || '<div>No topics yet.</div>';
+
+        document.getElementById('tab-content-brain').innerHTML =
+          `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'Why do needs recur?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
+          `<div class="card"><strong>Headspace Distribution</strong><div style="margin-top:8px">${tRows}</div></div>` +
+          obsList.map(o => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${o.topic}</strong><span>${o.intensity}/100 • d=${o.days_active || 1}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${o.intensity}%"></div></div><div style="color:#cbd5e1;margin-top:6px">"${o.open_question}"</div></div>`).join('');
+
+        document.getElementById('tab-content-journal').innerHTML =
+          journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div><div class="accent">"${j.existential_reflection || ''}"</div><div class="meta">Cash $${j.cash_end} • Rent $${j.rent_end} • Fuel ${j.fuel_end}% • Stress ${j.stress_end}%</div></div>`).join('') ||
+          '<div class="card">No journals yet.</div>';
+
+        document.getElementById('tab-content-rules').innerHTML =
+          rulesList.map(r => `<div class="card"><div>${r.rule}</div><div class="meta">Confidence: ${Math.round((r.confidence || 0.6) * 100)}% • Trials: ${r.trials || 1}</div></div>`).join('') +
+          logsList.map(l => `<div class="card"><strong>${l.time}</strong> • ${l.world_target}<div>Hypothesis: "${l.hypothesis || ''}"</div><div class="accent">Observed: ${l.actual_delta || ''}</div><div style="margin-top:3px">${l.thought || ''}</div></div>`).join('');
+
+        renderOfficeTab();
+      }
+
+      document.getElementById('win-lottery').onclick = () => {
+        simCash += 100000;
+        simStress = Math.max(0, simStress - 30);
+        const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
+        worldRequests.unshift(`Lottery windfall (+$100,000): fund sanctuary & study ${note.title.toLowerCase()}`);
+        worldRequests = worldRequests.slice(0, 12);
+        logsList.unshift({
+          time: formatClock(),
+          world_target: 'lottery_windfall',
+          hypothesis: 'Sudden $100,000 changes solvency',
+          actual_delta: 'dCash=+$100,000',
+          thought: 'Won the $100,000 lottery!'
+        });
+        logsList = logsList.slice(0, 8);
+        setThought('Won $100,000 in the lottery!');
+        setActivityLabel('Want fulfilled: celebrating $100k');
+        syncHud();
+      };
+
+      const TASK_DURATIONS = {
+        home_office: 16,
+        pay_rent: 12,
+        grocery_store: 16,
+        diner: 16,
+        gas_station: 18,
+        lawn_job: 20,
+        arcade: 18,
+        city_park: 15
+      };
+
+      if (!spots[activeKey]) activeKey = 'home_office';
+      taskDuration = TASK_DURATIONS[activeKey] || 16;
+
+      function buildRoute(a, b) {
+        const pts = [], nz = a.z < 12 ? -3.4 : 15.2, dz = b.z < 12 ? (b.z < 0 ? -3.4 : 3.4) : 15.2;
+        pts.push(new THREE.Vector3(a.x, 0, nz));
+        if (Math.sign(a.x) !== Math.sign(b.x) || nz !== dz) {
+          const cx = b.x >= 0 ? 3.2 : -3.2;
+          pts.push(new THREE.Vector3(cx, 0, nz));
+          pts.push(new THREE.Vector3(cx, 0, dz));
+        }
+        pts.push(new THREE.Vector3(b.x, 0, dz));
+        pts.push(b.clone());
+        return pts;
+      }
+
+      function chooseNeedOrWant() {
+        if (!isSunlitNow() && simStress >= 40) {
+          return { key: 'home_rest', reason: 'Need sleep: night & stress high', topic: 'Stress & Recovery' };
+        }
+        if (simHunger >= 62 || simThirst >= 62) {
+          if (simCash >= 14) {
+            return { key: 'grocery_store', reason: 'Need food/water: market shelf', topic: 'Hunger & Thirst' };
+          }
+          if (simCash >= 9) {
+            return { key: 'diner', reason: 'Need a bite: Starlight Diner', topic: 'Hunger & Thirst' };
+          }
+        }
+        if (simFuel < 30 && simCash >= 15) {
+          return { key: 'gas_station', reason: 'Need fuel: pull rig to pump', topic: 'Fuel & Labor' };
+        }
+        if (simRent > 0 && simCash >= simRent + 25) {
+          return { key: 'pay_rent', reason: 'Need solvency: pay monthly rent', topic: 'Rent & Solvency' };
+        }
+        const wants = [];
+        if (simCash >= 9 && (simHunger >= 28 || simStress >= 25)) {
+          wants.push({ weight: 3, key: 'diner', reason: 'Want food: craving Starlight Diner', topic: 'Hunger & Thirst' });
+        }
+        if (simCash >= 6) {
+          wants.push({ weight: 3, key: 'arcade', reason: 'Want art: paint on studio canvas', topic: 'Existence & Purpose' });
+        }
+        if (currentWeather !== 'rain' && simFuel >= 25) {
+          wants.push({ weight: 2, key: 'lawn_job', reason: 'Want cash/work: mow with rig', topic: 'Fuel & Labor' });
+        }
+        wants.push({ weight: 3, key: 'home_office', reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' });
+        wants.push({ weight: 2, key: 'city_park', reason: 'Want calm: unwind by the pond', topic: 'Stress & Recovery' });
+
+        const totalWeight = wants.reduce((s, w) => s + w.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const w of wants) {
+          roll -= w.weight;
+          if (roll <= 0) return { key: w.key, reason: w.reason, topic: w.topic };
+        }
+        return { key: 'home_office', reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' };
+      }
+
+      function startMove(fk = null) {
+        let decision;
+        if (fk) {
+          const labelMap = {
+            diner: { reason: 'Want food: heading to diner', topic: 'Hunger & Thirst' },
+            grocery_store: { reason: 'Need food/water: market shelf', topic: 'Hunger & Thirst' },
+            gas_station: { reason: 'Need fuel: pull rig to pump', topic: 'Fuel & Labor' },
+            lawn_job: { reason: 'Want work: mow with rig', topic: 'Fuel & Labor' },
+            arcade: { reason: 'Want art: paint on studio canvas', topic: 'Existence & Purpose' },
+            home_office: { reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' },
+            home_rest: { reason: 'Need sleep: bed for the night', topic: 'Stress & Recovery' },
+            pay_rent: { reason: 'Need solvency: monthly rent', topic: 'Rent & Solvency' },
+            city_park: { reason: 'Want calm: pond walk', topic: 'Stress & Recovery' }
+          };
+          const chosenKey = fk === 'home_rest' && isSunlitNow() ? 'home_office' : fk;
+          const info = labelMap[chosenKey] || { reason: 'Acting on need & want', topic: 'Existence & Purpose' };
+          decision = { key: chosenKey, ...info };
+        } else {
+          decision = chooseNeedOrWant();
+        }
+
+        activeKey = decision.key;
+        currentMotivation = decision.reason;
+        todayTopics[decision.topic] = (todayTopics[decision.topic] || 0) + 1;
+
+        heldFood.visible = false;
         sleepingOnBed = false;
+        mowingActive = false;
         bodyRig.rotation.x = 0;
         bodyRig.position.y = 0;
-        simStress = Math.max(0, simStress - 8);
-        setThought('Sun came up—waking up!');
-        setActivityLabel('Woken by sunlight');
-        syncHud();
-        startMove('home_office');
-      }
-    }
 
-    function applyAtmosphere() {
-      const p = skyPresets[currentTime] || skyPresets.afternoon;
-      const bg = new THREE.Color(p.bg);
-      const fg = new THREE.Color(p.fog);
-      let si = p.sun, fd = 0.011;
-      if (currentWeather === 'overcast') {
-        bg.lerp(new THREE.Color(0x475569), 0.55);
-        fg.lerp(new THREE.Color(0x475569), 0.6);
-        si *= 0.55; fd = 0.015;
-      } else if (currentWeather === 'rain') {
-        bg.lerp(new THREE.Color(0x1e293b), 0.72);
-        fg.lerp(new THREE.Color(0x1e293b), 0.78);
-        si *= 0.4; fd = 0.018;
-      }
-      scene.background = bg;
-      scene.fog = new THREE.FogExp2(fg.getHex(), fd);
-      hemi.intensity = p.hemi;
-      sun.intensity = si;
-      sun.color.setHex(p.sunColor);
-      sun.position.set(...p.sunPos);
-      const lampsOn = p.night || currentWeather === 'rain';
-      for (const b of lampBulbs) b.material.emissiveIntensity = lampsOn ? 1.5 : 0.05;
-      for (const w of winMats) w.emissiveIntensity = lampsOn ? 0.9 : 0.22;
-      rainPoints.visible = currentWeather === 'rain';
-      document.getElementById('cycle-time').textContent = currentTime;
-      document.getElementById('cycle-weather').textContent = currentWeather;
-      interruptSleepIfSunlit();
-    }
+        taskElapsed = 0;
+        taskDuration = TASK_DURATIONS[activeKey] || 16;
+        applied = false;
 
-    function makeSign(txt, bg, fg) {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 128;
-      const x = c.getContext('2d');
-      x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
-      x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(10, 10, 492, 108);
-      x.fillStyle = fg; x.font = 'bold 36px system-ui, sans-serif';
-      x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(txt, 256, 66);
-      return new THREE.CanvasTexture(c);
-    }
-
-    function buildOpenRoom(width, depth, wallHeight, wallColor, floorColor, doorWidth = 1.45) {
-      const room = new THREE.Group();
-      const fl = new THREE.Mesh(
-        new THREE.BoxGeometry(width, 0.14, depth),
-        new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.84 })
-      );
-      fl.position.y = 0.07;
-
-      const wMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.78 });
-      const backW = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, 0.22), wMat);
-      backW.position.set(0, wallHeight / 2 + 0.07, -depth / 2 + 0.11);
-
-      const leftW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
-      leftW.position.set(-width / 2 + 0.11, wallHeight / 2 + 0.07, 0);
-
-      const rightW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
-      rightW.position.set(width / 2 - 0.11, wallHeight / 2 + 0.07, 0);
-
-      const sideSpan = Math.max(0.6, (width - doorWidth) / 2);
-      const frontL = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
-      frontL.position.set(-(doorWidth / 2 + sideSpan / 2), wallHeight / 2 + 0.07, depth / 2 - 0.11);
-
-      const frontR = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
-      frontR.position.set(doorWidth / 2 + sideSpan / 2, wallHeight / 2 + 0.07, depth / 2 - 0.11);
-
-      const headerH = 0.62;
-      const header = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.1, headerH, 0.22), wMat);
-      header.position.set(0, wallHeight - headerH / 2 + 0.07, depth / 2 - 0.11);
-
-      const pivot = new THREE.Group();
-      pivot.position.set(-doorWidth / 2 + 0.06, 0.14, depth / 2 - 0.08);
-      const doorPanel = new THREE.Mesh(
-        new THREE.BoxGeometry(doorWidth - 0.12, wallHeight - headerH - 0.12, 0.09),
-        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 })
-      );
-      doorPanel.position.set((doorWidth - 0.12) / 2, (wallHeight - headerH - 0.12) / 2, 0);
-      pivot.add(doorPanel);
-
-      const hingeWorldAnchor = new THREE.Group();
-      hingeWorldAnchor.position.set(0, 0, depth / 2 + 0.35);
-
-      room.add(fl, backW, leftW, rightW, frontL, frontR, header, pivot, hingeWorldAnchor);
-      doorPivots.push({ pivot, anchor: hingeWorldAnchor });
-      return room;
-    }
-
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
-    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
-    const walkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-    for (const [w, d, x, z] of [[5.4, 92, 0, 0], [92, 5.4, 0, 0], [74, 4.8, 0, 18]]) {
-      const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
-      r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true; scene.add(r);
-    }
-    for (const [w, d, x, z] of [[26, 15.5, -16.5, -11], [24, 15, 16, -11], [24, 11, -16, 9.5], [24, 11, 16, 9.5], [48, 9, 0, 26]]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, 0.11, d + 0.24), curbMat); c.position.set(x, 0.055, z);
-      const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), walkMat); p.position.set(x, 0.06, z); p.receiveShadow = true;
-      scene.add(c, p);
-    }
-
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.35 });
-    for (const [lx, lz] of [[-3.2, -12], [3.2, -12], [-3.2, 6], [3.2, 6], [-12, -3.2], [12, -3.2], [-12, 15.2], [12, 15.2]]) {
-      const l = new THREE.Group();
-      const po = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, 3.6, 10), poleMat); po.position.y = 1.8;
-      const bu = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 }));
-      bu.position.set(0.35, 3.55, 0); lampBulbs.push(bu);
-      l.add(po, bu); l.position.set(lx, 0, lz); scene.add(l);
-    }
-
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
-    for (const [tx, tz, s] of [[-28, -16, 1.05], [-5.2, -16, 0.9], [6, -16, 1.0], [26, -16, 1.1], [-26, 6, 0.95], [26, 6, 1.05], [-21, 27, 1.15], [21, 27, 1.0], [11, 24, 0.85], [19, 28, 1.1]]) {
-      const tr = new THREE.Group();
-      const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat); tk.position.y = 0.95; tk.castShadow = true;
-      const cn = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s, 1), leafMat); cn.position.y = 2.55 * s; cn.castShadow = true;
-      tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
-    }
-
-    const spots = {}, pickables = [];
-    function tagMeshes(obj, k) {
-      obj.traverse(o => {
-        if (o.isMesh) {
-          o.castShadow = true;
-          o.receiveShadow = true;
-          o.userData.spotKey = k;
-          if (!pickables.includes(o)) pickables.push(o);
+        if (activeKey === 'gas_station') {
+          rigWaypoints = [
+            new THREE.Vector3(-10.5, 0.12, 1.5),
+            new THREE.Vector3(-20.5, 0.12, 1.5),
+            pumpTargetPos.clone()
+          ];
+          waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
+        } else if (activeKey === 'lawn_job') {
+          mowingActive = true;
+          rigWaypoints = [
+            new THREE.Vector3(-10.5, 0.12, 1.5),
+            new THREE.Vector3(17.5, 0.12, 6.5),
+            new THREE.Vector3(21.5, 0.12, 8.8)
+          ];
+          waypoints = buildRoute(mista.position, new THREE.Vector3(16.2, 0, 6.5));
+        } else if (activeKey === 'home_rest') {
+          waypoints = [
+            new THREE.Vector3(-14.1, 0, -4.4),
+            new THREE.Vector3(-14.1, 0.12, -8.1),
+            new THREE.Vector3(-14.1, 0.12, -10.75),
+            bedWorldPos.clone()
+          ];
+        } else if (activeKey === 'home_office' || activeKey === 'pay_rent') {
+          waypoints = [
+            new THREE.Vector3(-9.5, 0, -4.4),
+            new THREE.Vector3(-9.5, 0.12, -8.1),
+            officeWorldPos.clone()
+          ];
+        } else if (activeKey === 'grocery_store') {
+          waypoints = [
+            new THREE.Vector3(10, 0, -4.4),
+            new THREE.Vector3(10, 0.12, -7.8),
+            new THREE.Vector3(10, 0.12, -10.8)
+          ];
+        } else if (activeKey === 'diner') {
+          waypoints = [
+            new THREE.Vector3(21.5, 0, -4.4),
+            new THREE.Vector3(21.5, 0.12, -7.8),
+            new THREE.Vector3(21.5, 0.12, -10.8)
+          ];
+        } else if (activeKey === 'arcade') {
+          waypoints = [
+            new THREE.Vector3(10.5, 0, 4.2),
+            new THREE.Vector3(10.5, 0.12, 7.2),
+            new THREE.Vector3(10.5, 0.12, 9.8)
+          ];
+        } else {
+          waypoints = buildRoute(mista.position, spots[activeKey].standPos);
         }
+
+        setActivityLabel(currentMotivation);
+        thoughtQueue = [currentMotivation, `Heading to ${spots[activeKey].label}`, 'Living by needs & wants'];
+        setThought(thoughtQueue.shift());
+        thoughtTimer = 0;
+        syncHud();
+      }
+
+      function applyTaskCompletion() {
+        if (applied) return;
+        applied = true;
+        if (activeKey === 'lawn_job' && currentWeather !== 'rain' && simFuel >= 25) {
+          simCash += 40; mowedCount += 1; simFuel = Math.max(0, simFuel - 25);
+          simHunger = Math.min(100, simHunger + 12); simThirst = Math.min(100, simThirst + 16); simStress = Math.min(100, simStress + 6);
+          refreshGrass(); setThought('Mowed yard: +$40, -25% fuel');
+        } else if (activeKey === 'gas_station' && simCash >= 15) {
+          simCash -= 15; simFuel = 100; setThought('Tank full at pump (-$15)');
+        } else if (activeKey === 'grocery_store' && simCash >= 14) {
+          simCash -= 14; simHunger = Math.max(0, simHunger - 38); simThirst = Math.max(0, simThirst - 42);
+          heldFood.visible = true;
+          if (foodItems.length) foodItems[mowedCount % foodItems.length].visible = false;
+          setThought('Hunger & thirst met at shelf (-$14)');
+        } else if (activeKey === 'diner' && simCash >= 9) {
+          simCash -= 9; simHunger = Math.max(0, simHunger - 24); simThirst = Math.max(0, simThirst - 22); simStress = Math.max(0, simStress - 18);
+          heldFood.visible = true; setThought('Food want fulfilled at diner (-$9)');
+        } else if (activeKey === 'city_park') {
+          simStress = Math.max(0, simStress - 28); setThought('Calm want met by the pond');
+        } else if (activeKey === 'arcade' && simCash >= 6) {
+          simCash -= 6; simStress = Math.max(0, simStress - 22);
+          const curArt = STATE.activePainting || {};
+          const nextP = Math.min(1, Number(curArt.progress || 0.4) + 0.25);
+          STATE.activePainting = { ...curArt, progress: nextP };
+          updatePaintingCanvas(STATE.activePainting);
+          setThought(`Art want met: canvas ${Math.round(nextP * 100)}%`);
+        } else if (activeKey === 'pay_rent' && simCash > 0 && simRent > 0) {
+          const p = Math.min(simCash, simRent);
+          simCash -= p;
+          simRent -= p;
+          setThought(`Paid $${p} toward monthly rent`);
+        } else {
+          const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
+          setThought(`PC note: ${note.title}`);
+        }
+        syncHud();
+      }
+
+      async function loadRemoteState() {
+        try {
+          const res = await fetch(`./state.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const d = await res.json();
+            STATE = { ...FALLBACK, ...d };
+            simWorldDay = Number(STATE.worldDay || 1);
+            simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
+            simCash = STATE.cash ?? 55;
+            simRent = STATE.rentDue ?? 75;
+            simFuel = STATE.fuel ?? 85;
+            simHunger = STATE.hunger ?? 32;
+            simThirst = STATE.thirst ?? 28;
+            simStress = STATE.stress ?? 22;
+            mowedCount = STATE.mowedYards || 0;
+            obsList = [...(STATE.obsessions || [])];
+            rulesList = [...(STATE.learnedRules || [])];
+            todayTopics = { ...(STATE.todayTopics || {}) };
+            journalsList = [...(STATE.journals || [])];
+            logsList = [...(STATE.recentLogs || [])];
+            if (Array.isArray(STATE.worldRequests) && STATE.worldRequests.length) {
+              worldRequests = [...STATE.worldRequests];
+            }
+            currentWeather = STATE.weather || 'clear';
+            updatePaintingCanvas(STATE.activePainting);
+            refreshGrass();
+            applyAtmosphere();
+            syncHud();
+          }
+        } catch (_) {}
+      }
+
+      setThought(thoughtQueue.shift() || 'Evaluating needs & wants...');
+      waypoints = buildRoute(mista.position, spots[activeKey].standPos);
+      applyAtmosphere();
+      updateCamButton();
+      syncHud();
+      loadRemoteState();
+      setInterval(loadRemoteState, 120000);
+
+      document.getElementById('cycle-time').onclick = () => {
+        currentTime = timeOrder[(timeOrder.indexOf(currentTime) + 1) % 4];
+        manualTimeOverride = currentTime;
+        applyAtmosphere();
+      };
+      document.getElementById('cycle-weather').onclick = () => {
+        currentWeather = weatherOrder[(weatherOrder.indexOf(currentWeather) + 1) % 3];
+        applyAtmosphere();
+      };
+      document.getElementById('sync-now').onclick = () => loadRemoteState();
+
+      const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+      renderer.domElement.addEventListener('pointerup', e => {
+        const r = renderer.domElement.getBoundingClientRect();
+        ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+        ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+        ray.setFromCamera(ptr, camera);
+        const h = ray.intersectObjects(pickables, false);
+        if (h.length && h[0].object.userData.spotKey) startMove(h[0].object.userData.spotKey);
       });
+
+      const drw = document.getElementById('mind-drawer');
+      document.getElementById('open-drawer').onclick = () => { syncHud(); drw.classList.add('open'); };
+      document.getElementById('close-drawer').onclick = () => drw.classList.remove('open');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          const t = b.dataset.tab;
+          document.getElementById('tab-content-brain').style.display = t === 'brain' ? 'block' : 'none';
+          document.getElementById('tab-content-office').style.display = t === 'office' ? 'block' : 'none';
+          document.getElementById('tab-content-journal').style.display = t === 'journal' ? 'block' : 'none';
+          document.getElementById('tab-content-rules').style.display = t === 'rules' ? 'block' : 'none';
+          if (t === 'office') renderOfficeTab();
+        };
+      });
+
+      const clk = new THREE.Clock();
+      let clockHudAccum = 0;
+      let firstFrameDone = false;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clk.getDelta(), 0.05);
+
+        const timeRate = sleepingOnBed ? 8.5 : 0.7;
+        simWorldMinutes += dt * timeRate;
+        if (simWorldMinutes >= 1440) {
+          simWorldMinutes -= 1440;
+          simWorldDay += 1;
+          checkMonthlyRentRollover();
+        }
+
+        clockHudAccum += dt;
+        if (clockHudAccum >= 1.0) {
+          clockHudAccum = 0;
+          document.getElementById('hud-clock').textContent = formatClock();
+          if (!manualTimeOverride) {
+            const derived = timeFromMinutes(simWorldMinutes);
+            if (derived !== currentTime) {
+              currentTime = derived;
+              applyAtmosphere();
+            }
+          }
+        }
+
+        thoughtTimer += dt;
+        if (thoughtTimer >= 5.0) {
+          thoughtTimer = 0;
+          if (thoughtQueue.length) setThought(thoughtQueue.shift());
+        }
+
+        if (rainPoints.visible) {
+          const p = rainPoints.geometry.attributes.position;
+          for (let i = 0; i < rainCount; i++) {
+            let y = p.getY(i) - 16 * dt;
+            if (y < 0) y = 24;
+            p.setY(i, y);
+          }
+          p.needsUpdate = true;
+        }
+
+        if (mowingActive) {
+          mowBlade.rotation.y += dt * 18;
+        }
+
+        if (rigWaypoints.length) {
+          const rp = rigWaypoints[0], rdx = rp.x - rigG.position.x, rdz = rp.z - rigG.position.z, rdist = Math.hypot(rdx, rdz);
+          if (rdist > 0.22) {
+            const rst = Math.min(2.1 * dt, rdist);
+            rigG.position.x += (rdx / rdist) * rst;
+            rigG.position.z += (rdz / rdist) * rst;
+            rigG.rotation.y = Math.atan2(rdx, rdz);
+            for (const wh of wheelMeshes) wh.rotation.x += rst * 2.0;
+          } else {
+            rigG.position.copy(rp);
+            rigWaypoints.shift();
+          }
+        }
+
+        for (const { pivot, anchor } of doorPivots) {
+          const wp = new THREE.Vector3();
+          anchor.getWorldPosition(wp);
+          const near = Math.hypot(mista.position.x - wp.x, mista.position.z - wp.z) < 2.5;
+          const targetRot = near ? -1.25 : 0;
+          pivot.rotation.y += (targetRot - pivot.rotation.y) * Math.min(1, dt * 5);
+        }
+
+        if (waypoints.length) {
+          const tp = waypoints[0], dx = tp.x - mista.position.x, dz = tp.z - mista.position.z, dist = Math.hypot(dx, dz);
+          if (dist > 0.18) {
+            const st = Math.min(1.55 * dt, dist);
+            mista.position.x += (dx / dist) * st;
+            mista.position.z += (dz / dist) * st;
+            mista.rotation.y = Math.atan2(dx, dz);
+            bodyRig.position.y = Math.abs(Math.sin(clk.elapsedTime * 5)) * 0.06;
+          } else {
+            mista.position.copy(tp);
+            waypoints.shift();
+            bodyRig.position.y = 0;
+          }
+        } else if (activeKey === 'home_rest') {
+          sleepingOnBed = true;
+          bodyRig.rotation.x = -Math.PI / 2;
+          bodyRig.position.y = 0.28;
+          simStress = Math.max(0, simStress - dt * 1.4);
+          setActivityLabel('Sleeping on bed through the night');
+          if (isSunlitNow()) {
+            interruptSleepIfSunlit();
+          }
+        } else {
+          taskElapsed += dt;
+          const pct = Math.min(100, Math.round((taskElapsed / taskDuration) * 100));
+          if (activeKey === 'diner') {
+            setActivityLabel(`Fulfilling food want at diner (${pct}%)`);
+          } else if (activeKey === 'grocery_store') {
+            setActivityLabel(`Fulfilling food/water need at shelf (${pct}%)`);
+          } else if (activeKey === 'home_office') {
+            setActivityLabel(`Fulfilling curiosity at office PC (${pct}%)`);
+          } else if (activeKey === 'gas_station') {
+            setActivityLabel(`Refueling truck & trailer (${pct}%)`);
+          } else if (activeKey === 'lawn_job') {
+            setActivityLabel(`Mowing with rig (${pct}%)`);
+          } else if (activeKey === 'arcade') {
+            setActivityLabel(`Fulfilling art want on canvas (${pct}%)`);
+          } else {
+            setActivityLabel(`${currentMotivation} (${pct}%)`);
+          }
+
+          if (taskElapsed >= taskDuration) {
+            applyTaskCompletion();
+            startMove(null);
+          }
+        }
+
+        if (followThirdPerson) {
+          const backDist = 13.6;
+          const heightOffset = sleepingOnBed ? 6.4 : 7.4;
+          const fwdX = Math.sin(mista.rotation.y);
+          const fwdZ = Math.cos(mista.rotation.y);
+          const desiredCam = new THREE.Vector3(
+            mista.position.x - fwdX * backDist,
+            mista.position.y + heightOffset,
+            mista.position.z - fwdZ * backDist
+          );
+          camera.position.lerp(desiredCam, Math.min(1, dt * 3.5));
+          const lookTarget = new THREE.Vector3(mista.position.x, mista.position.y + 1.3, mista.position.z);
+          controls.target.lerp(lookTarget, Math.min(1, dt * 5));
+        }
+
+        bubble.quaternion.copy(camera.quaternion);
+        controls.update();
+        renderer.render(scene, camera);
+
+        if (!firstFrameDone) {
+          firstFrameDone = true;
+          const b = document.getElementById('err-banner');
+          if (b) b.style.display = 'none';
+        }
+      }
+
+      animate();
+
+      addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    } catch (err) {
+      setStatusBanner(err && err.message ? err.message : String(err), true);
     }
-    function regSpot(k, g, sp, lbl) {
-      spots[k] = { group: g, standPos: new THREE.Vector3(...sp), label: lbl };
-      tagMeshes(g, k);
-      scene.add(g);
-    }
-
-    const pcScreenTexCanvas = document.createElement('canvas'); pcScreenTexCanvas.width = 256; pcScreenTexCanvas.height = 160;
-    const pcScreenCtx = pcScreenTexCanvas.getContext('2d');
-    const pcScreenTex = new THREE.CanvasTexture(pcScreenTexCanvas);
-    function drawPcScreen() {
-      pcScreenCtx.fillStyle = '#0f172a'; pcScreenCtx.fillRect(0, 0, 256, 160);
-      pcScreenCtx.strokeStyle = '#38bdf8'; pcScreenCtx.lineWidth = 4; pcScreenCtx.strokeRect(8, 8, 240, 144);
-      pcScreenCtx.fillStyle = '#7dd3fc'; pcScreenCtx.font = 'bold 18px system-ui, sans-serif';
-      pcScreenCtx.fillText('EARTH & ANIMALS OS', 20, 38);
-      pcScreenCtx.fillStyle = '#e2e8f0'; pcScreenCtx.font = '14px system-ui, sans-serif';
-      pcScreenCtx.fillText('• Oceans, Forests & Wild Fauna', 20, 68);
-      pcScreenCtx.fillText('• World Request Box Active', 20, 94);
-      pcScreenCtx.fillStyle = '#fbbf24';
-      pcScreenCtx.fillText(`Requests queued: ${worldRequests.length}`, 20, 124);
-      pcScreenTex.needsUpdate = true;
-    }
-    drawPcScreen();
-
-    // 1. HOUSE WITH DOOR, BEDROOM INTERIOR & ATTACHED OFFICE ADD-ON WITH COMPUTER
-    const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
-    const homeGroup = new THREE.Group();
-    const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
-    homeRoom.position.set(-2.6, 0, 0);
-    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-4.1, 0.56, -0.75);
-    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.15), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-4.1, 0.57, -0.4);
-    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
-    const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
-    homeSign.position.set(-2.6, 3.02, 2.24);
-    homeGroup.add(homeRoom, bedFrame, mattress, blanket, pillow, homeSign);
-
-    const officeGroup = new THREE.Group();
-    const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
-    officeRoom.position.set(2.0, 0, 0);
-    const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
-    const monitorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 0.08), new THREE.MeshStandardMaterial({ map: pcScreenTex })); monitorMesh.position.set(2.0, 1.35, -1.45);
-    const officeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('OFFICE & PC', '#0f172a', '#67e8f9') }));
-    officeSign.position.set(2.0, 3.02, 2.24);
-    officeGroup.add(officeRoom, deskMesh, monitorMesh, officeSign);
-
-    houseComplex.add(homeGroup, officeGroup);
-    scene.add(houseComplex);
-    tagMeshes(homeGroup, 'home_rest');
-    tagMeshes(officeGroup, 'home_office');
-
-    const bedWorldPos = new THREE.Vector3(-15.6, 0.82, -11.25);
-    const officeWorldPos = new THREE.Vector3(-9.5, 0.12, -10.8);
-    spots.home_rest = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'house bed' };
-    spots.home_office = { group: officeGroup, standPos: new THREE.Vector3(-9.5, 0, -4.4), label: 'office & computer' };
-    spots.pay_rent = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'monthly rent desk' };
-
-    // 2. FRESH MARKET
-    const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
-    const storeRoom = buildOpenRoom(7.4, 5.2, 3.0, 0xf8fafc, 0xdbeafe, 1.6);
-    const storeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.45, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); storeRoof.position.set(0, 3.25, 0);
-    const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FRESH MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.55, 2.68);
-    const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 0.85), new THREE.MeshStandardMaterial({ color: 0x475569 })); shelfRack.position.set(0, 0.82, -1.45);
-    const foodItems = [];
-    for (let i = 0; i < 8; i++) {
-      const item = new THREE.Mesh(
-        new THREE.BoxGeometry(0.36, 0.34, 0.36),
-        new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0x0ea5e9 })
-      );
-      item.position.set(-1.55 + i * 0.44, 1.66, -1.45);
-      storeG.add(item); foodItems.push(item);
-    }
-    storeG.add(storeRoom, storeRoof, ms, shelfRack);
-    regSpot('grocery_store', storeG, [10, 0, -4.4], 'market food shelf');
-
-    // 3. STARLIGHT DINER
-    const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
-    const dinerRoom = buildOpenRoom(6.6, 4.8, 2.8, 0xe11d48, 0xfef3c7, 1.5);
-    const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
-    const dinerCounter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.95, 0.8), new THREE.MeshStandardMaterial({ color: 0x991b1b })); dinerCounter.position.set(0, 0.62, -1.25);
-    const dinerFood = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.25, 14), new THREE.MeshStandardMaterial({ color: 0xfbbf24 })); dinerFood.position.set(0, 1.22, -1.25);
-    dinerG.add(dinerRoom, ds, dinerCounter, dinerFood);
-    regSpot('diner', dinerG, [21.5, 0, -4.4], 'diner meal');
-
-    // 4. FUEL STATION & PUMP
-    const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
-    const gasKiosk = buildOpenRoom(4.2, 3.4, 2.6, 0x1e3a8a, 0xcbd5e1, 1.3);
-    gasKiosk.position.set(0, 0, -0.8);
-    const gr = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.38, 5.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.set(0, 3.1, 0.4);
-    const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FUEL PUMP', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.15, 2.95);
-    const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.7), new THREE.MeshStandardMaterial({ color: 0xef4444 })); fuelPump.position.set(0, 0.92, 1.55);
-    gasG.add(gasKiosk, gr, gs, fuelPump);
-    const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.4);
-    regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'fuel pump');
-
-    // 5. TRUCK + TRAILER + MOWER RIG
-    const rigG = new THREE.Group(); rigG.position.set(-10.5, 0.12, 9.5);
-    const trMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.3 });
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 1.5), trMat); cab.position.set(0, 1.05, 0.95);
-    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.52, 1.2), trMat); cabRoof.position.set(0, 1.8, 0.85);
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), trMat); hood.position.set(0, 0.85, 2.2);
-    const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b })); hitch.position.set(0, 0.55, -2.5);
-    const trl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 })); trl.position.set(0, 0.58, -4.3);
-    const mow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a })); mow.position.set(0, 0.95, -4.3);
-    const mowBlade = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
-    mowBlade.position.set(0, 0.52, -4.3);
-    const wheelMeshes = [];
-    const tGeo = new THREE.CylinderGeometry(0.38
+  </script>
+</body>
+</html>
