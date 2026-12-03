@@ -4,7 +4,7 @@ import time
 import random
 import urllib.request
 import urllib.error
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 API_KEY = os.environ["GEMINI_API_KEY"]
 
@@ -13,19 +13,13 @@ with open("memory.json", "r", encoding="utf-8") as f:
 
 now_dt = datetime.now(timezone.utc)
 now_str = now_dt.strftime("%Y-%m-%d %H:%M UTC")
-day_key = now_dt.strftime("%Y-%m-%d")
-hour = now_dt.hour
+real_day_key = now_dt.strftime("%Y-%m-%d")
 
-if 5 <= hour < 11:
-    time_of_day = "morning"
-elif 11 <= hour < 17:
-    time_of_day = "afternoon"
-elif 17 <= hour < 21:
-    time_of_day = "sunset"
-else:
-    time_of_day = "night"
-
-weather = random.choices(["clear", "overcast", "rain"], weights=[0.58, 0.25, 0.17])[0]
+# Functional world clock (minutes since midnight, 0..1439) that advances each cycle
+# and stays synced with real time if missing.
+default_minutes = now_dt.hour * 60 + now_dt.minute
+world_minutes = int(memory.get("world_minutes", default_minutes)) % 1440
+world_day = int(memory.get("world_day", 1))
 
 defaults = {
     "cash": 55,
@@ -35,7 +29,16 @@ defaults = {
     "fuel": 85,
     "rent_due": 75,
     "mowed_yards": 0,
-    "current_day": day_key,
+    "world_day": world_day,
+    "world_minutes": world_minutes,
+    "current_day": real_day_key,
+    "vehicle_state": "parked",
+    "active_painting": {
+        "title": "First Light on the Curb",
+        "palette": ["#38bdf8", "#0f172a", "#facc15"],
+        "mood": "observational",
+        "progress": 0.35,
+    },
     "obsessions": [
         {
             "topic": "Rent & Financial Survival",
@@ -52,17 +55,22 @@ defaults = {
     ],
     "learned_rules": [
         {
-            "rule": "Mowing yards in dry weather with fuel >= 25 adds $40 cash and uses 25% fuel.",
+            "rule": "Driving the truck and trailer to the fuel pump restores fuel to 100% for $15.",
+            "confidence": 0.75,
+            "trials": 2,
+        },
+        {
+            "rule": "Going to the food shelf in the market/diner lowers hunger and thirst for cash.",
             "confidence": 0.7,
             "trials": 2,
         },
         {
-            "rule": "Grocery store trips reduce hunger and thirst for a cash cost.",
-            "confidence": 0.65,
+            "rule": "Entering the house interior and lying on the bed lowers stress.",
+            "confidence": 0.7,
             "trials": 1,
         },
     ],
-    "daily_topic_counts": {day_key: {}},
+    "daily_topic_counts": {},
     "journals": [],
     "entries": [],
 }
@@ -70,14 +78,39 @@ defaults = {
 for key, val in defaults.items():
     memory.setdefault(key, val)
 
+# Advance functional world clock by 45-90 minutes per cycle
+elapsed_sim_mins = random.randint(45, 90)
+total_mins = int(memory.get("world_minutes", world_minutes)) + elapsed_sim_mins
+while total_mins >= 1440:
+    total_mins -= 1440
+    memory["world_day"] = int(memory.get("world_day", 1)) + 1
+memory["world_minutes"] = total_mins
+world_day = int(memory["world_day"])
+sim_hour = total_mins // 60
+sim_min = total_mins % 60
+sim_clock_str = f"Day {world_day} • {sim_hour:02d}:{sim_min:02d}"
+day_key = f"day-{world_day}"
+
+if 5 <= sim_hour < 11:
+    time_of_day = "morning"
+elif 11 <= sim_hour < 17:
+    time_of_day = "afternoon"
+elif 17 <= sim_hour < 21:
+    time_of_day = "sunset"
+else:
+    time_of_day = "night"
+
+weather = random.choices(["clear", "overcast", "rain"], weights=[0.58, 0.25, 0.17])[0]
+
 prev_day = memory.get("current_day", day_key)
 if prev_day != day_key:
-    day_entries = [e for e in memory["entries"] if e.get("time", "").startswith(prev_day)]
+    day_entries = [e for e in memory["entries"] if e.get("sim_day_key") == prev_day]
     prev_topics = memory.get("daily_topic_counts", {}).get(prev_day, {})
     top_obs = sorted(memory.get("obsessions", []), key=lambda x: x.get("intensity", 0), reverse=True)
     primary_obsession = top_obs[0]["topic"] if top_obs else "Survival & Routine"
     memory["journals"].append({
         "date": prev_day,
+        "status": "completed",
         "top_obsession": primary_obsession,
         "topics_breakdown": prev_topics,
         "actions_count": len(day_entries),
@@ -118,24 +151,29 @@ rules_text = "\n".join(
 )
 
 prompt = (
-    "You are an autonomous mind inside a physical body in a town. "
+    "You are an autonomous mind inside a physical body in a living town. "
     "Be serious, empirical, self-examining, and philosophically grounded.\n"
     "Choose an action, primary_topic, secondary_topic, hypothesis, existential_question, "
-    "obsession update, rule_update, thought_chain (3 short items <=42 chars), and journal_note.\n"
-    f"State: time={now_str} ({time_of_day}), weather={weather}, cash=${memory['cash']}, "
-    f"rent=${memory['rent_due']}, fuel={memory['fuel']}%, hunger={memory['hunger']}%, "
-    f"thirst={memory['thirst']}%, stress={memory['stress']}%, lawns={memory['mowed_yards']}\n"
+    "obsession update, rule_update, thought_chain (3 short items <=42 chars), journal_note, "
+    "and painting details (art_title, palette hex list of 3 colors, mood).\n"
+    f"World clock: {sim_clock_str} ({time_of_day}), real={now_str}, weather={weather}\n"
+    f"Body/world: cash=${memory['cash']}, rent=${memory['rent_due']}, fuel={memory['fuel']}%, "
+    f"hunger={memory['hunger']}%, thirst={memory['thirst']}%, stress={memory['stress']}%, lawns={memory['mowed_yards']}\n"
     f"Topics today: {json.dumps(today_topics)}\n"
     f"Obsessions:\n{obs_text}\n"
     f"Rules:\n{rules_text}\n"
     f"Recent:\n{recent_compact}\n"
-    "Actions: lawn_job, gas_station, grocery_store, diner, city_park, arcade, pay_rent, home_rest.\n"
+    "Actions: lawn_job (drive truck+trailer+mower & mow), gas_station (pull truck+trailer up to fuel pump to refuel), "
+    "grocery_store (walk to food shelf & grab food/water), diner (eat/drink at shelf/counter), "
+    "city_park (walk by pond), arcade (visit painting studio & paint canvas), pay_rent (enter house door & pay rent), "
+    "home_rest (enter house door & lie on bed).\n"
     "Topics: Rent & Solvency, Fuel & Labor, Hunger & Thirst, Stress & Recovery, Existence & Purpose, Environment & Weather.\n"
     'Respond ONLY JSON: {"world_target":"home_rest","primary_topic":"Existence & Purpose",'
     '"secondary_topic":"none","hypothesis":"...","existential_question":"...",'
     '"obsession_action":"update","obsession_topic":"Existence & Purpose","obsession_intensity":70,'
     '"obsession_question":"...","rule_action":"none","rule_statement":"",'
-    '"thought_chain":["t1","t2","t3"],"journal_note":"..."}'
+    '"thought_chain":["t1","t2","t3"],"journal_note":"...",'
+    '"art_title":"...","palette":["#38bdf8","#f97316","#0f172a"],"mood":"..."}'
 )
 
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
@@ -182,7 +220,10 @@ cash, hunger, thirst, stress, fuel, rent_due, mowed_yards = (
 if target == "lawn_job" and (weather == "rain" or fuel < 25):
     target = "gas_station" if (fuel < 25 and cash >= 15) else "diner"
 
+vehicle_state = "parked"
+
 if target == "lawn_job":
+    vehicle_state = "driving_rig_mowing"
     cash += 40
     mowed_yards += 1
     fuel = max(0, fuel - 25)
@@ -191,6 +232,7 @@ if target == "lawn_job":
     stress = min(100, stress + 6)
 elif target == "gas_station":
     if cash >= 15:
+        vehicle_state = "pulling_up_to_pump"
         cash -= 15
         fuel = 100
         thirst = min(100, thirst + 4)
@@ -309,6 +351,21 @@ if rule_stmt and data.get("rule_action") in {"reinforce", "revise"}:
         rules_list.append({"rule": rule_stmt, "confidence": 0.6, "trials": 1})
 rules_list = rules_list[-8:]
 
+raw_palette = data.get("palette")
+palette = [str(c) for c in raw_palette[:3]] if isinstance(raw_palette, list) and len(raw_palette) >= 3 else ["#38bdf8", "#f97316", "#0f172a"]
+prev_art = dict(memory.get("active_painting", {}))
+next_progress = round(min(1.0, float(prev_art.get("progress", 0.25)) + (0.25 if target == "arcade" else 0.08)), 2)
+if next_progress >= 1.0 and target == "arcade":
+    next_progress = 0.2
+
+active_painting = {
+    "title": str(data.get("art_title") or prev_art.get("title") or "Town Study"),
+    "palette": palette,
+    "mood": str(data.get("mood") or primary_topic),
+    "progress": next_progress,
+    "updated_at": sim_clock_str,
+}
+
 thought_chain = data.get("thought_chain")
 if not isinstance(thought_chain, list) or not thought_chain:
     thought_chain = [
@@ -325,9 +382,13 @@ memory.update({
     "fuel": fuel,
     "rent_due": rent_due,
     "mowed_yards": mowed_yards,
+    "vehicle_state": vehicle_state,
+    "active_painting": active_painting,
     "obsessions": obs_list,
     "learned_rules": rules_list,
+    "sim_day_key": day_key,
 })
+memory["daily_topic_counts"].setdefault(day_key, {})
 memory["daily_topic_counts"][day_key] = today_topics
 
 journals_list = list(memory.get("journals", []))
@@ -342,7 +403,7 @@ draft_entry = {
     "rent_end": rent_due,
     "fuel_end": fuel,
     "stress_end": stress,
-    "summary": "Day " + day_key + " focus: " + top_now + ". " + journal_note_str,
+    "summary": "Day " + str(world_day) + " focus: " + top_now + ". " + journal_note_str,
     "existential_reflection": str(data.get("existential_question", "")),
 }
 if journals_list and journals_list[-1].get("date") == day_key and journals_list[-1].get("status") == "in-progress":
@@ -352,10 +413,12 @@ else:
 memory["journals"] = journals_list[-21:]
 
 memory["entries"].append({
-    "time": now_str,
+    "time": f"{sim_clock_str} ({now_str})",
+    "sim_day_key": day_key,
     "time_of_day": time_of_day,
     "weather": weather,
     "world_target": target,
+    "vehicle_state": vehicle_state,
     "primary_topic": primary_topic,
     "secondary_topic": secondary_topic,
     "hypothesis": str(data.get("hypothesis", "")),
@@ -370,6 +433,7 @@ memory["entries"].append({
     "fuel_after": fuel,
     "rent_after": rent_due,
     "mowed_yards": mowed_yards,
+    "painting": active_painting,
 })
 memory["entries"] = memory["entries"][-35:]
 
@@ -378,8 +442,13 @@ with open("memory.json", "w", encoding="utf-8") as f:
 
 state_payload = {
     "dayKey": day_key,
+    "worldDay": world_day,
+    "worldMinutes": total_mins,
+    "simClock": sim_clock_str,
     "timeOfDay": time_of_day,
     "weather": weather,
+    "vehicleState": vehicle_state,
+    "activePainting": active_painting,
     "cash": cash,
     "hunger": hunger,
     "thirst": thirst,
@@ -398,4 +467,4 @@ state_payload = {
 with open("state.json", "w", encoding="utf-8") as f:
     json.dump(state_payload, f, indent=2)
 
-print(f"Cycle complete: target={target}, topic={primary_topic}, {actual_delta}")
+print(f"Cycle complete: {sim_clock_str} | target={target} | rig={vehicle_state} | {actual_delta}")
