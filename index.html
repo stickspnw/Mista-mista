@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mista-mista's Orbital Outpost 👽</title>
+    <style>
+        body { background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; padding: 20px; background: #161b22; border-radius: 16px; border: 1px solid #30363d; margin-bottom: 24px; }
+        .alien { font-size: 64px; animation: float 3s ease-in-out infinite; display: inline-block; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        .mood { background: #23863633; color: #7ee787; padding: 6px 12px; border-radius: 20px; display: inline-block; font-size: 14px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+        .timestamp { color: #8b949e; font-size: 12px; margin-bottom: 8px; }
+        .thought { font-size: 16px; line-height: 1.5; }
+        .art-box { background: #010409; border-radius: 12px; padding: 12px; text-align: center; margin: 12px 0; }
+        .art-box svg { width: 180px; height: 180px; }
+        .shop-tag { display: flex; justify-content: space-between; align-items: center; background: #21262d; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+        .price { color: #58a6ff; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="alien">👽</div>
+        <h1>Mista-mista's Outpost</h1>
+        <div class="mood">Current Mood: dizzy and inspired</div>
+    </header>
+    
+    <div class="card">
+        <div class="timestamp">2026-12-03 19:22 UTC</div>
+        <p class="thought">"Oof, my three heads are still spinning from dropping into this glowing glass box! But I saw a fluffy creature with pointy ears purring at a glowing rectangle, so I made a tiny portrait of it to sell for Earth money."</p>
+        <div class="art-box"><svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#FFB7C5'/><polygon points='60,80 50,40 90,70' fill='#FFB7C5'/><polygon points='140,80 150,40 110,70' fill='#FFB7C5'/><circle cx='85' cy='100' r='8' fill='#2C3E50'/><circle cx='115' cy='100' r='8' fill='#2C3E50'/><ellipse cx='100' cy='120' rx='6' ry='4' fill='#E74C3C'/><line x1='70' y1='130' x2='90' y2='135' stroke='#2C3E50' stroke-width='2'/><line x1='130' y1='130' x2='110' y2='135' stroke='#2C3E50' stroke-width='2'/><path d='M140,130 Q170,120 160,90' fill='none' stroke='#FFB7C5' stroke-width='8' stroke-linecap='round'/></svg></div>
+        <div class="shop-tag">🖼️ <strong>Spiky-Ears Glowing-Box Beast</strong> — Asking: <span class="price">$4.50 and half a blueberry</span></div>
+    </div>
+    
+</body>
+</html>
