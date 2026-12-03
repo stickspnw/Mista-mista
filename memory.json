@@ -17,6 +17,33 @@
       "art_title": "Fluffy Ear Rectangles",
       "price": "$4.50",
       "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#ffb7b2'/><polygon points='65,75 50,30 90,65' fill='#ffdac1'/><polygon points='135,75 150,30 110,65' fill='#ffdac1'/><circle cx='85' cy='100' r='8' fill='#ffffff'/><circle cx='87' cy='100' r='4' fill='#333333'/><circle cx='115' cy='100' r='8' fill='#ffffff'/><circle cx='113' cy='100' r='4' fill='#333333'/><polygon points='100,115 94,107 106,107' fill='#ff9aa2'/><path d='M94,123 Q100,130 106,123' fill='none' stroke='#333333' stroke-width='3' stroke-linecap='round'/><path d='M60,120 Q30,110 40,90' fill='none' stroke='#ffb7b2' stroke-width='4' stroke-linecap='round'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:33 UTC",
+      "inner_voice": "Soft-Hearted Self",
+      "metacognition": "I notice myself drifting into daydreams of paint colors while my stomach is starting to rumble, using my art as a gentle shield against the harsh numbers of rent and hunger.",
+      "belief": "Cold water and a warm meal fix half of a bad mood.",
+      "world_target": "grocery_store",
+      "action_label": "buying groceries for energy",
+      "thought": "My three heads are still seeing trails of glitter, but the thirst is getting real. I need to spend a little of my hard-earned cash on food and water before I tackle the next lawn.",
+      "cash_after": 31,
+      "hunger_after": 0,
+      "thirst_after": 0,
+      "rent_after": 60,
+      "mowed_yards": 0,
+      "art_title": "Glitter Bread Loaf",
+      "price": "$12.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#221f26'/><ellipse cx='100' cy='110' rx='50' ry='35' fill='#d4a373'/><path d='M 50 110 Q 100 70 150 110' stroke='#faedcd' stroke-width='6' fill='none'/><circle cx='80' cy='100' r='3' fill='#dda15e'/><circle cx='120' cy='105' r='3' fill='#dda15e'/></svg>"
     }
+  ],
+  "cash": 31,
+  "hunger": 0,
+  "thirst": 0,
+  "rent_due": 60,
+  "mowed_yards": 0,
+  "beliefs": [
+    "Humans care deeply about neat grass in front of their houses.",
+    "Paying rent on time buys peace of mind, even for an alien.",
+    "Cold water and a warm meal fix half of a bad mood."
   ]
 }
