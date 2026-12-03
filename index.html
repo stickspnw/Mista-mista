@@ -186,6 +186,68 @@
         { title: 'Arctic Terns & Migration', fact: 'Arctic terns travel tens of thousands of miles each year between polar regions, following daylight across hemispheres.' }
       ];
 
+      const SPEECH_POOLS = {
+        wander: [
+          'Let me see what feels right next.',
+          'Switching gears for a bit.',
+          'Time to stretch my legs.',
+          'What needs attention around here?'
+        ],
+        diner: [
+          'A hot plate at the diner sounds good.',
+          'Could use a real meal right now.',
+          'Stopping by Starlight Diner to eat.',
+          'Food first, then the rest of the day.'
+        ],
+        grocery_store: [
+          'Need to grab groceries and water.',
+          'Market shelf run—stocking up.',
+          'Getting food and drinks before I run low.',
+          'Picking up supplies at Fresh Market.'
+        ],
+        gas_station: [
+          'Truck and trailer need fuel.',
+          'Pulling the rig over to the pump.',
+          'Top off the tank so I can keep moving.',
+          'Fuel run before anything else.'
+        ],
+        lawn_job: [
+          'Time to hitch up and mow some grass.',
+          'Good stretch of yard work ahead.',
+          'Let us earn a little cash with the mower.',
+          'Taking the rig out for a mowing run.'
+        ],
+        home_office: [
+          'Checking Earth and animal notes on the PC.',
+          'Curious what is in the encyclopedia today.',
+          'Reviewing world requests at the desk.',
+          'Spending a few minutes reading at the PC.'
+        ],
+        city_park: [
+          'A quiet walk by the pond will clear my head.',
+          'Stepping out to the park to unwind.',
+          'Watching the water for a bit.',
+          'Taking a breather away from the noise.'
+        ],
+        arcade: [
+          'Putting a few strokes on the studio canvas.',
+          'Trying out some color on the easel.',
+          'Short painting session before moving on.',
+          'Working on the canvas for a little while.'
+        ],
+        home_rest: [
+          'Getting some actual rest tonight.',
+          'Long day—time to lie down.',
+          'Closing my eyes till morning.',
+          'Turning in for a while.'
+        ],
+        pay_rent: [
+          'Taking care of rent so I stay ahead.',
+          'Clearing out some monthly rent.',
+          'Sorting out finances at home.'
+        ]
+      };
+
       const FALLBACK = {
         worldDay: 1,
         worldMinutes: 1320,
@@ -226,10 +288,14 @@
       let lastRentMonthCycle = Math.floor((simWorldDay - 1) / 30);
 
       let activeKey = STATE.latest?.world_target || 'home_office';
-      let currentMotivation = 'Want: check Earth notes on PC';
+      let lastCompletedKey = null;
+      const recentActivityKeys = [];
+      const recentThoughtLines = [];
+      const recentActivityLabels = [];
+      let currentMotivation = 'Checking Earth & animal notes on the PC';
       let waypoints = [], rigWaypoints = [];
       let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating needs & wants...'])];
-      let thoughtTimer = 0, taskElapsed = 0, taskDuration = 16;
+      let thoughtTimer = 0, taskElapsed = 0, taskDuration = 15;
       let applied = false, sleepingOnBed = false, mowingActive = false;
 
       const scene = new THREE.Scene();
@@ -311,8 +377,8 @@
           bodyRig.rotation.x = 0;
           bodyRig.position.y = 0;
           simStress = Math.max(0, simStress - 8);
-          setThought('Sun came up—waking up!');
-          setActivityLabel('Woken by sunlight');
+          setThought(pickNonRepeating(['Morning light is up.', 'Sun came through—time to move.', 'Waking up with the daylight.'], recentThoughtLines));
+          setActivityLabel('Up with the morning light');
           syncHud();
           startMove('home_office');
         }
@@ -636,15 +702,46 @@
         ctx.closePath();
       }
 
+      function pickNonRepeating(options, historyList, maxHistory = 4) {
+        const list = Array.isArray(options) && options.length ? options : ['Thinking through my next move.'];
+        const unused = list.filter(item => !historyList.includes(item));
+        const pool = unused.length ? unused : list;
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        historyList.unshift(chosen);
+        if (historyList.length > maxHistory) historyList.pop();
+        return chosen;
+      }
+
       function setThought(txt) {
+        const line = String(txt).slice(0, 42);
         bCtx.clearRect(0, 0, 512, 160);
         bCtx.fillStyle = 'rgba(15,23,42,0.93)'; bCtx.strokeStyle = '#38bdf8'; bCtx.lineWidth = 6;
         fillRoundRect(bCtx, 18, 14, 476, 114, 32);
         bCtx.fill(); bCtx.stroke();
         bCtx.fillStyle = '#f8fafc'; bCtx.font = 'bold 24px system-ui, sans-serif';
         bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
-        bCtx.fillText(String(txt).slice(0, 42), 256, 74);
+        bCtx.fillText(line, 256, 74);
         bTex.needsUpdate = true;
+      }
+
+      function speakLine(lines) {
+        setThought(pickNonRepeating(lines, recentThoughtLines));
+      }
+
+      function buildContextualThoughtChain(key) {
+        const pool = SPEECH_POOLS[key] || SPEECH_POOLS.wander;
+        const first = pickNonRepeating(pool, recentThoughtLines);
+        const secondCandidates = [
+          simHunger >= 60 ? 'Getting pretty hungry too.' : null,
+          simThirst >= 60 ? 'Could use some water soon.' : null,
+          simStress >= 50 ? 'Feeling a bit tense lately.' : null,
+          simCash < 20 ? 'Keeping an eye on my cash.' : 'Plenty to look into around town.'
+        ].filter(Boolean);
+        const second = secondCandidates.length
+          ? pickNonRepeating(secondCandidates, recentThoughtLines)
+          : pickNonRepeating(SPEECH_POOLS.wander, recentThoughtLines);
+        const third = pickNonRepeating(pool, recentThoughtLines);
+        return [first, second, third];
       }
 
       mista.add(bodyRig, bubble);
@@ -660,7 +757,8 @@
       }
 
       function setActivityLabel(label) {
-        document.getElementById('hud-activity').textContent = label;
+        const chosen = pickNonRepeating([label], recentActivityLabels, 3) || label;
+        document.getElementById('hud-activity').textContent = chosen;
       }
 
       function checkMonthlyRentRollover() {
@@ -668,7 +766,7 @@
         if (cycle > lastRentMonthCycle) {
           lastRentMonthCycle = cycle;
           simRent += 75;
-          setThought('New month: $75 rent due');
+          speakLine(['Another month rolled around—$75 rent due.', 'Rent cycle reset to $75.', 'New month, new rent tab.']);
         }
       }
 
@@ -698,7 +796,7 @@
             STATE.worldRequests = worldRequests;
             drawPcScreen();
             renderOfficeTab();
-            setThought(`Logged request: ${val.slice(0, 26)}`);
+            speakLine([`Saved request: ${val.slice(0, 26)}`, `Added to the box: ${val.slice(0, 24)}`, `Noted that idea on the PC.`]);
           };
           btn.onclick = sendReq;
           inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendReq(); });
@@ -711,9 +809,9 @@
         document.getElementById('hud-cash').textContent = `$${simCash.toLocaleString()}`;
         document.getElementById('hud-rent').textContent = `$${simRent}`;
         document.getElementById('hud-fuel').textContent = `${simFuel}%`;
-        document.getElementById('hud-hunger').textContent = `${simHunger}%`;
-        document.getElementById('hud-thirst').textContent = `${simThirst}%`;
-        document.getElementById('hud-stress').textContent = `${simStress}%`;
+        document.getElementById('hud-hunger').textContent = `${Math.round(simHunger)}%`;
+        document.getElementById('hud-thirst').textContent = `${Math.round(simThirst)}%`;
+        document.getElementById('hud-stress').textContent = `${Math.round(simStress)}%`;
         document.getElementById('hud-lawns').textContent = `${mowedCount}`;
         drawPcScreen();
 
@@ -753,24 +851,24 @@
           thought: 'Won the $100,000 lottery!'
         });
         logsList = logsList.slice(0, 8);
-        setThought('Won $100,000 in the lottery!');
-        setActivityLabel('Want fulfilled: celebrating $100k');
+        speakLine(['Wait—did I really just win $100,000?!', '+$100k on the ticket! Huge relief.', 'Lottery hit—time to plan wisely.']);
+        setActivityLabel('Celebrating a $100k lottery win');
         syncHud();
       };
 
       const TASK_DURATIONS = {
-        home_office: 16,
+        home_office: 15,
         pay_rent: 12,
-        grocery_store: 16,
-        diner: 16,
-        gas_station: 18,
-        lawn_job: 20,
-        arcade: 18,
-        city_park: 15
+        grocery_store: 15,
+        diner: 15,
+        gas_station: 17,
+        lawn_job: 19,
+        arcade: 16,
+        city_park: 14
       };
 
       if (!spots[activeKey]) activeKey = 'home_office';
-      taskDuration = TASK_DURATIONS[activeKey] || 16;
+      taskDuration = TASK_DURATIONS[activeKey] || 15;
 
       function buildRoute(a, b) {
         const pts = [], nz = a.z < 12 ? -3.4 : 15.2, dz = b.z < 12 ? (b.z < 0 ? -3.4 : 3.4) : 15.2;
@@ -785,62 +883,126 @@
         return pts;
       }
 
+      function recordCompletedActivity(key) {
+        lastCompletedKey = key;
+        recentActivityKeys.unshift(key);
+        if (recentActivityKeys.length > 4) recentActivityKeys.pop();
+      }
+
+      function noveltyMultiplier(key) {
+        let mult = 1.0;
+        if (lastCompletedKey === key) mult *= 0.2;
+        const recentCount = recentActivityKeys.filter(k => k === key).length;
+        if (recentCount >= 2) mult *= 0.35;
+        else if (recentCount === 1) mult *= 0.65;
+        return mult;
+      }
+
       function chooseNeedOrWant() {
-        if (!isSunlitNow() && simStress >= 40) {
-          return { key: 'home_rest', reason: 'Need sleep: night & stress high', topic: 'Stress & Recovery' };
+        const hour = Math.floor((simWorldMinutes % 1440) / 60);
+        const isEveningOrNight = hour >= 20 || hour < 5;
+
+        if (isEveningOrNight && simStress >= 42 && lastCompletedKey !== 'home_rest') {
+          return { key: 'home_rest', reason: 'Heading home to sleep off the day', topic: 'Stress & Recovery' };
         }
-        if (simHunger >= 62 || simThirst >= 62) {
-          if (simCash >= 14) {
-            return { key: 'grocery_store', reason: 'Need food/water: market shelf', topic: 'Hunger & Thirst' };
+        if (simHunger >= 58 || simThirst >= 58) {
+          if (simCash >= 14 && lastCompletedKey !== 'grocery_store') {
+            return { key: 'grocery_store', reason: 'Running to the market for food & water', topic: 'Hunger & Thirst' };
           }
           if (simCash >= 9) {
-            return { key: 'diner', reason: 'Need a bite: Starlight Diner', topic: 'Hunger & Thirst' };
+            return { key: 'diner', reason: 'Stopping at Starlight Diner for a bite', topic: 'Hunger & Thirst' };
           }
         }
-        if (simFuel < 30 && simCash >= 15) {
-          return { key: 'gas_station', reason: 'Need fuel: pull rig to pump', topic: 'Fuel & Labor' };
+        if (simFuel < 32 && simCash >= 15) {
+          return { key: 'gas_station', reason: 'Pulling the rig over to refuel', topic: 'Fuel & Labor' };
         }
-        if (simRent > 0 && simCash >= simRent + 25) {
-          return { key: 'pay_rent', reason: 'Need solvency: pay monthly rent', topic: 'Rent & Solvency' };
+        if (simRent > 0 && simCash >= simRent + 30 && lastCompletedKey !== 'pay_rent') {
+          return { key: 'pay_rent', reason: 'Putting cash toward monthly rent', topic: 'Rent & Solvency' };
         }
-        const wants = [];
-        if (simCash >= 9 && (simHunger >= 28 || simStress >= 25)) {
-          wants.push({ weight: 3, key: 'diner', reason: 'Want food: craving Starlight Diner', topic: 'Hunger & Thirst' });
-        }
-        if (simCash >= 6) {
-          wants.push({ weight: 3, key: 'arcade', reason: 'Want art: paint on studio canvas', topic: 'Existence & Purpose' });
-        }
-        if (currentWeather !== 'rain' && simFuel >= 25) {
-          wants.push({ weight: 2, key: 'lawn_job', reason: 'Want cash/work: mow with rig', topic: 'Fuel & Labor' });
-        }
-        wants.push({ weight: 3, key: 'home_office', reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' });
-        wants.push({ weight: 2, key: 'city_park', reason: 'Want calm: unwind by the pond', topic: 'Stress & Recovery' });
 
-        const totalWeight = wants.reduce((s, w) => s + w.weight, 0);
+        const candidates = [];
+
+        if (simCash >= 9 && (simHunger >= 34 || simThirst >= 34 || (hour >= 7 && hour <= 9) || (hour >= 12 && hour <= 14) || (hour >= 18 && hour <= 20))) {
+          candidates.push({
+            base: simHunger >= 45 || simThirst >= 45 ? 4.2 : 2.6,
+            key: 'diner',
+            reason: 'Grabbing a meal & drink at the diner',
+            topic: 'Hunger & Thirst'
+          });
+        }
+
+        if (simCash >= 14 && (simHunger >= 42 || simThirst >= 42)) {
+          candidates.push({
+            base: 2.8,
+            key: 'grocery_store',
+            reason: 'Picking up groceries & water at the market',
+            topic: 'Hunger & Thirst'
+          });
+        }
+
+        if (currentWeather !== 'rain' && simFuel >= 25 && hour >= 7 && hour <= 18) {
+          candidates.push({
+            base: simCash < 80 ? 3.4 : 2.1,
+            key: 'lawn_job',
+            reason: 'Hitching the mower rig for lawn work',
+            topic: 'Fuel & Labor'
+          });
+        }
+
+        candidates.push({
+          base: hour >= 8 && hour <= 17 ? 2.8 : 2.0,
+          key: 'home_office',
+          reason: 'Checking Earth & animal notes on the PC',
+          topic: 'Existence & Purpose'
+        });
+
+        candidates.push({
+          base: simStress >= 26 ? 3.2 : 2.2,
+          key: 'city_park',
+          reason: 'Taking a breather by the park pond',
+          topic: 'Stress & Recovery'
+        });
+
+        if (simCash >= 6) {
+          const paintingCap = Number(STATE.activePainting?.progress ?? 0.4) >= 1 ? 0.5 : 1.45;
+          candidates.push({
+            base: paintingCap,
+            key: 'arcade',
+            reason: 'Spending a little time on the studio canvas',
+            topic: 'Existence & Purpose'
+          });
+        }
+
+        const weighted = candidates.map(c => ({
+          ...c,
+          weight: Math.max(0.08, c.base * noveltyMultiplier(c.key))
+        }));
+
+        const totalWeight = weighted.reduce((s, w) => s + w.weight, 0);
         let roll = Math.random() * totalWeight;
-        for (const w of wants) {
+        for (const w of weighted) {
           roll -= w.weight;
           if (roll <= 0) return { key: w.key, reason: w.reason, topic: w.topic };
         }
-        return { key: 'home_office', reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' };
+        return { key: 'city_park', reason: 'Taking a breather by the park pond', topic: 'Stress & Recovery' };
       }
 
       function startMove(fk = null) {
         let decision;
         if (fk) {
           const labelMap = {
-            diner: { reason: 'Want food: heading to diner', topic: 'Hunger & Thirst' },
-            grocery_store: { reason: 'Need food/water: market shelf', topic: 'Hunger & Thirst' },
-            gas_station: { reason: 'Need fuel: pull rig to pump', topic: 'Fuel & Labor' },
-            lawn_job: { reason: 'Want work: mow with rig', topic: 'Fuel & Labor' },
-            arcade: { reason: 'Want art: paint on studio canvas', topic: 'Existence & Purpose' },
-            home_office: { reason: 'Want knowledge: Earth PC & requests', topic: 'Existence & Purpose' },
-            home_rest: { reason: 'Need sleep: bed for the night', topic: 'Stress & Recovery' },
-            pay_rent: { reason: 'Need solvency: monthly rent', topic: 'Rent & Solvency' },
-            city_park: { reason: 'Want calm: pond walk', topic: 'Stress & Recovery' }
+            diner: { reason: 'Heading to Starlight Diner', topic: 'Hunger & Thirst' },
+            grocery_store: { reason: 'Heading to Fresh Market', topic: 'Hunger & Thirst' },
+            gas_station: { reason: 'Pulling rig to the fuel pump', topic: 'Fuel & Labor' },
+            lawn_job: { reason: 'Heading out to mow with the rig', topic: 'Fuel & Labor' },
+            arcade: { reason: 'Visiting the painting studio', topic: 'Existence & Purpose' },
+            home_office: { reason: 'Checking the office PC & requests', topic: 'Existence & Purpose' },
+            home_rest: { reason: 'Heading home to rest', topic: 'Stress & Recovery' },
+            pay_rent: { reason: 'Sorting out monthly rent', topic: 'Rent & Solvency' },
+            city_park: { reason: 'Walking over to the park pond', topic: 'Stress & Recovery' }
           };
           const chosenKey = fk === 'home_rest' && isSunlitNow() ? 'home_office' : fk;
-          const info = labelMap[chosenKey] || { reason: 'Acting on need & want', topic: 'Existence & Purpose' };
+          const info = labelMap[chosenKey] || { reason: 'Moving through town', topic: 'Existence & Purpose' };
           decision = { key: chosenKey, ...info };
         } else {
           decision = chooseNeedOrWant();
@@ -857,7 +1019,7 @@
         bodyRig.position.y = 0;
 
         taskElapsed = 0;
-        taskDuration = TASK_DURATIONS[activeKey] || 16;
+        taskDuration = TASK_DURATIONS[activeKey] || 15;
         applied = false;
 
         if (activeKey === 'gas_station') {
@@ -911,7 +1073,7 @@
         }
 
         setActivityLabel(currentMotivation);
-        thoughtQueue = [currentMotivation, `Heading to ${spots[activeKey].label}`, 'Living by needs & wants'];
+        thoughtQueue = buildContextualThoughtChain(activeKey);
         setThought(thoughtQueue.shift());
         thoughtTimer = 0;
         syncHud();
@@ -920,37 +1082,43 @@
       function applyTaskCompletion() {
         if (applied) return;
         applied = true;
+        recordCompletedActivity(activeKey);
+
         if (activeKey === 'lawn_job' && currentWeather !== 'rain' && simFuel >= 25) {
           simCash += 40; mowedCount += 1; simFuel = Math.max(0, simFuel - 25);
-          simHunger = Math.min(100, simHunger + 12); simThirst = Math.min(100, simThirst + 16); simStress = Math.min(100, simStress + 6);
-          refreshGrass(); setThought('Mowed yard: +$40, -25% fuel');
+          simHunger = Math.min(100, simHunger + 10); simThirst = Math.min(100, simThirst + 14); simStress = Math.min(100, simStress + 5);
+          refreshGrass();
+          speakLine(['Yard trimmed—+$40 in pocket.', 'Mowed that patch cleanly (+$40).', 'Good workout on the mower, +$40.']);
         } else if (activeKey === 'gas_station' && simCash >= 15) {
-          simCash -= 15; simFuel = 100; setThought('Tank full at pump (-$15)');
+          simCash -= 15; simFuel = 100;
+          speakLine(['Tank topped off at 100%.', 'Fuel filled up (-$15).', 'Good to roll again with a full tank.']);
         } else if (activeKey === 'grocery_store' && simCash >= 14) {
-          simCash -= 14; simHunger = Math.max(0, simHunger - 38); simThirst = Math.max(0, simThirst - 42);
+          simCash -= 14; simHunger = Math.max(0, simHunger - 40); simThirst = Math.max(0, simThirst - 45);
           heldFood.visible = true;
           if (foodItems.length) foodItems[mowedCount % foodItems.length].visible = false;
-          setThought('Hunger & thirst met at shelf (-$14)');
+          speakLine(['Grabbed food and water at the shelf.', 'Pantry stocked back up (-$14).', 'That takes care of hunger and thirst.']);
         } else if (activeKey === 'diner' && simCash >= 9) {
-          simCash -= 9; simHunger = Math.max(0, simHunger - 24); simThirst = Math.max(0, simThirst - 22); simStress = Math.max(0, simStress - 18);
-          heldFood.visible = true; setThought('Food want fulfilled at diner (-$9)');
+          simCash -= 9; simHunger = Math.max(0, simHunger - 28); simThirst = Math.max(0, simThirst - 26); simStress = Math.max(0, simStress - 14);
+          heldFood.visible = true;
+          speakLine(['Solid meal at the diner.', 'Ate well and feeling steadier.', 'Diner hit the spot (-$9).']);
         } else if (activeKey === 'city_park') {
-          simStress = Math.max(0, simStress - 28); setThought('Calm want met by the pond');
+          simStress = Math.max(0, simStress - 24);
+          speakLine(['By the pond—mind feels clearer.', 'Nice quiet break by the water.', 'Unwound a bit at the park.']);
         } else if (activeKey === 'arcade' && simCash >= 6) {
-          simCash -= 6; simStress = Math.max(0, simStress - 22);
+          simCash -= 6; simStress = Math.max(0, simStress - 16);
           const curArt = STATE.activePainting || {};
-          const nextP = Math.min(1, Number(curArt.progress || 0.4) + 0.25);
+          const nextP = Number(curArt.progress || 0.4) >= 1 ? 0.35 : Math.min(1, Number(curArt.progress || 0.4) + 0.25);
           STATE.activePainting = { ...curArt, progress: nextP };
           updatePaintingCanvas(STATE.activePainting);
-          setThought(`Art want met: canvas ${Math.round(nextP * 100)}%`);
+          speakLine([`Canvas is at ${Math.round(nextP * 100)}% now.`, 'Stepping back from the easel for now.', `Added another layer (${Math.round(nextP * 100)}%).`]);
         } else if (activeKey === 'pay_rent' && simCash > 0 && simRent > 0) {
           const p = Math.min(simCash, simRent);
           simCash -= p;
           simRent -= p;
-          setThought(`Paid $${p} toward monthly rent`);
+          speakLine([`Put $${p} toward rent.`, `Paid $${p} off the balance.`, `Knocked $${p} off what I owe.`]);
         } else {
           const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
-          setThought(`PC note: ${note.title}`);
+          speakLine([`Read about ${note.title}.`, `Interesting note: ${note.title}.`, `Picked up a detail on ${note.title}.`]);
         }
         syncHud();
       }
@@ -1048,10 +1216,16 @@
           checkMonthlyRentRollover();
         }
 
+        if (!sleepingOnBed) {
+          simHunger = Math.min(100, simHunger + dt * 0.42);
+          simThirst = Math.min(100, simThirst + dt * 0.52);
+          simStress = Math.min(100, simStress + dt * 0.16);
+        }
+
         clockHudAccum += dt;
         if (clockHudAccum >= 1.0) {
           clockHudAccum = 0;
-          document.getElementById('hud-clock').textContent = formatClock();
+          syncHud();
           if (!manualTimeOverride) {
             const derived = timeFromMinutes(simWorldMinutes);
             if (derived !== currentTime) {
@@ -1064,7 +1238,10 @@
         thoughtTimer += dt;
         if (thoughtTimer >= 5.0) {
           thoughtTimer = 0;
-          if (thoughtQueue.length) setThought(thoughtQueue.shift());
+          if (!thoughtQueue.length) {
+            thoughtQueue = buildContextualThoughtChain(activeKey);
+          }
+          setThought(thoughtQueue.shift());
         }
 
         if (rainPoints.visible) {
@@ -1128,21 +1305,7 @@
         } else {
           taskElapsed += dt;
           const pct = Math.min(100, Math.round((taskElapsed / taskDuration) * 100));
-          if (activeKey === 'diner') {
-            setActivityLabel(`Fulfilling food want at diner (${pct}%)`);
-          } else if (activeKey === 'grocery_store') {
-            setActivityLabel(`Fulfilling food/water need at shelf (${pct}%)`);
-          } else if (activeKey === 'home_office') {
-            setActivityLabel(`Fulfilling curiosity at office PC (${pct}%)`);
-          } else if (activeKey === 'gas_station') {
-            setActivityLabel(`Refueling truck & trailer (${pct}%)`);
-          } else if (activeKey === 'lawn_job') {
-            setActivityLabel(`Mowing with rig (${pct}%)`);
-          } else if (activeKey === 'arcade') {
-            setActivityLabel(`Fulfilling art want on canvas (${pct}%)`);
-          } else {
-            setActivityLabel(`${currentMotivation} (${pct}%)`);
-          }
+          setActivityLabel(`${currentMotivation} (${pct}%)`);
 
           if (taskElapsed >= taskDuration) {
             applyTaskCompletion();
