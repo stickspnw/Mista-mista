@@ -16,12 +16,18 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Write ai-config.json from secret
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          cat << 'EOF' > ai-config.json
-          {
-            "apiKey": "${{ GEMINI_API_KEY }}",
-            "model": "openrouter/free"
+          python3 - << 'EOF'
+          import json, os
+          cfg = {
+              "provider": "gemini",
+              "apiKey": os.environ.get("GEMINI_KEY", ""),
+              "model": "gemini-2.5-flash"
           }
+          with open("ai-config.json", "w") as f:
+              json.dump(cfg, f, indent=2)
           EOF
 
       - name: Commit updated ai-config.json
