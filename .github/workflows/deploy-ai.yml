@@ -19,7 +19,7 @@ jobs:
         run: |
           cat << 'EOF' > ai-config.json
           {
-            "apiKey": "${{ secrets.YOUR_SECRET_NAME }}",
+            "apiKey": "${{ GEMINI_API_KEY }}",
             "model": "openrouter/free"
           }
           EOF
