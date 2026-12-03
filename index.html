@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Embodied Mind • 3D Town</title>
+  <title>Mista-mista • Living 3D World</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -19,13 +19,19 @@
       pointer-events: none; z-index: 10;
     }
     .panel {
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px; padding: 8px 10px; pointer-events: auto;
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px; padding: 8px 11px; pointer-events: auto;
+      max-width: 100%;
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 4px; }
+    .hud-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+    .clock-pill {
+      background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #7dd3fc; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 5px; }
     .stat strong { color: #7dd3fc; }
-    .controls-row { display: flex; gap: 6px; pointer-events: auto; align-items: flex-start; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; align-items: flex-start; }
     .btn {
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
       padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
@@ -38,11 +44,11 @@
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
       background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 16px; padding: 14px; max-height: 70vh; overflow-y: auto;
+      border-radius: 16px; padding: 14px; max-height: 72vh; overflow-y: auto;
       display: none; font-size: 12px;
     }
     .drawer-modal.open { display: block; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .tab-btn {
       background: rgba(30, 41, 59, 0.9); color: #cbd5e1;
@@ -51,10 +57,12 @@
     }
     .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
     .card {
-      background: rgba(30, 41, 59, 0.65);
+      background: rgba(30, 41, 59, 0.68);
       border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 10px; padding: 10px; margin-bottom: 8px;
     }
+    .meta { color: #94a3b8; font-size: 11px; margin-top: 4px; }
+    .accent { color: #93c5fd; margin-top: 4px; }
     .bar-bg {
       width: 100%; height: 7px; background: rgba(15, 23, 42, 0.9);
       border-radius: 999px; overflow: hidden; margin-top: 5px;
@@ -75,8 +83,9 @@
 
   <div class="hud-top">
     <div class="panel">
-      <div style="font-weight:700;font-size:13px;">
-        Embodied Mind • <span id="hud-focus">Existence &amp; Purpose</span>
+      <div class="hud-title">
+        <span>Mista-mista • <span id="hud-focus">Existence &amp; Purpose</span></span>
+        <span class="clock-pill" id="hud-clock">Day 1 • 12:00</span>
       </div>
       <div class="stats">
         <div class="stat">Cash: <strong id="hud-cash">$55</strong></div>
@@ -91,6 +100,7 @@
     <div class="controls-row">
       <button class="btn alt" id="cycle-time">afternoon</button>
       <button class="btn alt" id="cycle-weather">clear</button>
+      <button class="btn alt" id="sync-now">Sync</button>
       <button class="btn" id="open-drawer">Brain Tab</button>
     </div>
   </div>
@@ -114,39 +124,64 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const FALLBACK_STATE = {
+    const FALLBACK = {
+      worldDay: 1,
+      worldMinutes: 720,
+      simClock: 'Day 1 • 12:00',
       timeOfDay: 'afternoon',
       weather: 'clear',
+      vehicleState: 'parked',
+      activePainting: { title: 'First Light on the Curb', palette: ['#38bdf8', '#f97316', '#0f172a'], progress: 0.4 },
       cash: 55, rentDue: 75, fuel: 85, hunger: 32, thirst: 28, stress: 22, mowedYards: 0,
       obsessions: [
         { topic: 'Rent & Financial Survival', intensity: 68, days_active: 1, open_question: 'Why does obligation return even after paying it down?' },
         { topic: 'Existence & Purpose', intensity: 54, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' }
       ],
       learnedRules: [
-        { rule: 'Mowing yards in dry weather with fuel >= 25 adds $40 cash and uses 25% fuel.', confidence: 0.7, trials: 2 }
+        { rule: 'Driving the truck and trailer to the fuel pump restores fuel to 100% for $15.', confidence: 0.75, trials: 2 }
       ],
       todayTopics: { 'Existence & Purpose': 2 },
       journals: [],
       latest: {
         world_target: 'home_rest',
         existential_question: 'What am I in relation to this body, these streets, and time?',
-        thought_chain: ['Observing surroundings', 'Checking needs & cash', 'Choosing next destination']
+        thought_chain: ['Checking time & body', 'Choosing next move', 'Living in the world']
       },
       recentLogs: []
     };
 
-    let STATE = { ...FALLBACK_STATE };
-    try {
-      const res = await fetch(`./state.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const loaded = await res.json();
-        STATE = { ...FALLBACK_STATE, ...loaded };
-      }
-    } catch (_) {}
+    let STATE = { ...FALLBACK };
+    async function loadRemoteState() {
+      try {
+        const res = await fetch(`./state.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const d = await res.json();
+          STATE = { ...FALLBACK, ...d };
+          simWorldDay = Number(STATE.worldDay || 1);
+          simWorldMinutes = Number(STATE.worldMinutes ?? 720);
+          simCash = STATE.cash ?? 55;
+          simRent = STATE.rentDue ?? 75;
+          simFuel = STATE.fuel ?? 85;
+          simHunger = STATE.hunger ?? 32;
+          simThirst = STATE.thirst ?? 28;
+          simStress = STATE.stress ?? 22;
+          mowedCount = STATE.mowedYards || 0;
+          obsList = [...(STATE.obsessions || [])];
+          rulesList = [...(STATE.learnedRules || [])];
+          todayTopics = { ...(STATE.todayTopics || {}) };
+          journalsList = [...(STATE.journals || [])];
+          logsList = [...(STATE.recentLogs || [])];
+          currentWeather = STATE.weather || 'clear';
+          updatePaintingCanvas(STATE.activePainting);
+          refreshGrass();
+          syncHud();
+        }
+      } catch (_) {}
+    }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
-    camera.position.set(0, 15, 25);
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 280);
+    camera.position.set(0, 16, 26);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -173,6 +208,7 @@
     };
     const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
     const weatherOrder = ['clear', 'overcast', 'rain'];
+    let manualTimeOverride = null;
     let currentTime = STATE.timeOfDay || 'afternoon';
     let currentWeather = STATE.weather || 'clear';
     const lampBulbs = [], winMats = [];
@@ -181,9 +217,9 @@
     const rainGeo = new THREE.BufferGeometry();
     const rainPos = new Float32Array(rainCount * 3);
     for (let i = 0; i < rainCount; i++) {
-      rainPos[i * 3] = (Math.random() - 0.5) * 74;
+      rainPos[i * 3] = (Math.random() - 0.5) * 76;
       rainPos[i * 3 + 1] = Math.random() * 24;
-      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 74;
+      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
     }
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
     const rainPoints = new THREE.Points(
@@ -191,6 +227,14 @@
       new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.75 })
     );
     scene.add(rainPoints);
+
+    function timeFromMinutes(mins) {
+      const h = Math.floor((mins % 1440) / 60);
+      if (h >= 5 && h < 11) return 'morning';
+      if (h >= 11 && h < 17) return 'afternoon';
+      if (h >= 17 && h < 21) return 'sunset';
+      return 'night';
+    }
 
     function applyAtmosphere() {
       const p = skyPresets[currentTime] || skyPresets.afternoon;
@@ -226,7 +270,7 @@
       const x = c.getContext('2d');
       x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
       x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(10, 10, 492, 108);
-      x.fillStyle = fg; x.font = 'bold 40px system-ui, sans-serif';
+      x.fillStyle = fg; x.font = 'bold 38px system-ui, sans-serif';
       x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(txt, 256, 66);
       return new THREE.CanvasTexture(c);
@@ -238,28 +282,16 @@
       return m;
     }
 
-    function addWin(parent, w, h, x, y, z, gm, fm) {
-      const g = new THREE.Group();
-      const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), gm);
-      const t = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.08, 0.14), fm); t.position.y = h / 2 + 0.02;
-      const s = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, 0.09, 0.22), fm); s.position.set(0, -h / 2 - 0.02, 0.04);
-      g.add(p, t, s);
-      g.position.set(x, y, z);
-      parent.add(g);
-    }
-
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // Ground, roads, sidewalks, lamps, trees
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(98, 98), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
     const walkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
     const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-    for (const [w, d, x, z] of [[5.4, 84, 0, 0], [84, 5.4, 0, 0], [66, 4.8, 0, 18]]) {
+    for (const [w, d, x, z] of [[5.4, 86, 0, 0], [86, 5.4, 0, 0], [68, 4.8, 0, 18]]) {
       const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
-      r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true;
-      scene.add(r);
+      r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true; scene.add(r);
     }
     for (const [w, d, x, z] of [[24, 15, -16, -11], [24, 15, 16, -11], [24, 11, -16, 9.5], [24, 11, 16, 9.5], [48, 9, 0, 26]]) {
       const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, 0.11, d + 0.24), curbMat); c.position.set(x, 0.055, z);
@@ -272,10 +304,8 @@
       const l = new THREE.Group();
       const po = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, 3.6, 10), poleMat); po.position.y = 1.8;
       const bu = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 }));
-      bu.position.set(0.35, 3.55, 0);
-      lampBulbs.push(bu);
-      l.add(po, bu); l.position.set(lx, 0, lz);
-      scene.add(l);
+      bu.position.set(0.35, 3.55, 0); lampBulbs.push(bu);
+      l.add(po, bu); l.position.set(lx, 0, lz); scene.add(l);
     }
 
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
@@ -284,8 +314,7 @@
       const tr = new THREE.Group();
       const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat); tk.position.y = 0.95; tk.castShadow = true;
       const cn = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s, 1), leafMat); cn.position.y = 2.55 * s; cn.castShadow = true;
-      tr.add(tk, cn); tr.position.set(tx, 0, tz);
-      scene.add(tr);
+      tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
     }
 
     const spots = {}, pickables = [];
@@ -295,71 +324,133 @@
       scene.add(g);
     }
 
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
     const gm = makeGlass();
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78 });
+    const floorWoodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.82 });
 
+    // 1. HOUSE WITH DOOR, REAL INTERIOR & BED (-10, 0.12, -10.5)
+    // Built with back wall, left wall, right wall, floor, bed, and swinging/hinged front door so Mista can walk right inside!
     const homeG = new THREE.Group(); homeG.position.set(-10, 0.12, -10.5);
-    const hb = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.9, 4.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); hb.position.y = 1.45;
-    const hr = new THREE.Mesh(new THREE.ConeGeometry(4.3, 2.15, 4), new THREE.MeshStandardMaterial({ color: 0x991b1b })); hr.position.y = 3.98; hr.rotation.y = Math.PI / 4; hr.scale.set(1.16, 1, 0.96);
-    const hs = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.44, 0.1), new THREE.MeshStandardMaterial({ map: makeSign('RESIDENCE 01', '#1e293b', '#fde047') })); hs.position.set(0, 2.58, 2.26);
-    addWin(homeG, 0.95, 0.85, 1.35, 1.65, 2.24, gm, trimMat);
-    homeG.add(hb, hr, hs);
-    regSpot('pay_rent', homeG, [-10, 0, -4.6], 'residence');
-    spots['home_rest'] = { group: homeG, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'residence' };
+    const hFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 4.6), floorWoodMat); hFloor.position.y = 0.07;
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.8, 0.22), wallMat); backWall.position.set(0, 1.4, -2.15);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.8, 4.5), wallMat); leftWall.position.set(-2.65, 1.4, 0);
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.8, 4.5), wallMat); rightWall.position.set(2.65, 1.4, 0);
+    // Front wall with wide doorway opening in center (-0.65..+0.65)
+    const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.8, 0.22), wallMat); frontLeft.position.set(-1.68, 1.4, 2.15);
+    const frontRight = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.8, 0.22), wallMat); frontRight.position.set(1.68, 1.4, 2.15);
+    const frontHeader = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.65, 0.22), wallMat); frontHeader.position.set(0, 2.47, 2.15);
+    // Door panel
+    const doorPivot = new THREE.Group(); doorPivot.position.set(-0.62, 0.14, 2.18);
+    const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.98, 0.1), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+    doorMesh.position.set(0.59, 0.99, 0);
+    doorPivot.add(doorMesh);
+    // Bed inside house interior
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.1), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-1.55, 0.31, -0.75);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.22, 1.94), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-1.55, 0.56, -0.75);
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.24, 1.2), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-1.55, 0.57, -0.4);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.14, 0.4), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-1.55, 0.71, -1.45);
+    const bedWorldPos = new THREE.Vector3(-11.55, 0.12, -11.25);
 
+    const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.42, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
+    homeSign.position.set(0, 3.05, 2.24);
+    homeG.add(hFloor, backWall, leftWall, rightWall, frontLeft, frontRight, frontHeader, doorPivot, bedFrame, mattress, blanket, pillow, homeSign);
+    regSpot('pay_rent', homeG, [-10, 0, -4.4], 'residence');
+    spots['home_rest'] = { group: homeG, standPos: new THREE.Vector3(-10, 0, -4.4), label: 'home bed' };
+
+    // 2. MARKET WITH REAL FOOD SHELF & GRABBED FOOD ITEM (10, 0.12, -10.5)
     const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
-    const sw = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.3, 5.2), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); sw.position.y = 1.65;
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.65, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); sp.position.y = 3.55;
-    const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FRESH MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.58, 2.78);
-    addWin(storeG, 2.0, 1.3, -2.1, 1.25, 2.63, gm, trimMat);
-    addWin(storeG, 2.0, 1.3, 2.1, 1.25, 2.63, gm, trimMat);
-    storeG.add(sw, sp, ms);
-    regSpot('grocery_store', storeG, [10, 0, -4.6], 'Fresh Market');
-
-    const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
-    const db = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.8, 4.6), new THREE.MeshStandardMaterial({ color: 0xe11d48 })); db.position.y = 1.4;
-    const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
-    addWin(dinerG, 1.6, 1.15, -1.6, 1.35, 2.34, gm, trimMat);
-    addWin(dinerG, 1.6, 1.15, 1.6, 1.35, 2.34, gm, trimMat);
-    dinerG.add(db, ds);
-    regSpot('diner', dinerG, [21.5, 0, -4.6], 'Starlight Diner');
-
-    const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
-    const gr = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.42, 4.8), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.y = 3.2;
-    const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.55, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FUEL & HARDWARE', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.22, 2.42);
-    for (const px of [-2.7, 2.7]) {
-      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      pl.position.set(px, 1.6, 1.6); gasG.add(pl);
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.2, 5.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); sw.position.y = 1.6;
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.6, 5.3), new THREE.MeshStandardMaterial({ color: 0x15803d })); sp.position.y = 3.45;
+    const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FRESH MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.48, 2.68);
+    // Food shelf with items
+    const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.8), new THREE.MeshStandardMaterial({ color: 0x475569 })); shelfRack.position.set(0, 0.84, 2.95);
+    const foodItems = [];
+    for (let i = 0; i < 6; i++) {
+      const item = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.34, 0.36),
+        new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0x0ea5e9 })
+      );
+      item.position.set(-1.1 + i * 0.44, 1.7, 2.95);
+      storeG.add(item); foodItems.push(item);
     }
-    gasG.add(gr, gs);
-    regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'Fuel & Hardware');
+    storeG.add(sw, sp, ms, shelfRack);
+    regSpot('grocery_store', storeG, [10, 0, -4.4], 'food shelf');
 
+    // Diner (21.5, 0.12, -10.5)
+    const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
+    const db = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.8, 4.6), new THREE.MeshStandardMaterial({ color: 0xe11d48 })); db.position.y = 1.4;
+    const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.12, 2.34);
+    dinerG.add(db, ds);
+    regSpot('diner', dinerG, [21.5, 0, -4.4], 'Starlight Diner');
+
+    // 3. FUEL STATION WITH PUMP THAT MISTA PULLS TRUCK + TRAILER UP TO (-20.5, 0.12, 9.5)
+    const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
+    const gr = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.4, 4.8), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.y = 3.2;
+    const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FUEL PUMP', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.22, 2.42);
+    for (const px of [-2.7, 2.7]) {
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); pl.position.set(px, 1.6, 1.6); gasG.add(pl);
+    }
+    const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.65, 0.65), new THREE.MeshStandardMaterial({ color: 0xef4444 })); fuelPump.position.set(0, 0.94, 0.4);
+    gasG.add(gr, gs, fuelPump);
+    const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.3);
+    regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'fuel pump');
+
+    // 4. TRUCK + TRAILER + MOWER RIG (Moves as one articulated rig with spinning wheels!)
     const rigG = new THREE.Group(); rigG.position.set(-10.5, 0.12, 9.5);
     const trMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.3 });
     const cab = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 1.5), trMat); cab.position.set(0, 1.05, 0.95);
+    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.52, 1.2), trMat); cabRoof.position.set(0, 1.8, 0.85);
     const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), trMat); hood.position.set(0, 0.85, 2.2);
+    const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b })); hitch.position.set(0, 0.55, -2.5);
     const trl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 })); trl.position.set(0, 0.58, -4.3);
     const mow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a })); mow.position.set(0, 0.95, -4.3);
+    const wheelMeshes = [];
     const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
     const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
     for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]]) {
-      const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); rigG.add(wh);
+      const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); rigG.add(wh); wheelMeshes.push(wh);
     }
-    rigG.add(cab, hood, trl, mow);
+    rigG.add(cab, cabRoof, hood, hitch, trl, mow);
     regSpot('lawn_job', rigG, [-10.5, 0, 4.2], 'truck & mower');
 
+    // 5. PAINTING STUDIO WITH REAL-TIME DYNAMIC CANVAS (10.5, 0.12, 9.5)
     const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
     const ab = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 4.6), new THREE.MeshStandardMaterial({ color: 0x312e81 })); ab.position.y = 1.6;
-    const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('ARCADE & ART', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.0, 2.34);
-    arcG.add(ab, asg);
-    regSpot('arcade', arcG, [10.5, 0, 4.2], 'Arcade & Art');
+    const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('PAINTING STUDIO', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.0, 2.34);
+    const artCanvasEl = document.createElement('canvas'); artCanvasEl.width = 256; artCanvasEl.height = 192;
+    const artCtx = artCanvasEl.getContext('2d');
+    const artTex = new THREE.CanvasTexture(artCanvasEl);
+    const studioEasel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.45, 0.12), new THREE.MeshStandardMaterial({ map: artTex }));
+    studioEasel.position.set(0, 1.45, 2.38);
+    arcG.add(ab, asg, studioEasel);
+    regSpot('arcade', arcG, [10.5, 0, 4.2], 'painting studio');
 
+    function updatePaintingCanvas(art) {
+      const p = Array.isArray(art?.palette) && art.palette.length >= 3 ? art.palette : ['#38bdf8', '#f97316', '#0f172a'];
+      const prog = Math.max(0.15, Math.min(1, Number(art?.progress ?? 0.5)));
+      artCtx.fillStyle = p[2] || '#0f172a';
+      artCtx.fillRect(0, 0, 256, 192);
+      artCtx.fillStyle = p[0] || '#38bdf8';
+      artCtx.beginPath();
+      artCtx.arc(85, 96, 48 * prog, 0, Math.PI * 2);
+      artCtx.fill();
+      artCtx.fillStyle = p[1] || '#f97316';
+      artCtx.fillRect(120, 52, 96 * prog, 88 * prog);
+      artCtx.strokeStyle = '#f8fafc';
+      artCtx.lineWidth = 4;
+      artCtx.strokeRect(10, 10, 236, 172);
+      artTex.needsUpdate = true;
+    }
+    updatePaintingCanvas(STATE.activePainting);
+
+    // Park & Pond (14, 0.12, 26)
     const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
     const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })); pond.position.set(0, 0.04, 0);
     const ps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.14), new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })); ps.position.set(-4.2, 1.2, -2.8);
     parkG.add(pond, ps);
     regSpot('city_park', parkG, [9.5, 0, 22.5], 'Park & Pond');
 
+    // Grass patches
     const grassBlades = [], bGeo = new THREE.ConeGeometry(0.08, 0.62, 5), bMat = new THREE.MeshStandardMaterial({ color: 0x4ade80 });
     let mowedCount = STATE.mowedYards || 0;
     for (let i = 0; i < 48; i++) {
@@ -377,10 +468,14 @@
     }
     refreshGrass();
 
+    // Mista character + held food item + thought bubble
     const mista = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.45, 10, 18), skin); torso.position.y = 0.78;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 24), skin); head.scale.set(1.12, 0.94, 1); head.position.y = 1.46;
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2563eb })); cap.position.y = 1.66;
+    const heldFood = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+    heldFood.position.set(0.42, 0.95, 0.22); heldFood.visible = false;
+
     const bCanvas = document.createElement('canvas'); bCanvas.width = 512; bCanvas.height = 160;
     const bCtx = bCanvas.getContext('2d'), bTex = new THREE.CanvasTexture(bCanvas);
     const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true, depthTest: false }));
@@ -396,18 +491,27 @@
       bTex.needsUpdate = true;
     }
 
-    mista.add(torso, head, cap, bubble);
+    mista.add(torso, head, cap, heldFood, bubble);
     mista.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    mista.position.set(-3.2, 0, -3.2);
-    scene.add(mista);
+    mista.position.set(-3.2, 0, -3.2); scene.add(mista);
 
+    let simWorldDay = Number(STATE.worldDay || 1);
+    let simWorldMinutes = Number(STATE.worldMinutes ?? 720);
     let simCash = STATE.cash ?? 55, simRent = STATE.rentDue ?? 75, simFuel = STATE.fuel ?? 85;
     let simHunger = STATE.hunger ?? 32, simThirst = STATE.thirst ?? 28, simStress = STATE.stress ?? 22;
     let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
     let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
     let logsList = [...(STATE.recentLogs || [])];
 
+    function formatClock() {
+      const m = Math.floor(simWorldMinutes) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `Day ${simWorldDay} • ${hh}:${mm}`;
+    }
+
     function syncHud() {
+      document.getElementById('hud-clock').textContent = formatClock();
       document.getElementById('hud-focus').textContent = obsList[0]?.topic || 'Existence & Purpose';
       document.getElementById('hud-cash').textContent = `$${simCash}`;
       document.getElementById('hud-rent').textContent = `$${simRent}`;
@@ -424,22 +528,23 @@
       }).join('') || '<div>No topics yet.</div>';
 
       document.getElementById('tab-content-brain').innerHTML =
-        `<div class="card"><strong>Existential Question</strong><div style="color:#93c5fd;margin-top:4px">"${STATE.latest?.existential_question || 'Why do needs recur?'}"</div></div>` +
+        `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'Why do needs recur?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
         `<div class="card"><strong>Headspace Distribution</strong><div style="margin-top:8px">${tRows}</div></div>` +
         obsList.map(o => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${o.topic}</strong><span>${o.intensity}/100 • d=${o.days_active || 1}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${o.intensity}%"></div></div><div style="color:#cbd5e1;margin-top:6px">"${o.open_question}"</div></div>`).join('');
 
       document.getElementById('tab-content-journal').innerHTML =
-        journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div></div>`).join('') ||
+        journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div><div class="accent">"${j.existential_reflection || ''}"</div><div class="meta">Cash $${j.cash_end} • Rent $${j.rent_end} • Fuel ${j.fuel_end}% • Stress ${j.stress_end}%</div></div>`).join('') ||
         '<div class="card">No journals yet.</div>';
 
       document.getElementById('tab-content-rules').innerHTML =
-        rulesList.map(r => `<div class="card">${r.rule}</div>`).join('') +
-        logsList.map(l => `<div class="card"><strong>${l.time}</strong> • ${l.world_target}<div>${l.thought || ''}</div></div>`).join('');
+        rulesList.map(r => `<div class="card"><div>${r.rule}</div><div class="meta">Confidence: ${Math.round((r.confidence || 0.6) * 100)}% • Trials: ${r.trials || 1}</div></div>`).join('') +
+        logsList.map(l => `<div class="card"><strong>${l.time}</strong> • ${l.world_target}<div>Hypothesis: "${l.hypothesis || ''}"</div><div class="accent">Observed: ${l.actual_delta || ''}</div><div style="margin-top:3px">${l.thought || ''}</div></div>`).join('');
     }
 
     let activeKey = STATE.latest?.world_target || 'home_rest';
     if (!spots[activeKey]) activeKey = 'home_rest';
-    let waypoints = [], thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating state...'])];
+    let waypoints = [], rigWaypoints = [];
+    let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating state...'])];
     let thoughtTimer = 0, stayTimer = 0, applied = false;
 
     function buildRoute(a, b) {
@@ -465,10 +570,32 @@
       };
       const top = tMap[activeKey] || 'Existence & Purpose';
       todayTopics[top] = (todayTopics[top] || 0) + 1;
+      heldFood.visible = false;
+
+      if (activeKey === 'gas_station') {
+        rigWaypoints = [new THREE.Vector3(-10.5, 0.12, 1.5), new THREE.Vector3(-20.5, 0.12, 1.5), pumpTargetPos.clone()];
+        waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
+      } else if (activeKey === 'lawn_job') {
+        rigWaypoints = [new THREE.Vector3(-10.5, 0.12, 1.5), new THREE.Vector3(17.5, 0.12, 6.5)];
+        waypoints = buildRoute(mista.position, new THREE.Vector3(16.5, 0, 6.5));
+      } else if (activeKey === 'home_rest' || activeKey === 'pay_rent') {
+        waypoints = [
+          new THREE.Vector3(-10, 0, -4.4),
+          new THREE.Vector3(-10, 0.12, -8.3),
+          bedWorldPos.clone()
+        ];
+      } else if (activeKey === 'grocery_store') {
+        waypoints = [
+          new THREE.Vector3(10, 0, -4.4),
+          new THREE.Vector3(10, 0.12, -7.2)
+        ];
+      } else {
+        waypoints = buildRoute(mista.position, spots[activeKey].standPos);
+      }
+
       thoughtQueue = [`Heading to ${spots[activeKey].label}`, `Topic: ${top}`, 'Observing world shift'];
       setThought(thoughtQueue.shift());
       thoughtTimer = 0; stayTimer = 0; applied = false;
-      waypoints = buildRoute(mista.position, spots[activeKey].standPos);
       syncHud();
     }
 
@@ -478,24 +605,32 @@
       if (activeKey === 'lawn_job' && currentWeather !== 'rain' && simFuel >= 25) {
         simCash += 40; mowedCount += 1; simFuel = Math.max(0, simFuel - 25);
         simHunger = Math.min(100, simHunger + 12); simThirst = Math.min(100, simThirst + 16); simStress = Math.min(100, simStress + 6);
-        refreshGrass(); setThought('Observed: +$40, -25% fuel');
+        refreshGrass(); setThought('Mowed yard: +$40, -25% fuel');
       } else if (activeKey === 'gas_station' && simCash >= 15) {
-        simCash -= 15; simFuel = 100; setThought('Observed: -$15, fuel 100%');
+        simCash -= 15; simFuel = 100; setThought('Refueled truck at pump: 100%');
       } else if (activeKey === 'grocery_store' && simCash >= 14) {
         simCash -= 14; simHunger = Math.max(0, simHunger - 38); simThirst = Math.max(0, simThirst - 42);
-        setThought('Observed: -$14, fed & hydrated');
+        heldFood.visible = true;
+        if (foodItems.length) foodItems[mowedCount % foodItems.length].visible = false;
+        setThought('Grabbed food from shelf (-$14)');
       } else if (activeKey === 'diner' && simCash >= 9) {
         simCash -= 9; simHunger = Math.max(0, simHunger - 20); simThirst = Math.max(0, simThirst - 22); simStress = Math.max(0, simStress - 15);
-        setThought('Observed: -$9 at diner');
+        heldFood.visible = true; setThought('Ate at diner (-$9)');
       } else if (activeKey === 'city_park') {
-        simStress = Math.max(0, simStress - 28); setThought('Observed: stress lowered');
+        simStress = Math.max(0, simStress - 28); setThought('Stillness by the pond');
       } else if (activeKey === 'arcade' && simCash >= 6) {
-        simCash -= 6; simStress = Math.max(0, simStress - 22); setThought('Observed: -$6 at arcade');
+        simCash -= 6; simStress = Math.max(0, simStress - 22);
+        const curArt = STATE.activePainting || {};
+        const nextP = Math.min(1, Number(curArt.progress || 0.4) + 0.25);
+        STATE.activePainting = { ...curArt, progress: nextP };
+        updatePaintingCanvas(STATE.activePainting);
+        setThought(`Painted studio canvas (${Math.round(nextP * 100)}%)`);
       } else if (activeKey === 'pay_rent' && simCash > 0 && simRent > 0) {
         const p = Math.min(simCash, simRent); simCash -= p; simRent -= p; if (simRent === 0) simRent = 75;
-        setThought(`Observed: -$${p} rent`);
+        setThought(`Paid $${p} rent inside house`);
       } else {
-        simStress = Math.max(0, simStress - 15); setThought('Observed: rest');
+        simStress = Math.max(0, simStress - 15);
+        setThought('Resting on bed inside house');
       }
       syncHud();
     }
@@ -504,15 +639,19 @@
     waypoints = buildRoute(mista.position, spots[activeKey].standPos);
     applyAtmosphere();
     syncHud();
+    loadRemoteState();
+    setInterval(loadRemoteState, 120000);
 
     document.getElementById('cycle-time').onclick = () => {
       currentTime = timeOrder[(timeOrder.indexOf(currentTime) + 1) % 4];
+      manualTimeOverride = currentTime;
       applyAtmosphere();
     };
     document.getElementById('cycle-weather').onclick = () => {
       currentWeather = weatherOrder[(weatherOrder.indexOf(currentWeather) + 1) % 3];
       applyAtmosphere();
     };
+    document.getElementById('sync-now').onclick = () => loadRemoteState();
 
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     renderer.domElement.addEventListener('pointerup', e => {
@@ -539,15 +678,38 @@
     });
 
     const clk = new THREE.Clock();
+    let clockHudAccum = 0;
+
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clk.getDelta(), 0.05);
+
+      // Continuous background time progression (1 real sec = ~1.5 simulated mins)
+      simWorldMinutes += dt * 1.5;
+      if (simWorldMinutes >= 1440) {
+        simWorldMinutes -= 1440;
+        simWorldDay += 1;
+      }
+      clockHudAccum += dt;
+      if (clockHudAccum >= 1.0) {
+        clockHudAccum = 0;
+        document.getElementById('hud-clock').textContent = formatClock();
+        if (!manualTimeOverride) {
+          const derived = timeFromMinutes(simWorldMinutes);
+          if (derived !== currentTime) {
+            currentTime = derived;
+            applyAtmosphere();
+          }
+        }
+      }
+
       thoughtTimer += dt;
       if (thoughtTimer >= 3.2) {
         thoughtTimer = 0;
         if (thoughtQueue.length) setThought(thoughtQueue.shift());
         else startMove(null);
       }
+
       if (rainPoints.visible) {
         const p = rainPoints.geometry.attributes.position;
         for (let i = 0; i < rainCount; i++) {
@@ -557,6 +719,28 @@
         }
         p.needsUpdate = true;
       }
+
+      // Move truck + trailer + mower rig with spinning wheels
+      if (rigWaypoints.length) {
+        const rp = rigWaypoints[0], rdx = rp.x - rigG.position.x, rdz = rp.z - rigG.position.z, rdist = Math.hypot(rdx, rdz);
+        if (rdist > 0.25) {
+          const rst = Math.min(5.2 * dt, rdist);
+          rigG.position.x += (rdx / rdist) * rst;
+          rigG.position.z += (rdz / rdist) * rst;
+          rigG.rotation.y = Math.atan2(rdx, rdz);
+          for (const wh of wheelMeshes) wh.rotation.x += rst * 2.4;
+        } else {
+          rigG.position.copy(rp);
+          rigWaypoints.shift();
+        }
+      }
+
+      // Open/close house door smoothly when near entrance
+      const nearDoor = Math.hypot(mista.position.x - (-10), mista.position.z - (-8.3)) < 2.2;
+      const targetDoorRot = nearDoor ? -1.25 : 0;
+      doorPivot.rotation.y += (targetDoorRot - doorPivot.rotation.y) * Math.min(1, dt * 8);
+
+      // Move Mista
       if (waypoints.length) {
         const tp = waypoints[0], dx = tp.x - mista.position.x, dz = tp.z - mista.position.z, dist = Math.hypot(dx, dz);
         if (dist > 0.2) {
@@ -565,8 +749,7 @@
           mista.position.z += (dz / dist) * st;
           mista.rotation.y = Math.atan2(dx, dz);
         } else {
-          mista.position.x = tp.x;
-          mista.position.z = tp.z;
+          mista.position.copy(tp);
           waypoints.shift();
         }
       } else {
@@ -574,6 +757,7 @@
         stayTimer += dt;
         if (stayTimer >= 5.5) startMove(null);
       }
+
       bubble.quaternion.copy(camera.quaternion);
       controls.update();
       renderer.render(scene, camera);
