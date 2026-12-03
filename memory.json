@@ -1,5 +1,5 @@
 {
-  "mood": "dizzy and artsy",
+  "mood": "swirly pastel daydream",
   "energy": 85,
   "entries": [
     {
@@ -34,13 +34,30 @@
       "art_title": "Glitter Bread Loaf",
       "price": "$12.00",
       "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#221f26'/><ellipse cx='100' cy='110' rx='50' ry='35' fill='#d4a373'/><path d='M 50 110 Q 100 70 150 110' stroke='#faedcd' stroke-width='6' fill='none'/><circle cx='80' cy='100' r='3' fill='#dda15e'/><circle cx='120' cy='105' r='3' fill='#dda15e'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:35 UTC",
+      "inner_voice": "Soft-Hearted Self",
+      "metacognition": "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent.",
+      "belief": "Cold water and a warm meal fix half of a bad mood.",
+      "world_target": "lawn_job",
+      "action_label": "Hitch up the green mower",
+      "thought": "My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear.",
+      "cash_after": 66,
+      "hunger_after": 12,
+      "thirst_after": 15,
+      "rent_after": 60,
+      "mowed_yards": 1,
+      "art_title": "Swirling Neon Turf",
+      "price": "$12.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"
     }
   ],
-  "cash": 31,
-  "hunger": 0,
-  "thirst": 0,
+  "cash": 66,
+  "hunger": 12,
+  "thirst": 15,
   "rent_due": 60,
-  "mowed_yards": 0,
+  "mowed_yards": 1,
   "beliefs": [
     "Humans care deeply about neat grass in front of their houses.",
     "Paying rent on time buys peace of mind, even for an alien.",
