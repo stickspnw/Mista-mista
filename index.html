@@ -3,73 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mista-mista's Mind & Neighborhood 👽</title>
+  <title>Mista-mista's 3D City 🌆</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #0b1220; color: #f1f5f9;
+      background: #08101e; color: #f1f5f9;
       font-family: system-ui, -apple-system, sans-serif;
       touch-action: none;
     }
     #canvas-wrap { position: fixed; inset: 0; }
     .hud-top {
-      position: fixed; top: 12px; left: 12px; right: 12px;
+      position: fixed; top: 10px; left: 10px; right: 10px;
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       pointer-events: none; z-index: 10;
     }
     .panel {
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px; padding: 10px 12px; pointer-events: auto;
+      border-radius: 14px; padding: 9px 11px; pointer-events: auto;
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-top: 6px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; margin-top: 5px; }
     .stat strong { color: #7dd3fc; }
+    .controls-row { display: flex; gap: 6px; pointer-events: auto; }
     .btn {
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
-      padding: 8px 11px; font-size: 12px; font-weight: 600; cursor: pointer; pointer-events: auto;
+      padding: 7px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
+    .btn.alt { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); }
     .hud-bottom {
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10;
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 10;
       background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px; padding: 13px; max-height: 48vh; overflow-y: auto;
+      border-radius: 16px; padding: 12px; max-height: 45vh; overflow-y: auto;
     }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
     .badge {
-      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
       color: #86efac; background: rgba(34, 197, 94, 0.16);
       padding: 3px 8px; border-radius: 999px;
     }
     .voice-badge {
-      display: inline-block; font-size: 11px; font-weight: 700;
+      display: inline-block; font-size: 10.5px; font-weight: 700;
       color: #fde047; background: rgba(250, 204, 21, 0.16);
       padding: 3px 8px; border-radius: 999px;
     }
+    .env-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      color: #93c5fd; background: rgba(59, 130, 246, 0.18);
+      padding: 3px 8px; border-radius: 999px;
+    }
     .meta-box {
-      font-size: 12px; color: #cbd5e1;
+      font-size: 11.5px; color: #cbd5e1;
       background: rgba(30, 41, 59, 0.72); border-left: 3px solid #38bdf8;
-      padding: 7px 10px; border-radius: 8px; margin-bottom: 8px;
+      padding: 6px 9px; border-radius: 8px; margin-bottom: 7px;
     }
-    .belief-line {
-      font-size: 12px; color: #e9d5ff; margin-bottom: 8px;
-    }
-    .thought { font-size: 13.5px; line-height: 1.45; margin-bottom: 10px; }
+    .belief-line { font-size: 11.5px; color: #e9d5ff; margin-bottom: 7px; }
+    .thought { font-size: 13px; line-height: 1.42; margin-bottom: 9px; }
     .row { display: flex; gap: 10px; align-items: center; }
     .thumb {
-      width: 56px; height: 56px; flex: 0 0 56px;
-      background: #020617; border-radius: 10px; padding: 5px;
+      width: 50px; height: 50px; flex: 0 0 50px;
+      background: #020617; border-radius: 10px; padding: 4px;
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
     .thumb svg { width: 100%; height: 100%; }
-    .meta { font-size: 12px; color: #cbd5e1; }
+    .meta { font-size: 11.5px; color: #cbd5e1; }
     .drawer {
-      margin-top: 10px; padding-top: 8px;
+      margin-top: 9px; padding-top: 8px;
       border-top: 1px solid rgba(148, 163, 184, 0.18);
-      display: none; font-size: 12px;
+      display: none; font-size: 11.5px;
     }
     .drawer.open { display: block; }
-    .log-item { padding: 8px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    .log-item { padding: 7px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
   </style>
   <script type="importmap">
     {
@@ -85,31 +90,38 @@
 
   <div class="hud-top">
     <div class="panel">
-      <div style="font-weight:700;font-size:14px;">👽 Mista-mista • swirly pastel daydream</div>
+      <div style="font-weight:700;font-size:13.5px;">👽 Mista-mista • swirly sunset daydream</div>
       <div class="stats">
-        <div class="stat">Cash: <strong>$66</strong></div>
-        <div class="stat">Rent Due: <strong>$60</strong></div>
-        <div class="stat">Hunger: <strong>12%</strong></div>
-        <div class="stat">Thirst: <strong>15%</strong></div>
-        <div class="stat">Yards Mowed: <strong>1</strong></div>
+        <div class="stat">Cash: <strong>$6</strong></div>
+        <div class="stat">Rent: <strong>$75</strong></div>
+        <div class="stat">Fuel: <strong>85%</strong></div>
+        <div class="stat">Hunger: <strong>16%</strong></div>
+        <div class="stat">Thirst: <strong>19%</strong></div>
+        <div class="stat">Stress: <strong>8%</strong></div>
+        <div class="stat">Lawns: <strong>1</strong></div>
       </div>
     </div>
-    <button class="btn" id="toggle-logs">Mind & Logs</button>
+    <div class="controls-row">
+      <button class="btn alt" id="cycle-time">Sky: sunset</button>
+      <button class="btn alt" id="cycle-weather">Weather: clear</button>
+      <button class="btn" id="toggle-logs">Mind & Logs</button>
+    </div>
   </div>
 
   <div class="hud-bottom">
     <div class="tags">
-      <span class="badge" id="status-text">Noticing thoughts...</span>
-      <span class="voice-badge">Part: Soft-Hearted Self</span>
+      <span class="badge" id="status-text">Walking along sidewalk...</span>
+      <span class="voice-badge">Part: Clock-Watcher</span>
+      <span class="env-badge" id="env-tag">Sunset • Clear</span>
     </div>
-    <div class="meta-box"><strong>Noticing himself think:</strong> "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent."</div>
-    <div class="belief-line"><strong>Held belief:</strong> Cold water and a warm meal fix half of a bad mood.</div>
-    <p class="thought">"My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear."</p>
+    <div class="meta-box"><strong>Noticing himself think:</strong> "I notice myself obsessing over the exact amount of cash in my pocket while ignoring how late the sun is getting, using the ticking clock as a shield against my fear of coming up short on rent."</div>
+    <div class="belief-line"><strong>Held belief:</strong> Paying rent on time buys peace of mind, even for an alien.</div>
+    <p class="thought">"The sunset paints the 3D town in gorgeous amber and violet shades as I march up to my front door. I need to clear this rent debt before I can truly enjoy the evening breeze and my hard-earned cash."</p>
     <div class="row">
-      <div class="thumb"><svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg></div>
+      <div class="thumb"><svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ff7e5f'/><stop offset='100%' stop-color='#feb47b'/></linearGradient></defs><rect width='200' height='200' fill='url(#sky)'/><circle cx='100' cy='70' r='30' fill='#ffe66d'/><rect x='40' y='110' width='120' height='70' rx='5' fill='#4a3b5c'/><polygon points='100,75 30,115 170,115' fill='#2b1a3d'/><rect x='85' y='140' width='30' height='40' fill='#ff9f43'/><rect x='60' y='125' width='25' height='25' fill='#c8d6e5'/><rect x='115' y='125' width='25' height='25' fill='#c8d6e5'/><path d='M75,90 Q100,70 125,90' fill='none' stroke='#ff6b6b' stroke-width='4'/></svg></div>
       <div class="meta">
-        <div><strong>Sketch:</strong> Swirling Neon Turf ($12.00)</div>
-        <div>Drag to orbit • Pinch to zoom • Tap House, Grocery Store, or Truck/Yard</div>
+        <div><strong>Sketch:</strong> Sunset Rent Envelope ($60.00)</div>
+        <div>Tap any building, park, diner, gas pump, arcade, or truck to send Mista-mista along the sidewalks</div>
       </div>
     </div>
     <div class="drawer" id="logs-drawer"></div>
@@ -119,55 +131,204 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const STATE = {"mood": "swirly pastel daydream", "cash": 66, "hunger": 12, "thirst": 15, "rentDue": 60, "mowedYards": 1, "beliefs": ["Humans care deeply about neat grass in front of their houses.", "Paying rent on time buys peace of mind, even for an alien.", "Cold water and a warm meal fix half of a bad mood."], "latest": {"time": "2026-12-03 19:35 UTC", "inner_voice": "Soft-Hearted Self", "metacognition": "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent.", "belief": "Cold water and a warm meal fix half of a bad mood.", "world_target": "lawn_job", "action_label": "Hitch up the green mower", "thought": "My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear.", "cash_after": 66, "hunger_after": 12, "thirst_after": 15, "rent_after": 60, "mowed_yards": 1, "art_title": "Swirling Neon Turf", "price": "$12.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"}, "recentLogs": [{"time": "2026-12-03 19:35 UTC", "inner_voice": "Soft-Hearted Self", "metacognition": "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent.", "belief": "Cold water and a warm meal fix half of a bad mood.", "world_target": "lawn_job", "action_label": "Hitch up the green mower", "thought": "My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear.", "cash_after": 66, "hunger_after": 12, "thirst_after": 15, "rent_after": 60, "mowed_yards": 1, "art_title": "Swirling Neon Turf", "price": "$12.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"}, {"time": "2026-12-03 19:33 UTC", "inner_voice": "Soft-Hearted Self", "metacognition": "I notice myself drifting into daydreams of paint colors while my stomach is starting to rumble, using my art as a gentle shield against the harsh numbers of rent and hunger.", "belief": "Cold water and a warm meal fix half of a bad mood.", "world_target": "grocery_store", "action_label": "buying groceries for energy", "thought": "My three heads are still seeing trails of glitter, but the thirst is getting real. I need to spend a little of my hard-earned cash on food and water before I tackle the next lawn.", "cash_after": 31, "hunger_after": 0, "thirst_after": 0, "rent_after": 60, "mowed_yards": 0, "art_title": "Glitter Bread Loaf", "price": "$12.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#221f26'/><ellipse cx='100' cy='110' rx='50' ry='35' fill='#d4a373'/><path d='M 50 110 Q 100 70 150 110' stroke='#faedcd' stroke-width='6' fill='none'/><circle cx='80' cy='100' r='3' fill='#dda15e'/><circle cx='120' cy='105' r='3' fill='#dda15e'/></svg>"}, {"time": "2026-12-03 19:26 UTC", "world_target": "easel", "action_label": "brushing sparkly cat whiskers", "thought": "My three heads are still doing cartwheels from the portal jump, but my tiny paint brush is ready! I made a sparkly portrait of the purring beastie to trade for shiny human coins.", "art_title": "Fluffy Ear Rectangles", "price": "$4.50", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#ffb7b2'/><polygon points='65,75 50,30 90,65' fill='#ffdac1'/><polygon points='135,75 150,30 110,65' fill='#ffdac1'/><circle cx='85' cy='100' r='8' fill='#ffffff'/><circle cx='87' cy='100' r='4' fill='#333333'/><circle cx='115' cy='100' r='8' fill='#ffffff'/><circle cx='113' cy='100' r='4' fill='#333333'/><polygon points='100,115 94,107 106,107' fill='#ff9aa2'/><path d='M94,123 Q100,130 106,123' fill='none' stroke='#333333' stroke-width='3' stroke-linecap='round'/><path d='M60,120 Q30,110 40,90' fill='none' stroke='#ffb7b2' stroke-width='4' stroke-linecap='round'/></svg>"}, {"time": "2026-12-03 19:22 UTC", "thought": "Oof, my three heads are still spinning from dropping into this glowing glass box! But I saw a fluffy creature with pointy ears purring at a glowing rectangle, so I made a tiny portrait of it to sell for Earth money.", "art_title": "Spiky-Ears Glowing-Box Beast", "price": "$4.50 and half a blueberry", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#FFB7C5'/><polygon points='60,80 50,40 90,70' fill='#FFB7C5'/><polygon points='140,80 150,40 110,70' fill='#FFB7C5'/><circle cx='85' cy='100' r='8' fill='#2C3E50'/><circle cx='115' cy='100' r='8' fill='#2C3E50'/><ellipse cx='100' cy='120' rx='6' ry='4' fill='#E74C3C'/><line x1='70' y1='130' x2='90' y2='135' stroke='#2C3E50' stroke-width='2'/><line x1='130' y1='130' x2='110' y2='135' stroke='#2C3E50' stroke-width='2'/><path d='M140,130 Q170,120 160,90' fill='none' stroke='#FFB7C5' stroke-width='8' stroke-linecap='round'/></svg>"}]};
+    const STATE = {"mood": "swirly sunset daydream", "timeOfDay": "sunset", "weather": "clear", "cash": 6, "hunger": 16, "thirst": 19, "stress": 8, "fuel": 85, "rentDue": 75, "mowedYards": 1, "beliefs": ["Humans care deeply about neat grass in front of their houses.", "Paying rent on time buys peace of mind, even for an alien.", "Cold water and a warm meal fix half of a bad mood."], "latest": {"time": "2026-12-03 19:55 UTC", "time_of_day": "sunset", "weather": "clear", "inner_voice": "Clock-Watcher", "metacognition": "I notice myself obsessing over the exact amount of cash in my pocket while ignoring how late the sun is getting, using the ticking clock as a shield against my fear of coming up short on rent.", "belief": "Paying rent on time buys peace of mind, even for an alien.", "world_target": "pay_rent", "action_label": "Handing rent money over", "thought": "The sunset paints the 3D town in gorgeous amber and violet shades as I march up to my front door. I need to clear this rent debt before I can truly enjoy the evening breeze and my hard-earned cash.", "cash_after": 6, "hunger_after": 16, "thirst_after": 19, "stress_after": 8, "fuel_after": 85, "rent_after": 75, "mowed_yards": 1, "art_title": "Sunset Rent Envelope", "price": "$60.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ff7e5f'/><stop offset='100%' stop-color='#feb47b'/></linearGradient></defs><rect width='200' height='200' fill='url(#sky)'/><circle cx='100' cy='70' r='30' fill='#ffe66d'/><rect x='40' y='110' width='120' height='70' rx='5' fill='#4a3b5c'/><polygon points='100,75 30,115 170,115' fill='#2b1a3d'/><rect x='85' y='140' width='30' height='40' fill='#ff9f43'/><rect x='60' y='125' width='25' height='25' fill='#c8d6e5'/><rect x='115' y='125' width='25' height='25' fill='#c8d6e5'/><path d='M75,90 Q100,70 125,90' fill='none' stroke='#ff6b6b' stroke-width='4'/></svg>"}, "recentLogs": [{"time": "2026-12-03 19:55 UTC", "time_of_day": "sunset", "weather": "clear", "inner_voice": "Clock-Watcher", "metacognition": "I notice myself obsessing over the exact amount of cash in my pocket while ignoring how late the sun is getting, using the ticking clock as a shield against my fear of coming up short on rent.", "belief": "Paying rent on time buys peace of mind, even for an alien.", "world_target": "pay_rent", "action_label": "Handing rent money over", "thought": "The sunset paints the 3D town in gorgeous amber and violet shades as I march up to my front door. I need to clear this rent debt before I can truly enjoy the evening breeze and my hard-earned cash.", "cash_after": 6, "hunger_after": 16, "thirst_after": 19, "stress_after": 8, "fuel_after": 85, "rent_after": 75, "mowed_yards": 1, "art_title": "Sunset Rent Envelope", "price": "$60.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ff7e5f'/><stop offset='100%' stop-color='#feb47b'/></linearGradient></defs><rect width='200' height='200' fill='url(#sky)'/><circle cx='100' cy='70' r='30' fill='#ffe66d'/><rect x='40' y='110' width='120' height='70' rx='5' fill='#4a3b5c'/><polygon points='100,75 30,115 170,115' fill='#2b1a3d'/><rect x='85' y='140' width='30' height='40' fill='#ff9f43'/><rect x='60' y='125' width='25' height='25' fill='#c8d6e5'/><rect x='115' y='125' width='25' height='25' fill='#c8d6e5'/><path d='M75,90 Q100,70 125,90' fill='none' stroke='#ff6b6b' stroke-width='4'/></svg>"}, {"time": "2026-12-03 19:35 UTC", "inner_voice": "Soft-Hearted Self", "metacognition": "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent.", "belief": "Cold water and a warm meal fix half of a bad mood.", "world_target": "lawn_job", "action_label": "Hitch up the green mower", "thought": "My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear.", "cash_after": 66, "hunger_after": 12, "thirst_after": 15, "rent_after": 60, "mowed_yards": 1, "art_title": "Swirling Neon Turf", "price": "$12.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"}, {"time": "2026-12-03 19:33 UTC", "inner_voice": "Soft-Hearted Self", "metacognition": "I notice myself drifting into daydreams of paint colors while my stomach is starting to rumble, using my art as a gentle shield against the harsh numbers of rent and hunger.", "belief": "Cold water and a warm meal fix half of a bad mood.", "world_target": "grocery_store", "action_label": "buying groceries for energy", "thought": "My three heads are still seeing trails of glitter, but the thirst is getting real. I need to spend a little of my hard-earned cash on food and water before I tackle the next lawn.", "cash_after": 31, "hunger_after": 0, "thirst_after": 0, "rent_after": 60, "mowed_yards": 0, "art_title": "Glitter Bread Loaf", "price": "$12.00", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#221f26'/><ellipse cx='100' cy='110' rx='50' ry='35' fill='#d4a373'/><path d='M 50 110 Q 100 70 150 110' stroke='#faedcd' stroke-width='6' fill='none'/><circle cx='80' cy='100' r='3' fill='#dda15e'/><circle cx='120' cy='105' r='3' fill='#dda15e'/></svg>"}, {"time": "2026-12-03 19:26 UTC", "world_target": "easel", "action_label": "brushing sparkly cat whiskers", "thought": "My three heads are still doing cartwheels from the portal jump, but my tiny paint brush is ready! I made a sparkly portrait of the purring beastie to trade for shiny human coins.", "art_title": "Fluffy Ear Rectangles", "price": "$4.50", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#ffb7b2'/><polygon points='65,75 50,30 90,65' fill='#ffdac1'/><polygon points='135,75 150,30 110,65' fill='#ffdac1'/><circle cx='85' cy='100' r='8' fill='#ffffff'/><circle cx='87' cy='100' r='4' fill='#333333'/><circle cx='115' cy='100' r='8' fill='#ffffff'/><circle cx='113' cy='100' r='4' fill='#333333'/><polygon points='100,115 94,107 106,107' fill='#ff9aa2'/><path d='M94,123 Q100,130 106,123' fill='none' stroke='#333333' stroke-width='3' stroke-linecap='round'/><path d='M60,120 Q30,110 40,90' fill='none' stroke='#ffb7b2' stroke-width='4' stroke-linecap='round'/></svg>"}, {"time": "2026-12-03 19:22 UTC", "thought": "Oof, my three heads are still spinning from dropping into this glowing glass box! But I saw a fluffy creature with pointy ears purring at a glowing rectangle, so I made a tiny portrait of it to sell for Earth money.", "art_title": "Spiky-Ears Glowing-Box Beast", "price": "$4.50 and half a blueberry", "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#FFB7C5'/><polygon points='60,80 50,40 90,70' fill='#FFB7C5'/><polygon points='140,80 150,40 110,70' fill='#FFB7C5'/><circle cx='85' cy='100' r='8' fill='#2C3E50'/><circle cx='115' cy='100' r='8' fill='#2C3E50'/><ellipse cx='100' cy='120' rx='6' ry='4' fill='#E74C3C'/><line x1='70' y1='130' x2='90' y2='135' stroke='#2C3E50' stroke-width='2'/><line x1='130' y1='130' x2='110' y2='135' stroke='#2C3E50' stroke-width='2'/><path d='M140,130 Q170,120 160,90' fill='none' stroke='#FFB7C5' stroke-width='8' stroke-linecap='round'/></svg>"}]};
     const container = document.getElementById('canvas-wrap');
     const statusEl = document.getElementById('status-text');
+    const envTagEl = document.getElementById('env-tag');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1424);
-    scene.fog = new THREE.FogExp2(0x0c1424, 0.018);
-
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 160);
-    camera.position.set(0, 12, 20);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
+    camera.position.set(0, 16, 26);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    controls.minDistance = 5;
-    controls.maxDistance = 38;
-    controls.target.set(0, 1, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 54;
+    controls.target.set(0, 1.2, 0);
 
-    scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 1.15));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-    sun.position.set(14, 22, 12);
-    sun.castShadow = true;
-    scene.add(sun);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
+    sunLight.position.set(22, 32, 18);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -35;
+    sunLight.shadow.camera.right = 35;
+    sunLight.shadow.camera.top = 35;
+    sunLight.shadow.camera.bottom = -35;
+    scene.add(hemiLight, sunLight);
+
+    const skyPresets = {
+      morning:   { bg: 0x3b6ea5, fog: 0x4b7cb3, hemi: 1.15, sun: 1.5, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false },
+      afternoon: { bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 1.9, sunColor: 0xffffff, sunPos: [18, 34, 14], night: false },
+      sunset:    { bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.4, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true },
+      night:     { bg: 0x070d19, fog: 0x0b1324, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true }
+    };
+
+    const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
+    const weatherOrder = ['clear', 'overcast', 'rain'];
+    let currentTime = STATE.timeOfDay || 'afternoon';
+    let currentWeather = STATE.weather || 'clear';
+
+    const streetLampBulbs = [];
+    const windowMaterials = [];
+
+    function applyAtmosphere() {
+      const p = skyPresets[currentTime] || skyPresets.afternoon;
+      let bgCol = new THREE.Color(p.bg);
+      let fogCol = new THREE.Color(p.fog);
+      let sunInt = p.sun;
+      let fogDensity = 0.011;
+
+      if (currentWeather === 'overcast') {
+        bgCol.lerp(new THREE.Color(0x475569), 0.55);
+        fogCol.lerp(new THREE.Color(0x475569), 0.6);
+        sunInt *= 0.55;
+        fogDensity = 0.015;
+      } else if (currentWeather === 'rain') {
+        bgCol.lerp(new THREE.Color(0x1e293b), 0.7);
+        fogCol.lerp(new THREE.Color(0x1e293b), 0.75);
+        sunInt *= 0.4;
+        fogDensity = 0.018;
+      }
+
+      scene.background = bgCol;
+      scene.fog = new THREE.FogExp2(fogCol.getHex(), fogDensity);
+      hemiLight.intensity = p.hemi;
+      sunLight.intensity = sunInt;
+      sunLight.color.setHex(p.sunColor);
+      sunLight.position.set(...p.sunPos);
+
+      const lampsOn = p.night || currentWeather === 'rain';
+      for (const bulb of streetLampBulbs) {
+        bulb.material.emissiveIntensity = lampsOn ? 1.4 : 0.05;
+      }
+      for (const wm of windowMaterials) {
+        wm.emissiveIntensity = lampsOn ? 0.85 : 0.2;
+      }
+      rainPoints.visible = (currentWeather === 'rain');
+      envTagEl.textContent = `${currentTime[0].toUpperCase() + currentTime.slice(1)} • ${currentWeather[0].toUpperCase() + currentWeather.slice(1)}`;
+      document.getElementById('cycle-time').textContent = `Sky: ${currentTime}`;
+      document.getElementById('cycle-weather').textContent = `Weather: ${currentWeather}`;
+    }
+
+    function makeSignTexture(text, bgColor, fgColor) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = fgColor;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
+      ctx.fillStyle = fgColor;
+      ctx.font = 'bold 44px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeGlassMat(color = 0x38bdf8, emissive = 0xfef08a) {
+      const m = new THREE.MeshStandardMaterial({
+        color, emissive, emissiveIntensity: 0.25, roughness: 0.15, metalness: 0.35
+      });
+      windowMaterials.push(m);
+      return m;
+    }
 
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(46, 46),
-      new THREE.MeshStandardMaterial({ color: 0x1f3b2c, roughness: 0.9 })
+      new THREE.PlaneGeometry(92, 92),
+      new THREE.MeshStandardMaterial({ color: 0x264e36, roughness: 0.92 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-    const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 42), roadMat);
-    roadNS.rotation.x = -Math.PI / 2;
-    roadNS.position.set(0, 0.015, 0);
-    roadNS.receiveShadow = true;
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
 
-    const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(42, 4.2), roadMat);
-    roadEW.rotation.x = -Math.PI / 2;
-    roadEW.position.set(0, 0.015, 0);
-    roadEW.receiveShadow = true;
-    scene.add(roadNS, roadEW);
+    for (const [w, d, x, z] of [
+      [5.2, 82, 0, 0],
+      [82, 5.2, 0, 0],
+      [64, 4.6, 0, 18]
+    ]) {
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), asphaltMat);
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(x, 0.015, z);
+      road.receiveShadow = true;
+      scene.add(road);
+    }
+
+    for (let i = -36; i <= 36; i += 4) {
+      if (Math.abs(i) > 3) {
+        const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 1.8), stripeMat);
+        dashNS.rotation.x = -Math.PI / 2;
+        dashNS.position.set(0, 0.025, i);
+        const dashEW = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.18), stripeMat);
+        dashEW.rotation.x = -Math.PI / 2;
+        dashEW.position.set(i, 0.025, 0);
+        scene.add(dashNS, dashEW);
+      }
+    }
+
+    for (const [w, d, x, z] of [
+      [24, 15, -16, -11],
+      [24, 15, 16, -11],
+      [24, 11, -16, 9.5],
+      [24, 11, 16, 9.5],
+      [48, 9, 0, 26]
+    ]) {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), sidewalkMat);
+      pad.position.set(x, 0.04, z);
+      pad.receiveShadow = true;
+      scene.add(pad);
+    }
+
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 });
+    for (const [lx, lz] of [
+      [-3.1, -12], [3.1, -12], [-3.1, 6], [3.1, 6],
+      [-12, -3.1], [12, -3.1], [-12, 15.2], [12, 15.2]
+    ]) {
+      const lamp = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 3.6, 8), poleMat);
+      pole.position.y = 1.8;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 })
+      );
+      bulb.position.y = 3.7;
+      streetLampBulbs.push(bulb);
+      lamp.add(pole, bulb);
+      lamp.position.set(lx, 0, lz);
+      scene.add(lamp);
+    }
+
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+    for (const [tx, tz] of [
+      [-26, -16], [-6, -16], [6, -16], [26, -16],
+      [-26, 6], [26, 6], [-21, 27], [21, 27], [11, 24], [19, 28]
+    ]) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.9, 8), trunkMat);
+      trunk.position.y = 0.95;
+      trunk.castShadow = true;
+      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), leafMat);
+      crown.position.y = 2.55;
+      crown.castShadow = true;
+      tree.add(trunk, crown);
+      tree.position.set(tx, 0, tz);
+      scene.add(tree);
+    }
 
     const spots = {};
     const pickables = [];
@@ -185,71 +346,193 @@
       scene.add(group);
     }
 
-    // 1. Home
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+    const glassMat = makeGlassMat();
+
+    // 1. Mista-mista's Home
     const homeGroup = new THREE.Group();
-    homeGroup.position.set(-10, 0, -7);
-    const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    houseBody.position.y = 1.6;
+    homeGroup.position.set(-10, 0.08, -10.5);
+    const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.9, 4.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    houseBody.position.y = 1.45;
+    const porchFloor = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.2, 1.4), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    porchFloor.position.set(0, 0.1, 2.7);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.1, 4), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
-    roof.position.y = 4.25;
+    roof.position.y = 3.95;
     roof.rotation.y = Math.PI / 4;
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.15), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-    door.position.set(0, 0.85, 2.35);
-    homeGroup.add(houseBody, roof, door);
-    registerSpot('pay_rent', homeGroup, [-7.2, 0, -4.2], 'home (rent & rest)');
-    spots['home_rest'] = { group: homeGroup, standPos: new THREE.Vector3(-7.2, 0, -4.2), label: 'home porch' };
+    roof.scale.set(1.15, 1, 0.95);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 0.14), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+    door.position.set(-0.5, 0.925, 2.24);
+    const win1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.85, 0.1), glassMat);
+    win1.position.set(1.2, 1.65, 2.23);
+    const homeSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.45, 0.1),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("MISTA HOME", "#1e293b", "#fde047") })
+    );
+    homeSign.position.set(0, 2.55, 2.26);
+    homeGroup.add(houseBody, porchFloor, roof, door, win1, homeSign);
+    registerSpot('pay_rent', homeGroup, [-10, 0, -4.6], 'home (rent & rest)');
+    spots['home_rest'] = { group: homeGroup, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'home porch' };
 
-    // 2. Grocery Store (Food & Water)
+    // 2. Neighbor House
+    const neighborHouse = new THREE.Group();
+    neighborHouse.position.set(-21, 0.08, -11);
+    const nBody = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+    nBody.position.y = 1.35;
+    const nRoof = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.9, 4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    nRoof.position.y = 3.65;
+    nRoof.rotation.y = Math.PI / 4;
+    neighborHouse.add(nBody, nRoof);
+    scene.add(neighborHouse);
+
+    // 3. Fresh Market
     const storeGroup = new THREE.Group();
-    storeGroup.position.set(10, 0, -7);
-    const storeBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
-    storeBody.position.y = 1.8;
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.4, 1.4), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-    awning.position.set(0, 2.5, 2.9);
-    const foodCrate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.9), new THREE.MeshStandardMaterial({ color: 0xeab308 }));
-    foodCrate.position.set(-1.6, 0.35, 3.3);
-    const waterJug = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.85, 14), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-    waterJug.position.set(1.5, 0.425, 3.3);
-    storeGroup.add(storeBody, awning, foodCrate, waterJug);
-    registerSpot('grocery_store', storeGroup, [7.2, 0, -4.2], 'grocery store (food & water)');
+    storeGroup.position.set(10, 0.08, -10.5);
+    const storeWall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.3, 5.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    storeWall.position.y = 1.65;
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.65, 5.3), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+    parapet.position.y = 3.55;
+    const marketSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.62, 0.16),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("FRESH MARKET", "#14532d", "#ffffff") })
+    );
+    marketSign.position.set(0, 3.58, 2.68);
+    const shopWinL = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.3, 0.12), glassMat);
+    shopWinL.position.set(-2.0, 1.25, 2.52);
+    const shopWinR = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.3, 0.12), glassMat);
+    shopWinR.position.set(2.0, 1.25, 2.52);
+    const foodBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.8), new THREE.MeshStandardMaterial({ color: 0xeab308 }));
+    foodBox.position.set(-2.0, 0.325, 3.25);
+    const waterRack = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+    waterRack.position.set(2.0, 0.325, 3.25);
+    storeGroup.add(storeWall, parapet, marketSign, shopWinL, shopWinR, foodBox, waterRack);
+    registerSpot('grocery_store', storeGroup, [10, 0, -4.6], 'Fresh Market');
 
-    // 3. Truck + Trailer + Lawn Mower
-    const rigGroup = new THREE.Group();
-    rigGroup.position.set(-10.5, 0, 7.5);
-    const truckCab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 1.7), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-    truckCab.position.set(0, 1.05, 1.2);
-    const truckBed = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.9, 2.2), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-    truckBed.position.set(0, 0.8, -0.7);
-    const trailerBed = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.25, 2.4), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-    trailerBed.position.set(0, 0.55, -3.3);
-    const mowerDeck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 1.3), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-    mowerDeck.position.set(0, 0.9, -3.3);
-    const mowerSeat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    mowerSeat.position.set(0, 1.3, -3.5);
-    const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 14);
-    wheelGeo.rotateZ(Math.PI / 2);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
-    for (const [wx, wy, wz] of [
-      [-0.95, 0.36, 1.3], [0.95, 0.36, 1.3],
-      [-0.95, 0.36, -0.9], [0.95, 0.36, -0.9],
-      [-1.05, 0.36, -3.3], [1.05, 0.36, -3.3]
-    ]) {
-      const w = new THREE.Mesh(wheelGeo, wheelMat);
-      w.position.set(wx, wy, wz);
-      rigGroup.add(w);
+    // 4. Starlight Diner
+    const dinerGroup = new THREE.Group();
+    dinerGroup.position.set(21.5, 0.08, -10.5);
+    const dinerBody = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.8, 4.6), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
+    dinerBody.position.y = 1.4;
+    const chromeTrim = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 4.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.2 }));
+    chromeTrim.position.y = 2.9;
+    const dinerSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.6, 0.16),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("STARLIGHT DINER", "#881337", "#fde047") })
+    );
+    dinerSign.position.set(0, 3.4, 2.3);
+    const dinerWin = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.2, 0.12), glassMat);
+    dinerWin.position.set(0, 1.35, 2.32);
+    dinerGroup.add(dinerBody, chromeTrim, dinerSign, dinerWin);
+    registerSpot('diner', dinerGroup, [21.5, 0, -4.6], 'Starlight Diner');
+
+    // 5. Gas & Hardware Station
+    const gasGroup = new THREE.Group();
+    gasGroup.position.set(-20.5, 0.08, 9.5);
+    const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.4, 4.6), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    canopyRoof.position.y = 3.2;
+    const gasSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 0.55, 0.16),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("FUEL & HARDWARE", "#1e3a8a", "#fde047") })
+    );
+    gasSign.position.set(0, 3.22, 2.32);
+    for (const px of [-2.6, 2.6]) {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 3.2, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      pillar.position.set(px, 1.6, 1.6);
+      gasGroup.add(pillar);
     }
-    rigGroup.add(truckCab, truckBed, trailerBed, mowerDeck, mowerSeat);
-    registerSpot('lawn_job', rigGroup, [-7.4, 0, 7.5], 'truck, trailer & lawn job');
+    for (const gx of [-1.2, 1.2]) {
+      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.5, 0.55), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      pump.position.set(gx, 0.75, 0.5);
+      gasGroup.add(pump);
+    }
+    gasGroup.add(canopyRoof, gasSign);
+    registerSpot('gas_station', gasGroup, [-20.5, 0, 4.2], 'Fuel & Hardware Station');
 
-    // Grass blades
+    // 6. Pickup Truck + Trailer + Riding Mower
+    const rigGroup = new THREE.Group();
+    rigGroup.position.set(-10.5, 0.08, 9.5);
+    const truckRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.25 });
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.05, 1.5), truckRed);
+    cab.position.set(0, 1.05, 0.95);
+    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.55, 1.25), truckRed);
+    cabRoof.position.set(0, 1.82, 0.85);
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.46, 0.08), glassMat);
+    windshield.position.set(0, 1.76, 1.46);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), truckRed);
+    hood.position.set(0, 0.85, 2.2);
+    const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.18, 2.2), trimMat);
+    bedFloor.position.set(0, 0.62, -0.85);
+    const hitchBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.3), trimMat);
+    hitchBar.position.set(0, 0.52, -2.5);
+    const trailerFloor = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    trailerFloor.position.set(0, 0.58, -4.3);
+    const mowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    mowerBody.position.set(0, 0.95, -4.3);
+    const mowerSeat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.45), trimMat);
+    mowerSeat.position.set(0, 1.32, -4.6);
+
+    const tireGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16);
+    tireGeo.rotateZ(Math.PI / 2);
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+    for (const [wx, wy, wz] of [
+      [-0.98, 0.38, 2.15], [0.98, 0.38, 2.15],
+      [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0],
+      [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]
+    ]) {
+      const tire = new THREE.Mesh(tireGeo, tireMat);
+      tire.position.set(wx, wy, wz);
+      rigGroup.add(tire);
+    }
+    rigGroup.add(cab, cabRoof, windshield, hood, bedFloor, hitchBar, trailerFloor, mowerBody, mowerSeat);
+    registerSpot('lawn_job', rigGroup, [-10.5, 0, 4.2], 'truck, trailer & lawn job');
+
+    // 7. Arcade & Community Art Wall
+    const arcadeGroup = new THREE.Group();
+    arcadeGroup.position.set(10.5, 0.08, 9.5);
+    const arcBody = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 4.6), new THREE.MeshStandardMaterial({ color: 0x312e81 }));
+    arcBody.position.y = 1.6;
+    const arcSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.62, 0.16),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("ARCADE & ART", "#4c1d95", "#67e8f9") })
+    );
+    arcSign.position.set(0, 3.0, 2.34);
+    const artWallBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.5, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    );
+    artWallBoard.position.set(-1.6, 1.35, 2.34);
+    const arcDoor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 0.14), glassMat);
+    arcDoor.position.set(1.4, 0.95, 2.34);
+    arcadeGroup.add(arcBody, arcSign, artWallBoard, arcDoor);
+    registerSpot('arcade', arcadeGroup, [10.5, 0, 4.2], 'Arcade & Art Wall');
+
+    // 8. City Park & Pond
+    const parkGroup = new THREE.Group();
+    parkGroup.position.set(14, 0.08, 26);
+    const pond = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.4 })
+    );
+    pond.position.set(0, 0.04, 0);
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 0.65), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    bench.position.set(-4.2, 0.25, -1.5);
+    const parkSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.5, 0.14),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("CITY PARK", "#14532d", "#bbf7d0") })
+    );
+    parkSign.position.set(-4.2, 1.2, -2.8);
+    parkGroup.add(pond, bench, parkSign);
+    registerSpot('city_park', parkGroup, [9.5, 0, 22.5], 'City Park & Pond');
+
     const grassBlades = [];
-    const bladeGeo = new THREE.ConeGeometry(0.08, 0.55, 4);
-    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x4ade80 });
-    for (let i = 0; i < 36; i++) {
-      const gx = 6.5 + (i % 6) * 1.15;
-      const gz = 4.5 + Math.floor(i / 6) * 1.15;
+    const bladeGeo = new THREE.ConeGeometry(0.08, 0.62, 5);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 });
+    for (let i = 0; i < 48; i++) {
+      const patch = i < 24 ? 0 : 1;
+      const idx = i % 24;
+      const gx = (patch === 0 ? 17.5 : -24.5) + (idx % 6) * 1.1;
+      const gz = (patch === 0 ? 6.5 : -6.8) + Math.floor(idx / 6) * 1.1;
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
-      blade.position.set(gx, 0.275, gz);
+      blade.position.set(gx, 0.31, gz);
       blade.castShadow = true;
       scene.add(blade);
       grassBlades.push(blade);
@@ -260,54 +543,112 @@
       grassBlades[i].position.y = 0.07;
     }
 
-    // Mista-mista + floating metacognition thought orb
+    const rainCount = 600;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPositions = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPositions[i * 3] = (Math.random() - 0.5) * 70;
+      rainPositions[i * 3 + 1] = Math.random() * 24;
+      rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 70;
+    }
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainPoints = new THREE.Points(
+      rainGeo,
+      new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.75 })
+    );
+    scene.add(rainPoints);
+
     const mista = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.48, 8, 14), skinMat);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.45, 10, 18), skinMat);
     torso.position.y = 0.78;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 20), skinMat);
-    head.scale.set(1.1, 0.95, 1.0);
-    head.position.y = 1.48;
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), eyeMat);
-    eyeL.position.set(-0.17, 1.52, 0.42);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 24), skinMat);
+    head.scale.set(1.12, 0.94, 1.0);
+    head.position.y = 1.46;
+
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), eyeWhiteMat);
+    eyeL.scale.set(0.9, 1.15, 0.6);
+    eyeL.position.set(-0.17, 1.5, 0.4);
+    const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), pupilMat);
+    pupilL.position.set(-0.17, 1.5, 0.45);
     const eyeR = eyeL.clone();
     eyeR.position.x = 0.17;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.22, 18), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
-    cap.position.y = 1.88;
+    const pupilR = pupilL.clone();
+    pupilR.position.x = 0.17;
+
+    const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
+    capDome.position.y = 1.66;
+    const capBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    capBrim.position.set(0, 1.7, 0.12);
+
+    const armGeo = new THREE.CapsuleGeometry(0.08, 0.34, 6, 10);
+    const armL = new THREE.Mesh(armGeo, skinMat);
+    armL.position.set(-0.44, 0.85, 0);
+    armL.rotation.z = 0.25;
+    const armR = armL.clone();
+    armR.position.x = 0.44;
+    armR.rotation.z = -0.25;
+
     const footMat = new THREE.MeshStandardMaterial({ color: 0x166534 });
-    const footL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.34), footMat);
-    footL.position.set(-0.18, 0.08, 0.06);
+    const footL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.36), footMat);
+    footL.position.set(-0.18, 0.075, 0.06);
     const footR = footL.clone();
     footR.position.x = 0.18;
 
-    // Thought orb representing metacognition / inner part activity
     const thoughtOrb = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.18, 0),
       new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xeab308, emissiveIntensity: 0.5 })
     );
     thoughtOrb.position.set(0, 2.35, 0);
 
-    mista.add(torso, head, eyeL, eyeR, cap, footL, footR, thoughtOrb);
+    mista.add(torso, head, eyeL, pupilL, eyeR, pupilR, capDome, capBrim, armL, armR, footL, footR, thoughtOrb);
     mista.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    mista.position.set(0, 0, 0);
+    mista.position.set(-3.2, 0, -3.2);
     scene.add(mista);
 
-    let activeKey = STATE.latest.world_target || 'lawn_job';
-    if (!spots[activeKey]) activeKey = 'lawn_job';
-    let goalPos = spots[activeKey].standPos.clone();
+    let activeKey = STATE.latest.world_target || 'home_rest';
+    if (!spots[activeKey]) activeKey = 'home_rest';
+    let waypoints = [];
     let arrived = false;
     let walkPhase = 0;
+
+    function buildSidewalkRoute(fromPos, toPos) {
+      const pts = [];
+      const nearSidewalkZ = fromPos.z < 12 ? -3.4 : 15.2;
+      const destSidewalkZ = toPos.z < 12 ? (toPos.z < 0 ? -3.4 : 3.4) : 15.2;
+
+      pts.push(new THREE.Vector3(fromPos.x, 0, nearSidewalkZ));
+      if (Math.sign(fromPos.x) !== Math.sign(toPos.x) || nearSidewalkZ !== destSidewalkZ) {
+        const crossX = toPos.x >= 0 ? 3.2 : -3.2;
+        pts.push(new THREE.Vector3(crossX, 0, nearSidewalkZ));
+        pts.push(new THREE.Vector3(crossX, 0, destSidewalkZ));
+      }
+      pts.push(new THREE.Vector3(toPos.x, 0, destSidewalkZ));
+      pts.push(toPos.clone());
+      return pts;
+    }
 
     function goToSpot(key) {
       if (!spots[key]) return;
       activeKey = key;
-      goalPos = spots[key].standPos.clone();
+      waypoints = buildSidewalkRoute(mista.position, spots[key].standPos);
       arrived = false;
       statusEl.textContent = `Walking to ${spots[key].label}...`;
     }
 
     goToSpot(activeKey);
+    applyAtmosphere();
+
+    document.getElementById('cycle-time').addEventListener('click', () => {
+      currentTime = timeOrder[(timeOrder.indexOf(currentTime) + 1) % timeOrder.length];
+      applyAtmosphere();
+    });
+    document.getElementById('cycle-weather').addEventListener('click', () => {
+      currentWeather = weatherOrder[(weatherOrder.indexOf(currentWeather) + 1) % weatherOrder.length];
+      applyAtmosphere();
+    });
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -329,7 +670,7 @@
     }</ul></div>`;
     const logsHtml = STATE.recentLogs.map(item => `
       <div class="log-item">
-        <strong>${item.time}</strong> • <em>${item.inner_voice || 'Human-Watcher'}</em> • Cash: $${item.cash_after ?? ''}
+        <strong>${item.time}</strong> • <em>${item.inner_voice || 'Human-Watcher'}</em> • Cash: $${item.cash_after ?? ''} • Fuel: ${item.fuel_after ?? ''}%
         <div style="color:#93c5fd;margin-top:2px;">Noticed: "${item.metacognition || ''}"</div>
         <div style="margin-top:2px;">"${item.thought}"</div>
       </div>
@@ -346,27 +687,46 @@
       thoughtOrb.rotation.y = elapsed * 2.2;
       thoughtOrb.position.y = 2.35 + Math.sin(elapsed * 3) * 0.08;
 
-      const dx = goalPos.x - mista.position.x;
-      const dz = goalPos.z - mista.position.z;
-      const dist = Math.hypot(dx, dz);
+      if (rainPoints.visible) {
+        const pos = rainPoints.geometry.attributes.position;
+        for (let i = 0; i < rainCount; i++) {
+          let y = pos.getY(i) - 18 * dt;
+          if (y < 0) y = 24;
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
 
-      if (dist > 0.18) {
-        const speed = 3.8 * dt;
-        const step = Math.min(speed, dist);
-        mista.position.x += (dx / dist) * step;
-        mista.position.z += (dz / dist) * step;
-        mista.rotation.y = Math.atan2(dx, dz);
+      if (waypoints.length > 0) {
+        const targetPt = waypoints[0];
+        const dx = targetPt.x - mista.position.x;
+        const dz = targetPt.z - mista.position.z;
+        const dist = Math.hypot(dx, dz);
 
-        walkPhase += dt * 12;
-        mista.position.y = Math.abs(Math.sin(walkPhase)) * 0.1;
-        footL.position.z = 0.06 + Math.sin(walkPhase) * 0.16;
-        footR.position.z = 0.06 - Math.sin(walkPhase) * 0.16;
+        if (dist > 0.2) {
+          const speed = 4.4 * dt;
+          const step = Math.min(speed, dist);
+          mista.position.x += (dx / dist) * step;
+          mista.position.z += (dz / dist) * step;
+          mista.rotation.y = Math.atan2(dx, dz);
+
+          walkPhase += dt * 12;
+          mista.position.y = Math.abs(Math.sin(walkPhase)) * 0.1;
+          footL.position.z = 0.06 + Math.sin(walkPhase) * 0.16;
+          footR.position.z = 0.06 - Math.sin(walkPhase) * 0.16;
+          armL.rotation.x = Math.sin(walkPhase) * 0.35;
+          armR.rotation.x = -Math.sin(walkPhase) * 0.35;
+        } else {
+          mista.position.x = targetPt.x;
+          mista.position.z = targetPt.z;
+          waypoints.shift();
+        }
       } else {
-        mista.position.x = goalPos.x;
-        mista.position.z = goalPos.z;
         mista.position.y = 0;
         footL.position.z = 0.06;
         footR.position.z = 0.06;
+        armL.rotation.x = 0;
+        armR.rotation.x = 0;
 
         if (!arrived) {
           arrived = true;

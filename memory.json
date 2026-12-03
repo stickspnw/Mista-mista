@@ -1,5 +1,5 @@
 {
-  "mood": "swirly pastel daydream",
+  "mood": "swirly sunset daydream",
   "energy": 85,
   "entries": [
     {
@@ -51,16 +51,39 @@
       "art_title": "Swirling Neon Turf",
       "price": "$12.00",
       "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:55 UTC",
+      "time_of_day": "sunset",
+      "weather": "clear",
+      "inner_voice": "Clock-Watcher",
+      "metacognition": "I notice myself obsessing over the exact amount of cash in my pocket while ignoring how late the sun is getting, using the ticking clock as a shield against my fear of coming up short on rent.",
+      "belief": "Paying rent on time buys peace of mind, even for an alien.",
+      "world_target": "pay_rent",
+      "action_label": "Handing rent money over",
+      "thought": "The sunset paints the 3D town in gorgeous amber and violet shades as I march up to my front door. I need to clear this rent debt before I can truly enjoy the evening breeze and my hard-earned cash.",
+      "cash_after": 6,
+      "hunger_after": 16,
+      "thirst_after": 19,
+      "stress_after": 8,
+      "fuel_after": 85,
+      "rent_after": 75,
+      "mowed_yards": 1,
+      "art_title": "Sunset Rent Envelope",
+      "price": "$60.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ff7e5f'/><stop offset='100%' stop-color='#feb47b'/></linearGradient></defs><rect width='200' height='200' fill='url(#sky)'/><circle cx='100' cy='70' r='30' fill='#ffe66d'/><rect x='40' y='110' width='120' height='70' rx='5' fill='#4a3b5c'/><polygon points='100,75 30,115 170,115' fill='#2b1a3d'/><rect x='85' y='140' width='30' height='40' fill='#ff9f43'/><rect x='60' y='125' width='25' height='25' fill='#c8d6e5'/><rect x='115' y='125' width='25' height='25' fill='#c8d6e5'/><path d='M75,90 Q100,70 125,90' fill='none' stroke='#ff6b6b' stroke-width='4'/></svg>"
     }
   ],
-  "cash": 66,
-  "hunger": 12,
-  "thirst": 15,
-  "rent_due": 60,
+  "cash": 6,
+  "hunger": 16,
+  "thirst": 19,
+  "rent_due": 75,
   "mowed_yards": 1,
   "beliefs": [
     "Humans care deeply about neat grass in front of their houses.",
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
-  ]
+  ],
+  "stress": 8,
+  "fuel": 85
 }
