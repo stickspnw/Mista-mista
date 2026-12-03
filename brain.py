@@ -35,7 +35,7 @@ Respond ONLY in valid JSON with this exact structure (no markdown backticks):
 """
 
 # 3. Call Gemini API using built-in Python libraries (no extra installs needed!)
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={API_KEY}"
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
 payload = json.dumps({
     "contents": [{"parts": [{"text": prompt}]}],
     "generationConfig": {"responseMimeType": "application/json"}
