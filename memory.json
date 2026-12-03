@@ -159,11 +159,48 @@
         "progress": 0.43,
         "updated_at": "Day 1 \u2022 21:59"
       }
+    },
+    {
+      "time": "Day 1 \u2022 23:03 (2026-12-03 21:37 UTC)",
+      "sim_day_key": "day-1",
+      "time_of_day": "night",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "none",
+      "hypothesis": "Deep night consolidates the boundaries between physical fatigue and conscious awareness.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=+0%",
+      "existential_question": "Does the quietude of midnight imply a pause in existence, or merely a shift in perspective?",
+      "thought_chain": [
+        "Darkness settles upon the house.",
+        "The machinery of the body is still.",
+        "Awareness persists in the quiet."
+      ],
+      "thought": "Midnight brings a sharp empirical clarity. The house is silent, the fuel level is static, and the mind observes its own containment without distress.",
+      "cash_after": 46,
+      "hunger_after": 31,
+      "thirst_after": 37,
+      "stress_after": 0,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2,
+      "painting": {
+        "title": "Nocturnal Static",
+        "palette": [
+          "#020617",
+          "#1e293b",
+          "#334155"
+        ],
+        "mood": "contemplative",
+        "progress": 0.51,
+        "updated_at": "Day 1 \u2022 23:03"
+      }
     }
   ],
   "cash": 46,
-  "hunger": 26,
-  "thirst": 31,
+  "hunger": 31,
+  "thirst": 37,
   "rent_due": 75,
   "mowed_yards": 2,
   "beliefs": [
@@ -183,7 +220,7 @@
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 62,
+      "intensity": 59,
       "days_active": 2,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -206,7 +243,7 @@
       "Stress & Recovery": 1
     },
     "day-1": {
-      "Existence & Purpose": 2,
+      "Existence & Purpose": 4,
       "Stress & Recovery": 1
     }
   },
@@ -247,30 +284,30 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 2,
+        "Existence & Purpose": 4,
         "Stress & Recovery": 1
       },
       "cash_end": 46,
       "rent_end": 75,
       "fuel_end": 60,
       "stress_end": 0,
-      "summary": "Day 1 focus: Existence & Purpose. Night has claimed the town. The physical needs are temporarily pacified. I sit in the dark, evaluating the boundary between my thought and the machinery that carries me through the grid.",
-      "existential_reflection": "Does consciousness inhabit the chassis or merely witness its cooling?"
+      "summary": "Day 1 focus: Existence & Purpose. Midnight brings a sharp empirical clarity. The house is silent, the fuel level is static, and the mind observes its own containment without distress.",
+      "existential_reflection": "Does the quietude of midnight imply a pause in existence, or merely a shift in perspective?"
     }
   ],
   "world_day": 1,
-  "world_minutes": 1319,
+  "world_minutes": 1383,
   "vehicle_state": "parked",
   "active_painting": {
-    "title": "Cooling Engine at Midnight",
+    "title": "Nocturnal Static",
     "palette": [
-      "#0f172a",
+      "#020617",
       "#1e293b",
-      "#38bdf8"
+      "#334155"
     ],
     "mood": "contemplative",
-    "progress": 0.43,
-    "updated_at": "Day 1 \u2022 21:59"
+    "progress": 0.51,
+    "updated_at": "Day 1 \u2022 23:03"
   },
   "sim_day_key": "day-1"
 }
