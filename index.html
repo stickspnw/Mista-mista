@@ -33,7 +33,7 @@
       background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(96, 165, 250, 0.4);
       color: #bfdbfe; border-radius: 8px; padding: 2px 8px; font-size: 11px;
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 5px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 5px; }
     .stat strong { color: #7dd3fc; }
     .controls-row { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; align-items: flex-start; }
     .btn {
@@ -47,11 +47,6 @@
     .btn.active-mode {
       background: #0284c7;
       border: 1px solid #7dd3fc;
-    }
-    .btn.gold {
-      background: #b45309;
-      border: 1px solid #fbbf24;
-      color: #fef3c7;
     }
     .drawer-modal {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
@@ -116,20 +111,16 @@
       <div class="hud-title">
         <span>Mista-mista • <span id="hud-focus">Existence &amp; Purpose</span></span>
         <span class="clock-pill" id="hud-clock">Day 1 • 22:00</span>
-        <span class="activity-pill" id="hud-activity">Needs &amp; Wants</span>
+        <span class="activity-pill" id="hud-activity">Exploring the world</span>
       </div>
       <div class="stats">
-        <div class="stat">Cash: <strong id="hud-cash">$55</strong></div>
-        <div class="stat">Monthly Rent: <strong id="hud-rent">$75</strong></div>
-        <div class="stat">Fuel: <strong id="hud-fuel">85%</strong></div>
-        <div class="stat">Hunger: <strong id="hud-hunger">32%</strong></div>
+        <div class="stat">Fuel: <strong id="hud-fuel">100% (Free)</strong></div>
         <div class="stat">Thirst: <strong id="hud-thirst">28%</strong></div>
         <div class="stat">Stress: <strong id="hud-stress">22%</strong></div>
-        <div class="stat">Lawns: <strong id="hud-lawns">0</strong></div>
+        <div class="stat">Summits: <strong id="hud-summits">0</strong></div>
       </div>
     </div>
     <div class="controls-row">
-      <button class="btn gold" id="win-lottery">Win Lottery (+$100k)</button>
       <button class="btn active-mode" id="toggle-cam">Cam: 3rd Person</button>
       <button class="btn alt" id="cycle-time">night</button>
       <button class="btn alt" id="cycle-weather">clear</button>
@@ -193,29 +184,29 @@
           'Time to stretch my legs.',
           'What needs attention around here?'
         ],
+        hike_mountain: [
+          'Heading up the mountain trail for fresh air.',
+          'Climb looks steep—steady pace up the ridge.',
+          'Nothing beats a hike to clear the mind.',
+          'Taking the trail up toward the summit.'
+        ],
         diner: [
-          'A hot plate at the diner sounds good.',
-          'Could use a real meal right now.',
-          'Stopping by Starlight Diner to eat.',
-          'Food first, then the rest of the day.'
+          'Stopping by Starlight Diner for a free drink & bite.',
+          'Taking a quick break at the diner.',
+          'Warm spot at Starlight Diner—everything is free.',
+          'Dropping into the diner for a breather.'
         ],
         grocery_store: [
-          'Need to grab groceries and water.',
-          'Market shelf run—stocking up.',
-          'Getting food and drinks before I run low.',
-          'Picking up supplies at Fresh Market.'
+          'Grabbing free drinks and food at Fresh Market.',
+          'Market stop to cool down and rehydrate.',
+          'Checking the market shelves.',
+          'Quick stop at Fresh Market.'
         ],
         gas_station: [
-          'Truck and trailer need fuel.',
-          'Pulling the rig over to the pump.',
-          'Top off the tank so I can keep moving.',
-          'Fuel run before anything else.'
-        ],
-        lawn_job: [
-          'Time to hitch up and mow some grass.',
-          'Good stretch of yard work ahead.',
-          'Let us earn a little cash with the mower.',
-          'Taking the rig out for a mowing run.'
+          'Car needs a quick free top-off at the pump.',
+          'Pulling the car over to the fuel pump.',
+          'Free fuel here—topping right back up.',
+          'Fuel stop before heading out.'
         ],
         home_office: [
           'Checking Earth and animal notes on the PC.',
@@ -224,10 +215,10 @@
           'Spending a few minutes reading at the PC.'
         ],
         city_park: [
-          'A quiet walk by the pond will clear my head.',
-          'Stepping out to the park to unwind.',
-          'Watching the water for a bit.',
-          'Taking a breather away from the noise.'
+          'Sitting by the pond under the warm lamps.',
+          'Taking a quiet seat on the pond bench.',
+          'Watching the water glow for a bit.',
+          'Unwinding on the bench beside the pond.'
         ],
         arcade: [
           'Putting a few strokes on the studio canvas.',
@@ -240,11 +231,6 @@
           'Long day—time to lie down.',
           'Closing my eyes till morning.',
           'Turning in for a while.'
-        ],
-        pay_rent: [
-          'Taking care of rent so I stay ahead.',
-          'Clearing out some monthly rent.',
-          'Sorting out finances at home.'
         ]
       };
 
@@ -256,21 +242,23 @@
         weather: 'clear',
         vehicleState: 'parked',
         activePainting: { title: 'First Light on the Curb', palette: ['#38bdf8', '#f97316', '#0f172a'], progress: 0.4 },
-        cash: 55, rentDue: 75, fuel: 85, hunger: 32, thirst: 28, stress: 22, mowedYards: 0,
+        fuel: 100, thirst: 28, stress: 22, summitsReached: 0,
         worldRequests: ['A quiet bench by the pond with warm lanterns', 'More wildflower patches near the south road'],
         obsessions: [
-          { topic: 'Rent & Financial Survival', intensity: 68, days_active: 1, open_question: 'Why does obligation return even after paying it down?' },
-          { topic: 'Existence & Purpose', intensity: 54, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' }
+          { topic: 'Existence & Purpose', intensity: 64, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' },
+          { topic: 'Nature & Movement', intensity: 54, days_active: 1, open_question: 'How does stepping onto a mountain trail shift my perspective?' }
         ],
         learnedRules: [
-          { rule: 'Driving the truck and trailer to the fuel pump restores fuel to 100% for $15.', confidence: 0.75, trials: 2 }
+          { rule: 'Sitting on the pond bench under warm lamps helps ease stress.', confidence: 0.85, trials: 2 },
+          { rule: 'Hiking up the mountain trail lowers stress and gives a clear view from the summit.', confidence: 0.85, trials: 2 },
+          { rule: 'Fuel and food at the stations and market are completely free.', confidence: 0.9, trials: 2 }
         ],
         todayTopics: { 'Existence & Purpose': 2 },
         journals: [],
         latest: {
           world_target: 'home_office',
           existential_question: 'What am I in relation to this body, these streets, and time?',
-          thought_chain: ['Checking what I need & want', 'Reading Earth & animal notes', 'Writing a world request']
+          thought_chain: ['Checking what I feel like doing', 'Reading Earth & animal notes', 'Writing a world request']
         },
         recentLogs: []
       };
@@ -279,13 +267,13 @@
       let worldRequests = [...(FALLBACK.worldRequests || [])];
       let simWorldDay = Number(STATE.worldDay || 1);
       let simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-      let simCash = STATE.cash ?? 55, simRent = STATE.rentDue ?? 75, simFuel = STATE.fuel ?? 85;
-      let simHunger = STATE.hunger ?? 32, simThirst = STATE.thirst ?? 28, simStress = STATE.stress ?? 22;
-      let mowedCount = STATE.mowedYards || 0;
+      let simFuel = 100;
+      let simThirst = STATE.thirst ?? 28;
+      let simStress = STATE.stress ?? 22;
+      let summitsCount = STATE.summitsReached || 0;
       let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
       let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
       let logsList = [...(STATE.recentLogs || [])];
-      let lastRentMonthCycle = Math.floor((simWorldDay - 1) / 30);
 
       let activeKey = STATE.latest?.world_target || 'home_office';
       let lastCompletedKey = null;
@@ -293,13 +281,13 @@
       const recentThoughtLines = [];
       const recentActivityLabels = [];
       let currentMotivation = 'Checking Earth & animal notes on the PC';
-      let waypoints = [], rigWaypoints = [];
-      let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating needs & wants...'])];
+      let waypoints = [], carWaypoints = [];
+      let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating what I want to do...'])];
       let thoughtTimer = 0, taskElapsed = 0, taskDuration = 15;
-      let applied = false, sleepingOnBed = false, mowingActive = false;
+      let applied = false, sleepingOnBed = false;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 320);
       camera.position.set(0, 16, 30);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -316,7 +304,7 @@
       let followThirdPerson = true;
       const camBtn = document.getElementById('toggle-cam');
       function updateCamButton() {
-        camBtn.textContent = followThirdPerson ? 'Cam: 3rd Person (200%)' : 'Cam: Free Orbit';
+        camBtn.textContent = followThirdPerson ? 'Cam: 3rd Person' : 'Cam: Free Orbit';
         camBtn.classList.toggle('active-mode', followThirdPerson);
       }
       camBtn.onclick = () => {
@@ -341,15 +329,15 @@
       let manualTimeOverride = null;
       let currentTime = STATE.timeOfDay || 'night';
       let currentWeather = STATE.weather || 'clear';
-      const lampBulbs = [], winMats = [], doorPivots = [];
+      const lampBulbs = [], warmLampBulbs = [], winMats = [], doorPivots = [];
 
       const rainCount = 650;
       const rainGeo = new THREE.BufferGeometry();
       const rainPos = new Float32Array(rainCount * 3);
       for (let i = 0; i < rainCount; i++) {
-        rainPos[i * 3] = (Math.random() - 0.5) * 76;
-        rainPos[i * 3 + 1] = Math.random() * 24;
-        rainPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
+        rainPos[i * 3] = (Math.random() - 0.5) * 86;
+        rainPos[i * 3 + 1] = Math.random() * 26;
+        rainPos[i * 3 + 2] = (Math.random() - 0.5) * 86;
       }
       rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
       const rainPoints = new THREE.Points(
@@ -388,15 +376,15 @@
         const p = skyPresets[currentTime] || skyPresets.afternoon;
         const bg = new THREE.Color(p.bg);
         const fg = new THREE.Color(p.fog);
-        let si = p.sun, fd = 0.011;
+        let si = p.sun, fd = 0.01;
         if (currentWeather === 'overcast') {
           bg.lerp(new THREE.Color(0x475569), 0.55);
           fg.lerp(new THREE.Color(0x475569), 0.6);
-          si *= 0.55; fd = 0.015;
+          si *= 0.55; fd = 0.014;
         } else if (currentWeather === 'rain') {
           bg.lerp(new THREE.Color(0x1e293b), 0.72);
           fg.lerp(new THREE.Color(0x1e293b), 0.78);
-          si *= 0.4; fd = 0.018;
+          si *= 0.4; fd = 0.017;
         }
         scene.background = bg;
         scene.fog = new THREE.FogExp2(fg.getHex(), fd);
@@ -406,6 +394,7 @@
         sun.position.set(...p.sunPos);
         const lampsOn = p.night || currentWeather === 'rain';
         for (const b of lampBulbs) b.material.emissiveIntensity = lampsOn ? 1.5 : 0.05;
+        for (const wb of warmLampBulbs) wb.material.emissiveIntensity = lampsOn ? 2.1 : 0.55;
         for (const w of winMats) w.emissiveIntensity = lampsOn ? 0.9 : 0.22;
         rainPoints.visible = currentWeather === 'rain';
         document.getElementById('cycle-time').textContent = currentTime;
@@ -471,13 +460,13 @@
         return room;
       }
 
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
       ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
       const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
       const walkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
       const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-      for (const [w, d, x, z] of [[5.4, 92, 0, 0], [92, 5.4, 0, 0], [74, 4.8, 0, 18]]) {
+      for (const [w, d, x, z] of [[5.4, 96, 0, 0], [96, 5.4, 0, 0], [78, 4.8, 0, 18]]) {
         const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
         r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true; scene.add(r);
       }
@@ -503,6 +492,39 @@
         const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat); tk.position.y = 0.95; tk.castShadow = true;
         const cn = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s, 1), leafMat); cn.position.y = 2.55 * s; cn.castShadow = true;
         tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
+      }
+
+      // Small Flying Birds Circling Around the World
+      const birds = [];
+      const birdSpecs = [
+        { cx: 0, cz: 4, rx: 14, rz: 10, y: 8.5, speed: 0.42, phase: 0.0, color: 0xf8fafc },
+        { cx: -6, cz: 10, rx: 12, rz: 9, y: 10.2, speed: 0.36, phase: 1.4, color: 0xe2e8f0 },
+        { cx: 8, cz: 14, rx: 11, rz: 8, y: 9.4, speed: 0.48, phase: 2.7, color: 0xfef08a },
+        { cx: -14, cz: 20, rx: 9, rz: 7, y: 12.0, speed: 0.34, phase: 4.0, color: 0xbae6fd },
+        { cx: 6, cz: -4, rx: 13, rz: 10, y: 7.8, speed: 0.45, phase: 5.2, color: 0xf8fafc }
+      ];
+      for (const spec of birdSpecs) {
+        const bGroup = new THREE.Group();
+        const bodyMesh = new THREE.Mesh(
+          new THREE.ConeGeometry(0.14, 0.55, 8),
+          new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.5 })
+        );
+        bodyMesh.rotation.x = Math.PI / 2;
+
+        const wingMat = new THREE.MeshStandardMaterial({ color: spec.color, side: THREE.DoubleSide, roughness: 0.5 });
+        const leftWingPivot = new THREE.Group();
+        const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.22), wingMat);
+        leftWing.position.set(-0.27, 0, 0);
+        leftWingPivot.add(leftWing);
+
+        const rightWingPivot = new THREE.Group();
+        const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.22), wingMat);
+        rightWing.position.set(0.27, 0, 0);
+        rightWingPivot.add(rightWing);
+
+        bGroup.add(bodyMesh, leftWingPivot, rightWingPivot);
+        scene.add(bGroup);
+        birds.push({ group: bGroup, leftWingPivot, rightWingPivot, spec });
       }
 
       const spots = {}, pickables = [];
@@ -569,12 +591,11 @@
       const officeWorldPos = new THREE.Vector3(-9.5, 0.12, -10.8);
       spots.home_rest = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'house bed' };
       spots.home_office = { group: officeGroup, standPos: new THREE.Vector3(-9.5, 0, -4.4), label: 'office & computer' };
-      spots.pay_rent = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'monthly rent desk' };
 
       const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
       const storeRoom = buildOpenRoom(7.4, 5.2, 3.0, 0xf8fafc, 0xdbeafe, 1.6);
       const storeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.45, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); storeRoof.position.set(0, 3.25, 0);
-      const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FRESH MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.55, 2.68);
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.55, 2.68);
       const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 0.85), new THREE.MeshStandardMaterial({ color: 0x475569 })); shelfRack.position.set(0, 0.82, -1.45);
       const foodItems = [];
       for (let i = 0; i < 8; i++) {
@@ -586,44 +607,44 @@
         storeG.add(item); foodItems.push(item);
       }
       storeG.add(storeRoom, storeRoof, ms, shelfRack);
-      regSpot('grocery_store', storeG, [10, 0, -4.4], 'market food shelf');
+      regSpot('grocery_store', storeG, [10, 0, -4.4], 'free market shelf');
 
       const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
       const dinerRoom = buildOpenRoom(6.6, 4.8, 2.8, 0xe11d48, 0xfef3c7, 1.5);
-      const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
+      const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
       const dinerCounter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.95, 0.8), new THREE.MeshStandardMaterial({ color: 0x991b1b })); dinerCounter.position.set(0, 0.62, -1.25);
       const dinerFood = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.25, 14), new THREE.MeshStandardMaterial({ color: 0xfbbf24 })); dinerFood.position.set(0, 1.22, -1.25);
       dinerG.add(dinerRoom, ds, dinerCounter, dinerFood);
-      regSpot('diner', dinerG, [21.5, 0, -4.4], 'diner meal');
+      regSpot('diner', dinerG, [21.5, 0, -4.4], 'free diner counter');
 
       const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
       const gasKiosk = buildOpenRoom(4.2, 3.4, 2.6, 0x1e3a8a, 0xcbd5e1, 1.3);
       gasKiosk.position.set(0, 0, -0.8);
       const gr = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.38, 5.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.set(0, 3.1, 0.4);
-      const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FUEL PUMP', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.15, 2.95);
-      const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.7), new THREE.MeshStandardMaterial({ color: 0xef4444 })); fuelPump.position.set(0, 0.92, 1.55);
+      const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE FUEL', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.15, 2.95);
+      const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.7), new THREE.MeshStandardMaterial({ color: 0x22c55e })); fuelPump.position.set(0, 0.92, 1.55);
       gasG.add(gasKiosk, gr, gs, fuelPump);
       const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.4);
-      regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'fuel pump');
+      regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'free fuel pump');
 
-      const rigG = new THREE.Group(); rigG.position.set(-10.5, 0.12, 9.5);
-      const trMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.3 });
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 1.5), trMat); cab.position.set(0, 1.05, 0.95);
-      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.52, 1.2), trMat); cabRoof.position.set(0, 1.8, 0.85);
-      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), trMat); hood.position.set(0, 0.85, 2.2);
-      const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b })); hitch.position.set(0, 0.55, -2.5);
-      const trl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 })); trl.position.set(0, 0.58, -4.3);
-      const mow = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a })); mow.position.set(0, 0.95, -4.3);
-      const mowBlade = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
-      mowBlade.position.set(0, 0.52, -4.3);
+      // Mista's Car (No Trailer, No Mower)
+      const carG = new THREE.Group(); carG.position.set(-10.5, 0.12, 9.5);
+      const carMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.35 });
+      const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.78, 3.6), carMat);
+      carBody.position.set(0, 0.74, 0);
+      const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.56, 1.85), carMat);
+      carCabin.position.set(0, 1.36, -0.18);
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2, metalness: 0.2 });
+      const carGlass = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.44, 1.72), winMat);
+      carGlass.position.set(0, 1.35, -0.18);
       const wheelMeshes = [];
       const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
       const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-      for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]]) {
-        const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); rigG.add(wh); wheelMeshes.push(wh);
+      for (const [wx, wy, wz] of [[-0.98, 0.38, 1.15], [0.98, 0.38, 1.15], [-0.98, 0.38, -1.15], [0.98, 0.38, -1.15]]) {
+        const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); carG.add(wh); wheelMeshes.push(wh);
       }
-      rigG.add(cab, cabRoof, hood, hitch, trl, mow, mowBlade);
-      regSpot('lawn_job', rigG, [-10.5, 0, 4.2], 'mowing work');
+      carG.add(carBody, carCabin, carGlass);
+      regSpot('gas_station', carG, [-10.5, 0, 4.2], 'mista car');
 
       const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
       const arcRoom = buildOpenRoom(6.2, 4.6, 2.9, 0x312e81, 0xe2e8f0, 1.5);
@@ -656,27 +677,122 @@
       }
       updatePaintingCanvas(STATE.activePainting);
 
+      // Park Pond, Bench & Warm Lamps
       const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
-      const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })); pond.position.set(0, 0.04, 0);
-      const ps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.14), new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })); ps.position.set(-4.2, 1.2, -2.8);
-      parkG.add(pond, ps);
-      regSpot('city_park', parkG, [9.5, 0, 22.5], 'pond walk');
+      const pond = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })
+      );
+      pond.position.set(0, 0.04, 0);
 
-      const grassBlades = [], bGeo = new THREE.ConeGeometry(0.08, 0.62, 5), bMat = new THREE.MeshStandardMaterial({ color: 0x4ade80 });
-      for (let i = 0; i < 48; i++) {
-        const p = i < 24 ? 0 : 1, idx = i % 24;
-        const bl = new THREE.Mesh(bGeo, bMat);
-        bl.position.set((p === 0 ? 17.5 : -24.5) + (idx % 6) * 1.1, 0.31, (p === 0 ? 6.5 : -6.8) + Math.floor(idx / 6) * 1.1);
-        scene.add(bl); grassBlades.push(bl);
+      const pondRim = new THREE.Mesh(
+        new THREE.TorusGeometry(3.22, 0.12, 10, 32),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 })
+      );
+      pondRim.rotation.x = Math.PI / 2;
+      pondRim.position.set(0, 0.06, 0);
+
+      const ps = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.5, 0.14),
+        new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })
+      );
+      ps.position.set(-4.2, 1.2, -2.8);
+
+      const benchG = new THREE.Group();
+      benchG.position.set(-3.1, 0, 1.6);
+      benchG.rotation.y = Math.PI / 2.6;
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
+      const seatPlank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.1, 0.56), woodMat);
+      seatPlank.position.set(0, 0.48, 0);
+      const backPlank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.42, 0.08), woodMat);
+      backPlank.position.set(0, 0.76, -0.24);
+      backPlank.rotation.x = -0.14;
+      for (const lx of [-0.75, 0.75]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.52), ironMat);
+        leg.position.set(lx, 0.24, 0);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.52), ironMat);
+        arm.position.set(lx, 0.68, 0);
+        benchG.add(leg, arm);
       }
-      function refreshGrass() {
-        const tr = Math.min(grassBlades.length, mowedCount * 6);
-        for (let i = 0; i < grassBlades.length; i++) {
-          grassBlades[i].scale.y = i < tr ? 0.25 : 1;
-          grassBlades[i].position.y = i < tr ? 0.07 : 0.31;
-        }
+      benchG.add(seatPlank, backPlank);
+
+      const warmLampPositions = [
+        [-4.2, 0, 2.5],
+        [-2.0, 0, -2.2],
+        [3.6, 0, -1.8]
+      ];
+      for (const [wx, wy, wz] of warmLampPositions) {
+        const wLamp = new THREE.Group();
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.35, 10), ironMat);
+        post.position.y = 1.18;
+        const capHood = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.22, 12), ironMat);
+        capHood.position.y = 2.48;
+        const warmBulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.21, 14, 14),
+          new THREE.MeshStandardMaterial({
+            color: 0xffedd5,
+            emissive: 0xff9f1c,
+            emissiveIntensity: 1.4,
+            roughness: 0.25
+          })
+        );
+        warmBulb.position.y = 2.32;
+        warmLampBulbs.push(warmBulb);
+        wLamp.add(post, capHood, warmBulb);
+        wLamp.position.set(wx, wy, wz);
+        parkG.add(wLamp);
       }
-      refreshGrass();
+
+      parkG.add(pond, pondRim, ps, benchG);
+      regSpot('city_park', parkG, [11.2, 0, 27.3], 'pond bench');
+
+      // Hiking Mountain & Summit Overlook
+      const mtnG = new THREE.Group(); mtnG.position.set(-24, 0.12, 27);
+      const basePeak = new THREE.Mesh(
+        new THREE.ConeGeometry(9.2, 7.2, 7),
+        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
+      );
+      basePeak.position.set(0, 3.6, 0);
+
+      const midPeak = new THREE.Mesh(
+        new THREE.ConeGeometry(6.1, 5.2, 7),
+        new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.88 })
+      );
+      midPeak.position.set(0.8, 6.2, -0.5);
+
+      const upperPeak = new THREE.Mesh(
+        new THREE.ConeGeometry(3.2, 3.3, 6),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82 })
+      );
+      upperPeak.position.set(1.2, 8.4, -0.8);
+
+      const trailPath = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 0.08, 6.4),
+        new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.92 })
+      );
+      trailPath.position.set(1.5, 0.05, -5.2);
+
+      const summitPost = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 1.5, 8),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      summitPost.position.set(1.2, 9.8, -0.8);
+
+      const summitFlag = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.45, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+      );
+      summitFlag.position.set(1.65, 10.3, -0.8);
+
+      const mtnSign = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 0.56, 0.16),
+        new THREE.MeshStandardMaterial({ map: makeSign('HIKING TRAIL', '#1e293b', '#86efac') })
+      );
+      mtnSign.position.set(1.8, 1.4, -2.2);
+
+      mtnG.add(basePeak, midPeak, upperPeak, trailPath, summitPost, summitFlag, mtnSign);
+      regSpot('hike_mountain', mtnG, [-22.2, 0, 19.6], 'hiking mountain trail');
 
       const mista = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
       const bodyRig = new THREE.Group();
@@ -732,10 +848,9 @@
         const pool = SPEECH_POOLS[key] || SPEECH_POOLS.wander;
         const first = pickNonRepeating(pool, recentThoughtLines);
         const secondCandidates = [
-          simHunger >= 60 ? 'Getting pretty hungry too.' : null,
-          simThirst >= 60 ? 'Could use some water soon.' : null,
-          simStress >= 50 ? 'Feeling a bit tense lately.' : null,
-          simCash < 20 ? 'Keeping an eye on my cash.' : 'Plenty to look into around town.'
+          simThirst >= 60 ? 'Could use some free water soon.' : null,
+          simStress >= 45 ? 'A hike or pond bench break would help.' : null,
+          'Watching the birds and taking it easy.'
         ].filter(Boolean);
         const second = secondCandidates.length
           ? pickNonRepeating(secondCandidates, recentThoughtLines)
@@ -752,22 +867,12 @@
         const m = Math.floor(simWorldMinutes) % 1440;
         const hh = String(Math.floor(m / 60)).padStart(2, '0');
         const mm = String(m % 60).padStart(2, '0');
-        const monthDay = ((simWorldDay - 1) % 30) + 1;
-        return `Day ${simWorldDay} (M-Day ${monthDay}/30) • ${hh}:${mm}`;
+        return `Day ${simWorldDay} • ${hh}:${mm}`;
       }
 
       function setActivityLabel(label) {
         const chosen = pickNonRepeating([label], recentActivityLabels, 3) || label;
         document.getElementById('hud-activity').textContent = chosen;
-      }
-
-      function checkMonthlyRentRollover() {
-        const cycle = Math.floor((simWorldDay - 1) / 30);
-        if (cycle > lastRentMonthCycle) {
-          lastRentMonthCycle = cycle;
-          simRent += 75;
-          speakLine(['Another month rolled around—$75 rent due.', 'Rent cycle reset to $75.', 'New month, new rent tab.']);
-        }
       }
 
       function renderOfficeTab() {
@@ -796,7 +901,7 @@
             STATE.worldRequests = worldRequests;
             drawPcScreen();
             renderOfficeTab();
-            speakLine([`Saved request: ${val.slice(0, 26)}`, `Added to the box: ${val.slice(0, 24)}`, `Noted that idea on the PC.`]);
+            speakLine([`Saved request: ${val.slice(0, 26)}`, `Added to the box: ${val.slice(0, 24)}`, 'Noted that idea on the PC.']);
           };
           btn.onclick = sendReq;
           inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendReq(); });
@@ -804,15 +909,13 @@
       }
 
       function syncHud() {
+        simFuel = 100;
         document.getElementById('hud-clock').textContent = formatClock();
         document.getElementById('hud-focus').textContent = obsList[0]?.topic || 'Existence & Purpose';
-        document.getElementById('hud-cash').textContent = `$${simCash.toLocaleString()}`;
-        document.getElementById('hud-rent').textContent = `$${simRent}`;
-        document.getElementById('hud-fuel').textContent = `${simFuel}%`;
-        document.getElementById('hud-hunger').textContent = `${Math.round(simHunger)}%`;
+        document.getElementById('hud-fuel').textContent = `${simFuel}% (Free)`;
         document.getElementById('hud-thirst').textContent = `${Math.round(simThirst)}%`;
         document.getElementById('hud-stress').textContent = `${Math.round(simStress)}%`;
-        document.getElementById('hud-lawns').textContent = `${mowedCount}`;
+        document.getElementById('hud-summits').textContent = `${summitsCount}`;
         drawPcScreen();
 
         const tot = Object.values(todayTopics).reduce((a, b) => a + b, 0) || 1;
@@ -822,12 +925,12 @@
         }).join('') || '<div>No topics yet.</div>';
 
         document.getElementById('tab-content-brain').innerHTML =
-          `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'Why do needs recur?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
+          `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'What am I in relation to this body, these streets, and time?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
           `<div class="card"><strong>Headspace Distribution</strong><div style="margin-top:8px">${tRows}</div></div>` +
           obsList.map(o => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${o.topic}</strong><span>${o.intensity}/100 • d=${o.days_active || 1}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${o.intensity}%"></div></div><div style="color:#cbd5e1;margin-top:6px">"${o.open_question}"</div></div>`).join('');
 
         document.getElementById('tab-content-journal').innerHTML =
-          journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div><div class="accent">"${j.existential_reflection || ''}"</div><div class="meta">Cash $${j.cash_end} • Rent $${j.rent_end} • Fuel ${j.fuel_end}% • Stress ${j.stress_end}%</div></div>`).join('') ||
+          journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div><div class="accent">"${j.existential_reflection || ''}"</div><div class="meta">Fuel ${simFuel}% (Free) • Stress ${j.stress_end ?? Math.round(simStress)}%</div></div>`).join('') ||
           '<div class="card">No journals yet.</div>';
 
         document.getElementById('tab-content-rules').innerHTML =
@@ -837,37 +940,17 @@
         renderOfficeTab();
       }
 
-      document.getElementById('win-lottery').onclick = () => {
-        simCash += 100000;
-        simStress = Math.max(0, simStress - 30);
-        const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
-        worldRequests.unshift(`Lottery windfall (+$100,000): fund sanctuary & study ${note.title.toLowerCase()}`);
-        worldRequests = worldRequests.slice(0, 12);
-        logsList.unshift({
-          time: formatClock(),
-          world_target: 'lottery_windfall',
-          hypothesis: 'Sudden $100,000 changes solvency',
-          actual_delta: 'dCash=+$100,000',
-          thought: 'Won the $100,000 lottery!'
-        });
-        logsList = logsList.slice(0, 8);
-        speakLine(['Wait—did I really just win $100,000?!', '+$100k on the ticket! Huge relief.', 'Lottery hit—time to plan wisely.']);
-        setActivityLabel('Celebrating a $100k lottery win');
-        syncHud();
-      };
-
       const TASK_DURATIONS = {
         home_office: 15,
-        pay_rent: 12,
-        grocery_store: 15,
-        diner: 15,
-        gas_station: 17,
-        lawn_job: 19,
-        arcade: 16,
-        city_park: 14
+        hike_mountain: 20,
+        grocery_store: 14,
+        diner: 14,
+        gas_station: 15,
+        arcade: 15,
+        city_park: 15
       };
 
-      if (!spots[activeKey]) activeKey = 'home_office';
+      if (!spots[activeKey]) activeKey = 'city_park';
       taskDuration = TASK_DURATIONS[activeKey] || 15;
 
       function buildRoute(a, b) {
@@ -898,80 +981,63 @@
         return mult;
       }
 
-      function chooseNeedOrWant() {
+      function chooseActivity() {
         const hour = Math.floor((simWorldMinutes % 1440) / 60);
         const isEveningOrNight = hour >= 20 || hour < 5;
 
         if (isEveningOrNight && simStress >= 42 && lastCompletedKey !== 'home_rest') {
           return { key: 'home_rest', reason: 'Heading home to sleep off the day', topic: 'Stress & Recovery' };
         }
-        if (simHunger >= 58 || simThirst >= 58) {
-          if (simCash >= 14 && lastCompletedKey !== 'grocery_store') {
-            return { key: 'grocery_store', reason: 'Running to the market for food & water', topic: 'Hunger & Thirst' };
-          }
-          if (simCash >= 9) {
-            return { key: 'diner', reason: 'Stopping at Starlight Diner for a bite', topic: 'Hunger & Thirst' };
-          }
-        }
-        if (simFuel < 32 && simCash >= 15) {
-          return { key: 'gas_station', reason: 'Pulling the rig over to refuel', topic: 'Fuel & Labor' };
-        }
-        if (simRent > 0 && simCash >= simRent + 30 && lastCompletedKey !== 'pay_rent') {
-          return { key: 'pay_rent', reason: 'Putting cash toward monthly rent', topic: 'Rent & Solvency' };
+        if (simThirst >= 60 && lastCompletedKey !== 'grocery_store') {
+          return { key: 'grocery_store', reason: 'Stopping at the free market for water', topic: 'Nature & Movement' };
         }
 
-        const candidates = [];
-
-        if (simCash >= 9 && (simHunger >= 34 || simThirst >= 34 || (hour >= 7 && hour <= 9) || (hour >= 12 && hour <= 14) || (hour >= 18 && hour <= 20))) {
-          candidates.push({
-            base: simHunger >= 45 || simThirst >= 45 ? 4.2 : 2.6,
+        const candidates = [
+          {
+            base: simStress >= 24 ? 3.4 : 2.6,
+            key: 'city_park',
+            reason: 'Relaxing on the bench by the pond',
+            topic: 'Stress & Recovery'
+          },
+          {
+            base: simStress >= 24 ? 3.4 : 2.7,
+            key: 'hike_mountain',
+            reason: 'Hiking up the mountain trail for fresh air',
+            topic: 'Nature & Movement'
+          },
+          {
+            base: hour >= 8 && hour <= 17 ? 2.7 : 2.0,
+            key: 'home_office',
+            reason: 'Checking Earth & animal notes on the PC',
+            topic: 'Existence & Purpose'
+          },
+          {
+            base: simThirst >= 38 ? 2.8 : 2.0,
             key: 'diner',
-            reason: 'Grabbing a meal & drink at the diner',
-            topic: 'Hunger & Thirst'
-          });
-        }
-
-        if (simCash >= 14 && (simHunger >= 42 || simThirst >= 42)) {
-          candidates.push({
-            base: 2.8,
+            reason: 'Stopping by the free diner for a drink & bite',
+            topic: 'Stress & Recovery'
+          },
+          {
+            base: 1.9,
             key: 'grocery_store',
-            reason: 'Picking up groceries & water at the market',
-            topic: 'Hunger & Thirst'
-          });
-        }
+            reason: 'Grabbing free snacks & water at the market',
+            topic: 'Nature & Movement'
+          },
+          {
+            base: 1.8,
+            key: 'gas_station',
+            reason: 'Taking the car over for a free fuel check',
+            topic: 'Nature & Movement'
+          }
+        ];
 
-        if (currentWeather !== 'rain' && simFuel >= 25 && hour >= 7 && hour <= 18) {
-          candidates.push({
-            base: simCash < 80 ? 3.4 : 2.1,
-            key: 'lawn_job',
-            reason: 'Hitching the mower rig for lawn work',
-            topic: 'Fuel & Labor'
-          });
-        }
-
+        const paintingCap = Number(STATE.activePainting?.progress ?? 0.4) >= 1 ? 0.5 : 1.35;
         candidates.push({
-          base: hour >= 8 && hour <= 17 ? 2.8 : 2.0,
-          key: 'home_office',
-          reason: 'Checking Earth & animal notes on the PC',
+          base: paintingCap,
+          key: 'arcade',
+          reason: 'Spending a little time on the studio canvas',
           topic: 'Existence & Purpose'
         });
-
-        candidates.push({
-          base: simStress >= 26 ? 3.2 : 2.2,
-          key: 'city_park',
-          reason: 'Taking a breather by the park pond',
-          topic: 'Stress & Recovery'
-        });
-
-        if (simCash >= 6) {
-          const paintingCap = Number(STATE.activePainting?.progress ?? 0.4) >= 1 ? 0.5 : 1.45;
-          candidates.push({
-            base: paintingCap,
-            key: 'arcade',
-            reason: 'Spending a little time on the studio canvas',
-            topic: 'Existence & Purpose'
-          });
-        }
 
         const weighted = candidates.map(c => ({
           ...c,
@@ -984,28 +1050,27 @@
           roll -= w.weight;
           if (roll <= 0) return { key: w.key, reason: w.reason, topic: w.topic };
         }
-        return { key: 'city_park', reason: 'Taking a breather by the park pond', topic: 'Stress & Recovery' };
+        return { key: 'city_park', reason: 'Relaxing on the bench by the pond', topic: 'Stress & Recovery' };
       }
 
       function startMove(fk = null) {
         let decision;
         if (fk) {
           const labelMap = {
-            diner: { reason: 'Heading to Starlight Diner', topic: 'Hunger & Thirst' },
-            grocery_store: { reason: 'Heading to Fresh Market', topic: 'Hunger & Thirst' },
-            gas_station: { reason: 'Pulling rig to the fuel pump', topic: 'Fuel & Labor' },
-            lawn_job: { reason: 'Heading out to mow with the rig', topic: 'Fuel & Labor' },
+            hike_mountain: { reason: 'Hiking up the mountain trail', topic: 'Nature & Movement' },
+            diner: { reason: 'Heading to the free diner', topic: 'Stress & Recovery' },
+            grocery_store: { reason: 'Heading to the free market', topic: 'Nature & Movement' },
+            gas_station: { reason: 'Driving the car to the free fuel pump', topic: 'Nature & Movement' },
             arcade: { reason: 'Visiting the painting studio', topic: 'Existence & Purpose' },
             home_office: { reason: 'Checking the office PC & requests', topic: 'Existence & Purpose' },
             home_rest: { reason: 'Heading home to rest', topic: 'Stress & Recovery' },
-            pay_rent: { reason: 'Sorting out monthly rent', topic: 'Rent & Solvency' },
-            city_park: { reason: 'Walking over to the park pond', topic: 'Stress & Recovery' }
+            city_park: { reason: 'Heading to the bench by the pond', topic: 'Stress & Recovery' }
           };
-          const chosenKey = fk === 'home_rest' && isSunlitNow() ? 'home_office' : fk;
+          const chosenKey = fk === 'home_rest' && isSunlitNow() ? 'city_park' : fk;
           const info = labelMap[chosenKey] || { reason: 'Moving through town', topic: 'Existence & Purpose' };
           decision = { key: chosenKey, ...info };
         } else {
-          decision = chooseNeedOrWant();
+          decision = chooseActivity();
         }
 
         activeKey = decision.key;
@@ -1014,7 +1079,6 @@
 
         heldFood.visible = false;
         sleepingOnBed = false;
-        mowingActive = false;
         bodyRig.rotation.x = 0;
         bodyRig.position.y = 0;
 
@@ -1023,20 +1087,18 @@
         applied = false;
 
         if (activeKey === 'gas_station') {
-          rigWaypoints = [
+          carWaypoints = [
             new THREE.Vector3(-10.5, 0.12, 1.5),
             new THREE.Vector3(-20.5, 0.12, 1.5),
             pumpTargetPos.clone()
           ];
           waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
-        } else if (activeKey === 'lawn_job') {
-          mowingActive = true;
-          rigWaypoints = [
-            new THREE.Vector3(-10.5, 0.12, 1.5),
-            new THREE.Vector3(17.5, 0.12, 6.5),
-            new THREE.Vector3(21.5, 0.12, 8.8)
+        } else if (activeKey === 'hike_mountain') {
+          waypoints = [
+            ...buildRoute(mista.position, new THREE.Vector3(-22.2, 0, 19.6)),
+            new THREE.Vector3(-22.6, 0.12, 23.2),
+            new THREE.Vector3(-22.8, 0.12, 26.2)
           ];
-          waypoints = buildRoute(mista.position, new THREE.Vector3(16.2, 0, 6.5));
         } else if (activeKey === 'home_rest') {
           waypoints = [
             new THREE.Vector3(-14.1, 0, -4.4),
@@ -1044,7 +1106,7 @@
             new THREE.Vector3(-14.1, 0.12, -10.75),
             bedWorldPos.clone()
           ];
-        } else if (activeKey === 'home_office' || activeKey === 'pay_rent') {
+        } else if (activeKey === 'home_office') {
           waypoints = [
             new THREE.Vector3(-9.5, 0, -4.4),
             new THREE.Vector3(-9.5, 0.12, -8.1),
@@ -1083,39 +1145,36 @@
         if (applied) return;
         applied = true;
         recordCompletedActivity(activeKey);
+        simFuel = 100;
 
-        if (activeKey === 'lawn_job' && currentWeather !== 'rain' && simFuel >= 25) {
-          simCash += 40; mowedCount += 1; simFuel = Math.max(0, simFuel - 25);
-          simHunger = Math.min(100, simHunger + 10); simThirst = Math.min(100, simThirst + 14); simStress = Math.min(100, simStress + 5);
-          refreshGrass();
-          speakLine(['Yard trimmed—+$40 in pocket.', 'Mowed that patch cleanly (+$40).', 'Good workout on the mower, +$40.']);
-        } else if (activeKey === 'gas_station' && simCash >= 15) {
-          simCash -= 15; simFuel = 100;
-          speakLine(['Tank topped off at 100%.', 'Fuel filled up (-$15).', 'Good to roll again with a full tank.']);
-        } else if (activeKey === 'grocery_store' && simCash >= 14) {
-          simCash -= 14; simHunger = Math.max(0, simHunger - 40); simThirst = Math.max(0, simThirst - 45);
+        if (activeKey === 'hike_mountain') {
+          summitsCount += 1;
+          simStress = Math.max(0, simStress - 26);
+          simThirst = Math.min(100, simThirst + 10);
+          speakLine(['Made it up the mountain trail.', 'Great view from up on the ridge.', 'Legs are tired, head is clear.', 'Summit air feels good.']);
+        } else if (activeKey === 'gas_station') {
+          simFuel = 100;
+          speakLine(['Car tank topped off for free.', 'Free fuel at the pump—ready to roll.', 'Good to drive with a full tank.', 'All set on fuel.']);
+        } else if (activeKey === 'grocery_store') {
+          simThirst = Math.max(0, simThirst - 42);
           heldFood.visible = true;
-          if (foodItems.length) foodItems[mowedCount % foodItems.length].visible = false;
-          speakLine(['Grabbed food and water at the shelf.', 'Pantry stocked back up (-$14).', 'That takes care of hunger and thirst.']);
-        } else if (activeKey === 'diner' && simCash >= 9) {
-          simCash -= 9; simHunger = Math.max(0, simHunger - 28); simThirst = Math.max(0, simThirst - 26); simStress = Math.max(0, simStress - 14);
+          if (foodItems.length) foodItems[summitsCount % foodItems.length].visible = false;
+          speakLine(['Grabbed free water & food at the shelf.', 'Stocked up for free at Fresh Market.', 'Thirst is sorted out now.']);
+        } else if (activeKey === 'diner') {
+          simThirst = Math.max(0, simThirst - 26);
+          simStress = Math.max(0, simStress - 14);
           heldFood.visible = true;
-          speakLine(['Solid meal at the diner.', 'Ate well and feeling steadier.', 'Diner hit the spot (-$9).']);
+          speakLine(['Nice free meal & drink at the diner.', 'Feeling steadier after a break.', 'Diner hit the spot.']);
         } else if (activeKey === 'city_park') {
-          simStress = Math.max(0, simStress - 24);
-          speakLine(['By the pond—mind feels clearer.', 'Nice quiet break by the water.', 'Unwound a bit at the park.']);
-        } else if (activeKey === 'arcade' && simCash >= 6) {
-          simCash -= 6; simStress = Math.max(0, simStress - 16);
+          simStress = Math.max(0, simStress - 25);
+          speakLine(['Pond bench under warm lamps is peaceful.', 'Water ripples and warm light help me slow down.', 'Nice quiet pause beside the pond.', 'Feeling much calmer after sitting by the pond.']);
+        } else if (activeKey === 'arcade') {
+          simStress = Math.max(0, simStress - 16);
           const curArt = STATE.activePainting || {};
           const nextP = Number(curArt.progress || 0.4) >= 1 ? 0.35 : Math.min(1, Number(curArt.progress || 0.4) + 0.25);
           STATE.activePainting = { ...curArt, progress: nextP };
           updatePaintingCanvas(STATE.activePainting);
           speakLine([`Canvas is at ${Math.round(nextP * 100)}% now.`, 'Stepping back from the easel for now.', `Added another layer (${Math.round(nextP * 100)}%).`]);
-        } else if (activeKey === 'pay_rent' && simCash > 0 && simRent > 0) {
-          const p = Math.min(simCash, simRent);
-          simCash -= p;
-          simRent -= p;
-          speakLine([`Put $${p} toward rent.`, `Paid $${p} off the balance.`, `Knocked $${p} off what I owe.`]);
         } else {
           const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
           speakLine([`Read about ${note.title}.`, `Interesting note: ${note.title}.`, `Picked up a detail on ${note.title}.`]);
@@ -1131,13 +1190,10 @@
             STATE = { ...FALLBACK, ...d };
             simWorldDay = Number(STATE.worldDay || 1);
             simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-            simCash = STATE.cash ?? 55;
-            simRent = STATE.rentDue ?? 75;
-            simFuel = STATE.fuel ?? 85;
-            simHunger = STATE.hunger ?? 32;
+            simFuel = 100;
             simThirst = STATE.thirst ?? 28;
             simStress = STATE.stress ?? 22;
-            mowedCount = STATE.mowedYards || 0;
+            summitsCount = STATE.summitsReached || STATE.mowedYards || 0;
             obsList = [...(STATE.obsessions || [])];
             rulesList = [...(STATE.learnedRules || [])];
             todayTopics = { ...(STATE.todayTopics || {}) };
@@ -1148,14 +1204,13 @@
             }
             currentWeather = STATE.weather || 'clear';
             updatePaintingCanvas(STATE.activePainting);
-            refreshGrass();
             applyAtmosphere();
             syncHud();
           }
         } catch (_) {}
       }
 
-      setThought(thoughtQueue.shift() || 'Evaluating needs & wants...');
+      setThought(thoughtQueue.shift() || 'Evaluating what I want to do...');
       waypoints = buildRoute(mista.position, spots[activeKey].standPos);
       applyAtmosphere();
       updateCamButton();
@@ -1207,19 +1262,37 @@
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clk.getDelta(), 0.05);
+        const elapsed = clk.elapsedTime;
 
         const timeRate = sleepingOnBed ? 8.5 : 0.7;
         simWorldMinutes += dt * timeRate;
         if (simWorldMinutes >= 1440) {
           simWorldMinutes -= 1440;
           simWorldDay += 1;
-          checkMonthlyRentRollover();
         }
 
         if (!sleepingOnBed) {
-          simHunger = Math.min(100, simHunger + dt * 0.42);
-          simThirst = Math.min(100, simThirst + dt * 0.52);
+          simThirst = Math.min(100, simThirst + dt * 0.48);
           simStress = Math.min(100, simStress + dt * 0.16);
+        }
+
+        // Update flying small birds
+        for (const b of birds) {
+          const { cx, cz, rx, rz, y, speed, phase } = b.spec;
+          const ang = elapsed * speed + phase;
+          const nextAng = ang + 0.05;
+          const px = cx + Math.cos(ang) * rx;
+          const pz = cz + Math.sin(ang) * rz;
+          const py = y + Math.sin(elapsed * 1.8 + phase) * 0.45;
+          const nx = cx + Math.cos(nextAng) * rx;
+          const nz = cz + Math.sin(nextAng) * rz;
+
+          b.group.position.set(px, py, pz);
+          b.group.rotation.y = Math.atan2(nx - px, nz - pz);
+
+          const flap = Math.sin(elapsed * 13 + phase * 3) * 0.55;
+          b.leftWingPivot.rotation.z = flap;
+          b.rightWingPivot.rotation.z = -flap;
         }
 
         clockHudAccum += dt;
@@ -1248,27 +1321,23 @@
           const p = rainPoints.geometry.attributes.position;
           for (let i = 0; i < rainCount; i++) {
             let y = p.getY(i) - 16 * dt;
-            if (y < 0) y = 24;
+            if (y < 0) y = 26;
             p.setY(i, y);
           }
           p.needsUpdate = true;
         }
 
-        if (mowingActive) {
-          mowBlade.rotation.y += dt * 18;
-        }
-
-        if (rigWaypoints.length) {
-          const rp = rigWaypoints[0], rdx = rp.x - rigG.position.x, rdz = rp.z - rigG.position.z, rdist = Math.hypot(rdx, rdz);
-          if (rdist > 0.22) {
-            const rst = Math.min(2.1 * dt, rdist);
-            rigG.position.x += (rdx / rdist) * rst;
-            rigG.position.z += (rdz / rdist) * rst;
-            rigG.rotation.y = Math.atan2(rdx, rdz);
-            for (const wh of wheelMeshes) wh.rotation.x += rst * 2.0;
+        if (carWaypoints.length) {
+          const cp = carWaypoints[0], cdx = cp.x - carG.position.x, cdz = cp.z - carG.position.z, cdist = Math.hypot(cdx, cdz);
+          if (cdist > 0.22) {
+            const cst = Math.min(2.3 * dt, cdist);
+            carG.position.x += (cdx / cdist) * cst;
+            carG.position.z += (cdz / cdist) * cst;
+            carG.rotation.y = Math.atan2(cdx, cdz);
+            for (const wh of wheelMeshes) wh.rotation.x += cst * 2.1;
           } else {
-            rigG.position.copy(rp);
-            rigWaypoints.shift();
+            carG.position.copy(cp);
+            carWaypoints.shift();
           }
         }
 
@@ -1287,7 +1356,7 @@
             mista.position.x += (dx / dist) * st;
             mista.position.z += (dz / dist) * st;
             mista.rotation.y = Math.atan2(dx, dz);
-            bodyRig.position.y = Math.abs(Math.sin(clk.elapsedTime * 5)) * 0.06;
+            bodyRig.position.y = Math.abs(Math.sin(elapsed * 5)) * 0.06;
           } else {
             mista.position.copy(tp);
             waypoints.shift();
