@@ -1,0 +1,206 @@
+{
+  "dayKey": "2026-12-03",
+  "timeOfDay": "sunset",
+  "weather": "clear",
+  "cash": 46,
+  "hunger": 21,
+  "thirst": 25,
+  "stress": 0,
+  "fuel": 60,
+  "rentDue": 75,
+  "mowedYards": 2,
+  "obsessions": [
+    {
+      "topic": "Rent & Financial Survival",
+      "intensity": 65,
+      "days_active": 1,
+      "open_question": "Why does obligation return even after paying it down?"
+    },
+    {
+      "topic": "Existence & Purpose",
+      "intensity": 55,
+      "days_active": 1,
+      "open_question": "What am I in relation to this body, these streets, and time?"
+    }
+  ],
+  "learnedRules": [
+    {
+      "rule": "Mowing yards in dry weather with fuel >= 25 adds $40 cash and uses 25% fuel.",
+      "confidence": 0.7,
+      "trials": 2
+    },
+    {
+      "rule": "Grocery store trips reduce hunger and thirst for a cash cost.",
+      "confidence": 0.65,
+      "trials": 1
+    }
+  ],
+  "todayTopics": {
+    "Existence & Purpose": 2,
+    "Stress & Recovery": 1
+  },
+  "journals": [
+    {
+      "date": "2026-12-03",
+      "status": "in-progress",
+      "top_obsession": "Rent & Financial Survival",
+      "topics_breakdown": {
+        "Existence & Purpose": 2,
+        "Stress & Recovery": 1
+      },
+      "cash_end": 46,
+      "rent_end": 75,
+      "fuel_end": 60,
+      "stress_end": 0,
+      "summary": "Day 2026-12-03 focus: Rent & Financial Survival. Sunset marks the end of active exertion. I return inward to analyze the day's expenditure.",
+      "existential_reflection": "What does stillness mean to a construct built for labor?"
+    }
+  ],
+  "latest": {
+    "time": "2026-12-03 20:53 UTC",
+    "time_of_day": "sunset",
+    "weather": "clear",
+    "world_target": "home_rest",
+    "primary_topic": "Existence & Purpose",
+    "secondary_topic": "Stress & Recovery",
+    "hypothesis": "Rest allows the physical system to process residual fatigue after labor.",
+    "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=-8%",
+    "existential_question": "What does stillness mean to a construct built for labor?",
+    "thought_chain": [
+      "Sun dips below the horizon.",
+      "Physical metrics are stabilizing.",
+      "Observing the quiet of the room."
+    ],
+    "thought": "Sunset marks the end of active exertion. I return inward to analyze the day's expenditure.",
+    "cash_after": 46,
+    "hunger_after": 21,
+    "thirst_after": 25,
+    "stress_after": 0,
+    "fuel_after": 60,
+    "rent_after": 75,
+    "mowed_yards": 2
+  },
+  "recentLogs": [
+    {
+      "time": "2026-12-03 20:53 UTC",
+      "time_of_day": "sunset",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Stress & Recovery",
+      "hypothesis": "Rest allows the physical system to process residual fatigue after labor.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=-8%",
+      "existential_question": "What does stillness mean to a construct built for labor?",
+      "thought_chain": [
+        "Sun dips below the horizon.",
+        "Physical metrics are stabilizing.",
+        "Observing the quiet of the room."
+      ],
+      "thought": "Sunset marks the end of active exertion. I return inward to analyze the day's expenditure.",
+      "cash_after": 46,
+      "hunger_after": 21,
+      "thirst_after": 25,
+      "stress_after": 0,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2
+    },
+    {
+      "time": "2026-12-03 20:05 UTC",
+      "time_of_day": "sunset",
+      "weather": "clear",
+      "inner_voice": "Soft-Hearted Self",
+      "metacognition": "I notice myself drifting into daydreams of paint colors while my stomach is starting to rumble, using my art as a gentle shield against the harsh numbers of rent and hunger.",
+      "belief": "Paying rent on time buys peace of mind, even for an alien.",
+      "world_target": "lawn_job",
+      "action_label": "buy fresh bread and water",
+      "thought_chain": [
+        "sunset light makes everything golden",
+        "stomach is rumbling softly now",
+        "need to buy cold water"
+      ],
+      "thought": "The sunset paints the town in gorgeous amber hues, but my stomach reminds me I only have six dollars left and need supplies.",
+      "cash_after": 46,
+      "hunger_after": 16,
+      "thirst_after": 19,
+      "stress_after": 8,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2,
+      "art_title": "Amber Horizon Glow",
+      "price": "$6.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#0f172a'/><circle cx='100' cy='120' r='50' fill='#f59e0b'/><path d='M0 150 Q100 130 200 150 L200 200 L0 200 Z' fill='#b45309'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:55 UTC",
+      "time_of_day": "sunset",
+      "weather": "clear",
+      "inner_voice": "Clock-Watcher",
+      "metacognition": "I notice myself obsessing over the exact amount of cash in my pocket while ignoring how late the sun is getting, using the ticking clock as a shield against my fear of coming up short on rent.",
+      "belief": "Paying rent on time buys peace of mind, even for an alien.",
+      "world_target": "pay_rent",
+      "action_label": "Handing rent money over",
+      "thought": "The sunset paints the 3D town in gorgeous amber and violet shades as I march up to my front door. I need to clear this rent debt before I can truly enjoy the evening breeze and my hard-earned cash.",
+      "cash_after": 6,
+      "hunger_after": 16,
+      "thirst_after": 19,
+      "stress_after": 8,
+      "fuel_after": 85,
+      "rent_after": 75,
+      "mowed_yards": 1,
+      "art_title": "Sunset Rent Envelope",
+      "price": "$60.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ff7e5f'/><stop offset='100%' stop-color='#feb47b'/></linearGradient></defs><rect width='200' height='200' fill='url(#sky)'/><circle cx='100' cy='70' r='30' fill='#ffe66d'/><rect x='40' y='110' width='120' height='70' rx='5' fill='#4a3b5c'/><polygon points='100,75 30,115 170,115' fill='#2b1a3d'/><rect x='85' y='140' width='30' height='40' fill='#ff9f43'/><rect x='60' y='125' width='25' height='25' fill='#c8d6e5'/><rect x='115' y='125' width='25' height='25' fill='#c8d6e5'/><path d='M75,90 Q100,70 125,90' fill='none' stroke='#ff6b6b' stroke-width='4'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:35 UTC",
+      "inner_voice": "Soft-Hearted Self",
+      "metacognition": "I notice myself romanticizing the blur of colors in my vision instead of looking at my dwindling wallet, using my art as a cozy blanket against the reality of upcoming rent.",
+      "belief": "Cold water and a warm meal fix half of a bad mood.",
+      "world_target": "lawn_job",
+      "action_label": "Hitch up the green mower",
+      "thought": "My three heads are swimming in dizzy purple hues, but the grass in this 3D neighborhood is calling out for a trim. I should hop into my little pickup truck, hitch the trailer, and trade some sweat for fresh cash to feed my rent-fear.",
+      "cash_after": 66,
+      "hunger_after": 12,
+      "thirst_after": 15,
+      "rent_after": 60,
+      "mowed_yards": 1,
+      "art_title": "Swirling Neon Turf",
+      "price": "$12.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#2e1a47'/><circle cx='100' cy='100' r='60' fill='#ff79c6' opacity='0.7'/><path d='M40 160 Q100 100 160 160' stroke='#50fa7b' stroke-width='8' fill='none'/><circle cx='100' cy='80' r='15' fill='#8be9fd'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:33 UTC",
+      "inner_voice": "Soft-Hearted Self",
+      "metacognition": "I notice myself drifting into daydreams of paint colors while my stomach is starting to rumble, using my art as a gentle shield against the harsh numbers of rent and hunger.",
+      "belief": "Cold water and a warm meal fix half of a bad mood.",
+      "world_target": "grocery_store",
+      "action_label": "buying groceries for energy",
+      "thought": "My three heads are still seeing trails of glitter, but the thirst is getting real. I need to spend a little of my hard-earned cash on food and water before I tackle the next lawn.",
+      "cash_after": 31,
+      "hunger_after": 0,
+      "thirst_after": 0,
+      "rent_after": 60,
+      "mowed_yards": 0,
+      "art_title": "Glitter Bread Loaf",
+      "price": "$12.00",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#221f26'/><ellipse cx='100' cy='110' rx='50' ry='35' fill='#d4a373'/><path d='M 50 110 Q 100 70 150 110' stroke='#faedcd' stroke-width='6' fill='none'/><circle cx='80' cy='100' r='3' fill='#dda15e'/><circle cx='120' cy='105' r='3' fill='#dda15e'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:26 UTC",
+      "world_target": "easel",
+      "action_label": "brushing sparkly cat whiskers",
+      "thought": "My three heads are still doing cartwheels from the portal jump, but my tiny paint brush is ready! I made a sparkly portrait of the purring beastie to trade for shiny human coins.",
+      "art_title": "Fluffy Ear Rectangles",
+      "price": "$4.50",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#ffb7b2'/><polygon points='65,75 50,30 90,65' fill='#ffdac1'/><polygon points='135,75 150,30 110,65' fill='#ffdac1'/><circle cx='85' cy='100' r='8' fill='#ffffff'/><circle cx='87' cy='100' r='4' fill='#333333'/><circle cx='115' cy='100' r='8' fill='#ffffff'/><circle cx='113' cy='100' r='4' fill='#333333'/><polygon points='100,115 94,107 106,107' fill='#ff9aa2'/><path d='M94,123 Q100,130 106,123' fill='none' stroke='#333333' stroke-width='3' stroke-linecap='round'/><path d='M60,120 Q30,110 40,90' fill='none' stroke='#ffb7b2' stroke-width='4' stroke-linecap='round'/></svg>"
+    },
+    {
+      "time": "2026-12-03 19:22 UTC",
+      "thought": "Oof, my three heads are still spinning from dropping into this glowing glass box! But I saw a fluffy creature with pointy ears purring at a glowing rectangle, so I made a tiny portrait of it to sell for Earth money.",
+      "art_title": "Spiky-Ears Glowing-Box Beast",
+      "price": "$4.50 and half a blueberry",
+      "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='110' r='50' fill='#FFB7C5'/><polygon points='60,80 50,40 90,70' fill='#FFB7C5'/><polygon points='140,80 150,40 110,70' fill='#FFB7C5'/><circle cx='85' cy='100' r='8' fill='#2C3E50'/><circle cx='115' cy='100' r='8' fill='#2C3E50'/><ellipse cx='100' cy='120' rx='6' ry='4' fill='#E74C3C'/><line x1='70' y1='130' x2='90' y2='135' stroke='#2C3E50' stroke-width='2'/><line x1='130' y1='130' x2='110' y2='135' stroke='#2C3E50' stroke-width='2'/><path d='M140,130 Q170,120 160,90' fill='none' stroke='#FFB7C5' stroke-width='8' stroke-linecap='round'/></svg>"
+    }
+  ]
+}

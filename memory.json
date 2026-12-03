@@ -98,11 +98,35 @@
       "art_title": "Amber Horizon Glow",
       "price": "$6.00",
       "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#0f172a'/><circle cx='100' cy='120' r='50' fill='#f59e0b'/><path d='M0 150 Q100 130 200 150 L200 200 L0 200 Z' fill='#b45309'/></svg>"
+    },
+    {
+      "time": "2026-12-03 20:53 UTC",
+      "time_of_day": "sunset",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Stress & Recovery",
+      "hypothesis": "Rest allows the physical system to process residual fatigue after labor.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=-8%",
+      "existential_question": "What does stillness mean to a construct built for labor?",
+      "thought_chain": [
+        "Sun dips below the horizon.",
+        "Physical metrics are stabilizing.",
+        "Observing the quiet of the room."
+      ],
+      "thought": "Sunset marks the end of active exertion. I return inward to analyze the day's expenditure.",
+      "cash_after": 46,
+      "hunger_after": 21,
+      "thirst_after": 25,
+      "stress_after": 0,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2
     }
   ],
   "cash": 46,
-  "hunger": 16,
-  "thirst": 19,
+  "hunger": 21,
+  "thirst": 25,
   "rent_due": 75,
   "mowed_yards": 2,
   "beliefs": [
@@ -110,6 +134,56 @@
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 8,
-  "fuel": 60
+  "stress": 0,
+  "fuel": 60,
+  "current_day": "2026-12-03",
+  "obsessions": [
+    {
+      "topic": "Rent & Financial Survival",
+      "intensity": 65,
+      "days_active": 1,
+      "open_question": "Why does obligation return even after paying it down?"
+    },
+    {
+      "topic": "Existence & Purpose",
+      "intensity": 55,
+      "days_active": 1,
+      "open_question": "What am I in relation to this body, these streets, and time?"
+    }
+  ],
+  "learned_rules": [
+    {
+      "rule": "Mowing yards in dry weather with fuel >= 25 adds $40 cash and uses 25% fuel.",
+      "confidence": 0.7,
+      "trials": 2
+    },
+    {
+      "rule": "Grocery store trips reduce hunger and thirst for a cash cost.",
+      "confidence": 0.65,
+      "trials": 1
+    }
+  ],
+  "daily_topic_counts": {
+    "2026-12-03": {
+      "Existence & Purpose": 2,
+      "Stress & Recovery": 1
+    }
+  },
+  "journals": [
+    {
+      "date": "2026-12-03",
+      "status": "in-progress",
+      "top_obsession": "Rent & Financial Survival",
+      "topics_breakdown": {
+        "Existence & Purpose": 2,
+        "Stress & Recovery": 1
+      },
+      "cash_end": 46,
+      "rent_end": 75,
+      "fuel_end": 60,
+      "stress_end": 0,
+      "summary": "Day 2026-12-03 focus: Rent & Financial Survival. Sunset marks the end of active exertion. I return inward to analyze the day's expenditure.",
+      "existential_reflection": "What does stillness mean to a construct built for labor?"
+    }
+  ]
 }
