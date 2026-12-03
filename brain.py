@@ -68,7 +68,6 @@ memory.setdefault("daily_topic_counts", {day_key: {}})
 memory.setdefault("journals", [])
 memory.setdefault("entries", [])
 
-# If a new calendar day started, consolidate yesterday's activity into a Nightly Journal
 prev_day = memory.get("current_day", day_key)
 if prev_day != day_key:
     day_entries = [e for e in memory["entries"] if e.get("time", "").startswith(prev_day)]
@@ -84,7 +83,7 @@ if prev_day != day_key:
         "rent_end": memory["rent_due"],
         "fuel_end": memory["fuel"],
         "stress_end": memory["stress"],
-        "summary": f"Consolidated {len(day_entries)} cycles on {prev_day}. Primary fixation: {primary_obsession}. Ended with ${memory['cash']} cash,${memory['rent_due']} rent due, {memory['fuel']}% fuel, and {memory['stress']}% stress.",
+        "summary": f"Consolidated {len(day_entries)} cycles on {prev_day}. Primary fixation: {primary_obsession}. Ended with ${memory['cash']} cash, ${memory['rent_due']} rent due, {memory['fuel']}% fuel, and {memory['stress']}% stress.",
         "existential_reflection": top_obs[0]["open_question"] if top_obs else "Why do cycles repeat while conditions shift?"
     })
     memory["journals"] = memory["journals"][-21:]
@@ -124,7 +123,7 @@ You are a **self-teaching system** with **obsessions over time** and **existenti
 2. Ask or examine a genuine **existential question** arising from being an embodied mind in this world (e.g., permanence vs. impermanence, why needs recur, what agency or selfhood means, how time and scarcity shape choice).
 3. Assign a **primary_topic** (and optional **secondary_topic**) from:
    "Rent & Solvency", "Fuel & Labor", "Hunger & Thirst", "Stress & Recovery", "Existence & Purpose", "Environment & Weather"
-4. Decide whether to **update** an existing obsession's intensity/question, **add** a new obsession when a problem/question demands sustained focus, or **resolve** one if its tension has dropped.
+4. Decide whether to **update** an existing obsession's intensity/question, **add** a new obsession when a problem/question demands sustained focus, or **keep** it.
 5. Propose a **rule_update** ("reinforce", "revise", or "none") based on what you know from prior cycles.
 
 Current body & world state:
@@ -319,7 +318,6 @@ today_topics[primary_topic] = int(today_topics.get(primary_topic, 0)) + 2
 if secondary_topic != "none":
     today_topics[secondary_topic] = int(today_topics.get(secondary_topic, 0)) + 1
 
-# Update Obsessions
 obs_list = list(memory.get("obsessions", []))
 obs_action = data.get("obsession_action", "update")
 obs_topic = (data.get("obsession_topic") or primary_topic).strip()
@@ -354,7 +352,6 @@ for item in obs_list:
 
 obs_list = sorted(obs_list, key=lambda x: x.get("intensity", 0), reverse=True)[:5]
 
-# Update Learned Rules
 rules_list = list(memory.get("learned_rules", []))
 rule_action = data.get("rule_action", "none")
 rule_statement = (data.get("rule_statement") or "").strip()
@@ -392,7 +389,6 @@ memory["obsessions"] = obs_list
 memory["learned_rules"] = rules_list
 memory["daily_topic_counts"][day_key] = today_topics
 
-# Keep the latest day's running Nightly Journal draft updated in real time
 journals_list = list(memory.get("journals", []))
 top_obs_now = obs_list[0]["topic"] if obs_list else primary_topic
 draft_entry = {
@@ -461,81 +457,73 @@ state_json = json.dumps({
     "recentLogs": memory["entries"][-8:][::-1]
 })
 
-html = f"""<!DOCTYPE html>
+template_parts = [
+    r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Embodied Mind • 3D Town</title>
   <style>
-    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    html, body {{
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
       width: 100%; height: 100%; overflow: hidden;
       background: #070d18; color: #f1f5f9;
       font-family: system-ui, -apple-system, sans-serif;
       touch-action: none;
-    }}
-    #canvas-wrap {{ position: fixed; inset: 0; }}
-    .hud-top {{
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    .hud-top {
       position: fixed; top: 10px; left: 10px; right: 10px;
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       pointer-events: none; z-index: 10;
-    }}
-    .panel {{
+    }
+    .panel {
       background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px; padding: 8px 10px; pointer-events: auto;
-    }}
-    .stats {{ display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 4px; }}
-    .stat strong {{ color: #7dd3fc; }}
-    .controls-row {{ display: flex; gap: 6px; pointer-events: auto; align-items: flex-start; }}
-    .btn {{
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 4px; }
+    .stat strong { color: #7dd3fc; }
+    .controls-row { display: flex; gap: 6px; pointer-events: auto; align-items: flex-start; }
+    .btn {
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
       padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
-    }}
-    .btn.alt {{ background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.28); }}
-    .drawer-modal {{
+    }
+    .btn.alt { background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.28); }
+    .drawer-modal {
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
       background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 16px; padding: 14px; max-height: 70vh; overflow-y: auto;
       display: none; font-size: 12px;
-    }}
-    .drawer-modal.open {{ display: block; }}
-    .drawer-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }}
-    .tabs {{ display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }}
-    .tab-btn {{
+    }
+    .drawer-modal.open { display: block; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
       background: rgba(30, 41, 59, 0.9); color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px;
       padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }}
-    .tab-btn.active {{ background: #2563eb; color: #fff; border-color: #3b82f6; }}
-    .card {{
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .card {
       background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 10px; padding: 10px; margin-bottom: 8px;
-    }}
-    .bar-bg {{
+    }
+    .bar-bg {
       width: 100%; height: 7px; background: rgba(15, 23, 42, 0.9);
       border-radius: 999px; overflow: hidden; margin-top: 5px;
-    }}
-    .bar-fill {{ height: 100%; background: #38bdf8; border-radius: 999px; }}
-    .key-box {{
-      background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 10px; padding: 10px; margin-bottom: 10px;
-    }}
-    .key-input {{
-      width: 100%; margin-top: 6px; padding: 7px 9px; border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.35); background: #020617; color: #f8fafc;
-      font-size: 12px;
-    }}
+    }
+    .bar-fill { height: 100%; background: #38bdf8; border-radius: 999px; }
   </style>
   <script type="importmap">
-    {{
-      "imports": {{
+    {
+      "imports": {
         "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
-      }}
-    }}
+      }
+    }
   </script>
 </head>
 <body>
@@ -543,20 +531,20 @@ html = f"""<!DOCTYPE html>
 
   <div class="hud-top">
     <div class="panel">
-      <div style="font-weight:700;font-size:13px;">Embodied Mind • <span id="hud-focus">{obs_list[0]['topic'] if obs_list else 'Observation'}</span></div>
+      <div style="font-weight:700;font-size:13px;">Embodied Mind • <span id="hud-focus">__FOCUS_TEXT__</span></div>
       <div class="stats">
-        <div class="stat">Cash: <strong id="hud-cash">${cash}</strong></div>
-        <div class="stat">Rent: <strong id="hud-rent">${rent_due}</strong></div>
-        <div class="stat">Fuel: <strong id="hud-fuel">{fuel}%</strong></div>
-        <div class="stat">Hunger: <strong id="hud-hunger">{hunger}%</strong></div>
-        <div class="stat">Thirst: <strong id="hud-thirst">{thirst}%</strong></div>
-        <div class="stat">Stress: <strong id="hud-stress">{stress}%</strong></div>
-        <div class="stat">Lawns: <strong id="hud-lawns">{mowed_yards}</strong></div>
+        <div class="stat">Cash: <strong id="hud-cash">$__CASH__</strong></div>
+        <div class="stat">Rent: <strong id="hud-rent">$__RENT__</strong></div>
+        <div class="stat">Fuel: <strong id="hud-fuel">__FUEL__%</strong></div>
+        <div class="stat">Hunger: <strong id="hud-hunger">__HUNGER__%</strong></div>
+        <div class="stat">Thirst: <strong id="hud-thirst">__THIRST__%</strong></div>
+        <div class="stat">Stress: <strong id="hud-stress">__STRESS__%</strong></div>
+        <div class="stat">Lawns: <strong id="hud-lawns">__LAWNS__</strong></div>
       </div>
     </div>
     <div class="controls-row">
-      <button class="btn alt" id="cycle-time">{time_of_day}</button>
-      <button class="btn alt" id="cycle-weather">{weather}</button>
+      <button class="btn alt" id="cycle-time">__TIME_OF_DAY__</button>
+      <button class="btn alt" id="cycle-weather">__WEATHER__</button>
       <button class="btn" id="open-drawer">Brain Tab</button>
     </div>
   </div>
@@ -578,16 +566,16 @@ html = f"""<!DOCTYPE html>
 
   <script type="module">
     import * as THREE from 'three';
-    import {{ OrbitControls }} from 'three/addons/controls/OrbitControls.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const STATE = {state_json};
+    const STATE = __STATE_JSON__;
     const container = document.getElementById('canvas-wrap');
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
     camera.position.set(0, 15, 25);
 
-    const renderer = new THREE.WebGLRenderer({{ antialias: true }});
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -614,12 +602,12 @@ html = f"""<!DOCTYPE html>
     sunLight.shadow.camera.bottom = -38;
     scene.add(hemiLight, sunLight);
 
-    const skyPresets = {{
-      morning:   {{ bg: 0x4a7ab0, fog: 0x5c8bc2, hemi: 1.2, sun: 1.55, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false }},
-      afternoon: {{ bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 1.95, sunColor: 0xffffff, sunPos: [18, 34, 14], night: false }},
-      sunset:    {{ bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.45, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true }},
-      night:     {{ bg: 0x060b14, fog: 0x0a111f, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true }}
-    }};
+    const skyPresets = {
+      morning:   { bg: 0x4a7ab0, fog: 0x5c8bc2, hemi: 1.2, sun: 1.55, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false },
+      afternoon: { bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 1.95, sunColor: 0xffffff, sunPos: [18, 34, 14], night: false },
+      sunset:    { bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.45, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true },
+      night:     { bg: 0x060b14, fog: 0x0a111f, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true }
+    };
 
     const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
     const weatherOrder = ['clear', 'overcast', 'rain'];
@@ -628,24 +616,24 @@ html = f"""<!DOCTYPE html>
     const streetLampBulbs = [];
     const windowMaterials = [];
 
-    function applyAtmosphere() {{
+    function applyAtmosphere() {
       const p = skyPresets[currentTime] || skyPresets.afternoon;
       let bgCol = new THREE.Color(p.bg);
       let fogCol = new THREE.Color(p.fog);
       let sunInt = p.sun;
       let fogDensity = 0.011;
 
-      if (currentWeather === 'overcast') {{
+      if (currentWeather === 'overcast') {
         bgCol.lerp(new THREE.Color(0x475569), 0.55);
         fogCol.lerp(new THREE.Color(0x475569), 0.6);
         sunInt *= 0.55;
         fogDensity = 0.015;
-      }} else if (currentWeather === 'rain') {{
+      } else if (currentWeather === 'rain') {
         bgCol.lerp(new THREE.Color(0x1e293b), 0.72);
         fogCol.lerp(new THREE.Color(0x1e293b), 0.78);
         sunInt *= 0.4;
         fogDensity = 0.018;
-      }}
+      }
 
       scene.background = bgCol;
       scene.fog = new THREE.FogExp2(fogCol.getHex(), fogDensity);
@@ -655,18 +643,18 @@ html = f"""<!DOCTYPE html>
       sunLight.position.set(...p.sunPos);
 
       const lampsOn = p.night || currentWeather === 'rain';
-      for (const bulb of streetLampBulbs) {{
+      for (const bulb of streetLampBulbs) {
         bulb.material.emissiveIntensity = lampsOn ? 1.5 : 0.05;
-      }}
-      for (const wm of windowMaterials) {{
+      }
+      for (const wm of windowMaterials) {
         wm.emissiveIntensity = lampsOn ? 0.9 : 0.22;
-      }}
+      }
       rainPoints.visible = (currentWeather === 'rain');
       document.getElementById('cycle-time').textContent = currentTime;
       document.getElementById('cycle-weather').textContent = currentWeather;
-    }}
+    }
 
-    function makeSignTexture(text, bgColor, fgColor) {{
+    function makeSignTexture(text, bgColor, fgColor) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 128;
       const ctx = c.getContext('2d');
@@ -681,17 +669,17 @@ html = f"""<!DOCTYPE html>
       ctx.textBaseline = 'middle';
       ctx.fillText(text, c.width / 2, c.height / 2 + 2);
       return new THREE.CanvasTexture(c);
-    }}
+    }
 
-    function makeGlassMat(color = 0x38bdf8, emissive = 0xfef08a) {{
-      const m = new THREE.MeshStandardMaterial({{
+    function makeGlassMat(color = 0x38bdf8, emissive = 0xfef08a) {
+      const m = new THREE.MeshStandardMaterial({
         color, emissive, emissiveIntensity: 0.25, roughness: 0.14, metalness: 0.4
-      }});
+      });
       windowMaterials.push(m);
       return m;
-    }}
+    }
 
-    function addFramedWindow(parent, w, h, x, y, z, glassMat, frameMat) {{
+    function addFramedWindow(parent, w, h, x, y, z, glassMat, frameMat) {
       const winGroup = new THREE.Group();
       const pane = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), glassMat);
       const topBar = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.08, 0.14), frameMat);
@@ -703,55 +691,52 @@ html = f"""<!DOCTYPE html>
       winGroup.add(pane, topBar, sill, mullionV, mullionH);
       winGroup.position.set(x, y, z);
       parent.add(winGroup);
-    }}
+    }
 
-    // Ground, curbs, sidewalks, roads, crosswalks & manhole covers
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(96, 96),
-      new THREE.MeshStandardMaterial({{ color: 0x264d36, roughness: 0.92 }})
+      new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const asphaltMat = new THREE.MeshStandardMaterial({{ color: 0x1e293b, roughness: 0.88 }});
-    const sidewalkMat = new THREE.MeshStandardMaterial({{ color: 0x94a3b8, roughness: 0.8 }});
-    const curbMat = new THREE.MeshStandardMaterial({{ color: 0x64748b, roughness: 0.85 }});
-    const stripeMat = new THREE.MeshBasicMaterial({{ color: 0xfacc15 }});
-    const crosswalkMat = new THREE.MeshBasicMaterial({{ color: 0xe2e8f0 }});
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const crosswalkMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
 
     for (const [w, d, x, z] of [
       [5.4, 84, 0, 0],
       [84, 5.4, 0, 0],
       [66, 4.8, 0, 18]
-    ]) {{
+    ]) {
       const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), asphaltMat);
       road.rotation.x = -Math.PI / 2;
       road.position.set(x, 0.015, z);
       road.receiveShadow = true;
       scene.add(road);
-    }}
+    }
 
-    // Crosswalk bars at main intersection
-    for (let c = -2; c <= 2; c++) {{
+    for (let c = -2; c <= 2; c++) {
       const cwN = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 1.3), crosswalkMat);
       cwN.rotation.x = -Math.PI / 2;
       cwN.position.set(c * 0.95, 0.025, -3.5);
       const cwS = cwN.clone();
       cwS.position.z = 3.5;
       scene.add(cwN, cwS);
-    }}
+    }
 
-    // Manhole cover
     const manhole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.48, 0.48, 0.03, 18),
-      new THREE.MeshStandardMaterial({{ color: 0x334155, metalness: 0.7, roughness: 0.4 }})
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.4 })
     );
     manhole.position.set(1.2, 0.02, 1.4);
     scene.add(manhole);
 
-    for (let i = -36; i <= 36; i += 4) {{
-      if (Math.abs(i) > 3.5) {{
+    for (let i = -36; i <= 36; i += 4) {
+      if (Math.abs(i) > 3.5) {
         const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 1.8), stripeMat);
         dashNS.rotation.x = -Math.PI / 2;
         dashNS.position.set(0, 0.025, i);
@@ -759,8 +744,8 @@ html = f"""<!DOCTYPE html>
         dashEW.rotation.x = -Math.PI / 2;
         dashEW.position.set(i, 0.025, 0);
         scene.add(dashNS, dashEW);
-      }}
-    }}
+      }
+    }
 
     for (const [w, d, x, z] of [
       [24, 15, -16, -11],
@@ -768,7 +753,7 @@ html = f"""<!DOCTYPE html>
       [24, 11, -16, 9.5],
       [24, 11, 16, 9.5],
       [48, 9, 0, 26]
-    ]) {{
+    ]) {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, 0.11, d + 0.24), curbMat);
       curb.position.set(x, 0.055, z);
       curb.receiveShadow = true;
@@ -776,14 +761,13 @@ html = f"""<!DOCTYPE html>
       pad.position.set(x, 0.06, z);
       pad.receiveShadow = true;
       scene.add(curb, pad);
-    }}
+    }
 
-    // Streetlamps with arms
-    const poleMat = new THREE.MeshStandardMaterial({{ color: 0x0f172a, metalness: 0.65, roughness: 0.35 }});
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.35 });
     for (const [lx, lz] of [
       [-3.2, -12], [3.2, -12], [-3.2, 6], [3.2, 6],
       [-12, -3.2], [12, -3.2], [-12, 15.2], [12, 15.2]
-    ]) {{
+    ]) {
       const lamp = new THREE.Group();
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.45, 10), poleMat);
       base.position.y = 0.225;
@@ -793,23 +777,22 @@ html = f"""<!DOCTYPE html>
       arm.position.set(0.25, 3.62, 0);
       const bulb = new THREE.Mesh(
         new THREE.SphereGeometry(0.22, 12, 12),
-        new THREE.MeshStandardMaterial({{ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 }})
+        new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 })
       );
       bulb.position.set(0.5, 3.52, 0);
       streetLampBulbs.push(bulb);
       lamp.add(base, pole, arm, bulb);
       lamp.position.set(lx, 0, lz);
       scene.add(lamp);
-    }}
+    }
 
-    // Multi-layered trees
-    const trunkMat = new THREE.MeshStandardMaterial({{ color: 0x5c3a21, roughness: 0.9 }});
-    const leafMat1 = new THREE.MeshStandardMaterial({{ color: 0x15803d, roughness: 0.8 }});
-    const leafMat2 = new THREE.MeshStandardMaterial({{ color: 0x166534, roughness: 0.82 }});
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.82 });
     for (const [tx, tz, s] of [
       [-26, -16, 1.05], [-6, -16, 0.9], [6, -16, 1.0], [26, -16, 1.1],
       [-26, 6, 0.95], [26, 6, 1.05], [-21, 27, 1.15], [21, 27, 1.0], [11, 24, 0.85], [19, 28, 1.1]
-    ]) {{
+    ]) {
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat);
       trunk.position.y = 0.95;
@@ -823,66 +806,64 @@ html = f"""<!DOCTYPE html>
       tree.add(trunk, c1, c2);
       tree.position.set(tx, 0, tz);
       scene.add(tree);
-    }}
+    }
 
-    const spots = {{}};
+    const spots = {};
     const pickables = [];
 
-    function registerSpot(key, group, standPos, label) {{
-      spots[key] = {{ group, standPos: new THREE.Vector3(...standPos), label }};
-      group.traverse(obj => {{
-        if (obj.isMesh) {{
+    function registerSpot(key, group, standPos, label) {
+      spots[key] = { group, standPos: new THREE.Vector3(...standPos), label };
+      group.traverse(obj => {
+        if (obj.isMesh) {
           obj.castShadow = true;
           obj.receiveShadow = true;
           obj.userData.spotKey = key;
           pickables.push(obj);
-        }}
-      }});
+        }
+      });
       scene.add(group);
-    }}
+    }
 
-    const trimMat = new THREE.MeshStandardMaterial({{ color: 0x1e293b, roughness: 0.6 }});
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
     const glassMat = makeGlassMat();
 
-    // 1. Home with porch steps, railing & chimney
     const homeGroup = new THREE.Group();
     homeGroup.position.set(-10, 0.12, -10.5);
-    const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.9, 4.4), new THREE.MeshStandardMaterial({{ color: 0xe2e8f0, roughness: 0.78 }}));
+    const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.9, 4.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78 }));
     houseBody.position.y = 1.45;
     const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(5.52, 0.25, 4.52), trimMat);
     basePlinth.position.y = 0.125;
-    const porchFloor = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 1.5), new THREE.MeshStandardMaterial({{ color: 0x78350f, roughness: 0.85 }}));
+    const porchFloor = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 1.5), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 }));
     porchFloor.position.set(0, 0.11, 2.75);
-    const step1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.35), new THREE.MeshStandardMaterial({{ color: 0x94a3b8 }}));
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.35), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
     step1.position.set(-0.5, 0.06, 3.65);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.3, 2.15, 4), new THREE.MeshStandardMaterial({{ color: 0x991b1b, roughness: 0.72 }}));
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.3, 2.15, 4), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.72 }));
     roof.position.y = 3.98;
     roof.rotation.y = Math.PI / 4;
     roof.scale.set(1.16, 1, 0.96);
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.75, 0.62), new THREE.MeshStandardMaterial({{ color: 0x7f1d1d }}));
+    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.75, 0.62), new THREE.MeshStandardMaterial({ color: 0x7f1d1d }));
     chimney.position.set(1.6, 4.1, -0.8);
     const chimneyCap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.12, 0.78), trimMat);
     chimneyCap.position.set(1.6, 5.0, -0.8);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 0.14), new THREE.MeshStandardMaterial({{ color: 0xb45309 }}));
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 0.14), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
     door.position.set(-0.5, 0.925, 2.24);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshStandardMaterial({{ color: 0xfacc15, metalness: 0.8 }}));
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8 }));
     knob.position.set(-0.15, 0.92, 2.33);
     addFramedWindow(homeGroup, 0.95, 0.85, 1.35, 1.65, 2.24, glassMat, trimMat);
     const homeSign = new THREE.Mesh(
       new THREE.BoxGeometry(2.2, 0.44, 0.1),
-      new THREE.MeshStandardMaterial({{ map: makeSignTexture("RESIDENCE 01", "#1e293b", "#fde047") }})
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("RESIDENCE 01", "#1e293b", "#fde047") })
     );
     homeSign.position.set(0, 2.58, 2.26);
     homeGroup.add(houseBody, basePlinth, porchFloor, step1, roof, chimney, chimneyCap, door, knob, homeSign);
     registerSpot('pay_rent', homeGroup, [-10, 0, -4.6], 'residence (rent)');
-    spots['home_rest'] = {{ group: homeGroup, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'residence porch' }};
+    spots['home_rest'] = { group: homeGroup, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'residence porch' };
 
-    // 2. Neighbor House with windows & chimney
     const neighborHouse = new THREE.Group();
     neighborHouse.position.set(-21, 0.12, -11);
-    const nBody = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.2), new THREE.MeshStandardMaterial({{ color: 0xfef3c7 }}));
+    const nBody = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.2), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
     nBody.position.y = 1.35;
-    const nRoof = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.9, 4), new THREE.MeshStandardMaterial({{ color: 0x334155 }}));
+    const nRoof = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.9, 4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
     nRoof.position.y = 3.65;
     nRoof.rotation.y = Math.PI / 4;
     addFramedWindow(neighborHouse, 0.85, 0.8, -1.1, 1.5, 2.14, glassMat, trimMat);
@@ -890,37 +871,35 @@ html = f"""<!DOCTYPE html>
     neighborHouse.add(nBody, nRoof);
     scene.add(neighborHouse);
 
-    // 3. Fresh Market with awning, windows, produce & water crates
     const storeGroup = new THREE.Group();
     storeGroup.position.set(10, 0.12, -10.5);
-    const storeWall = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.3, 5.2), new THREE.MeshStandardMaterial({{ color: 0xf8fafc }}));
+    const storeWall = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.3, 5.2), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
     storeWall.position.y = 1.65;
-    const parapet = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.65, 5.5), new THREE.MeshStandardMaterial({{ color: 0x15803d }}));
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.65, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d }));
     parapet.position.y = 3.55;
     const marketSign = new THREE.Mesh(
       new THREE.BoxGeometry(3.9, 0.6, 0.16),
-      new THREE.MeshStandardMaterial({{ map: makeSignTexture("FRESH MARKET", "#14532d", "#ffffff") }})
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("FRESH MARKET", "#14532d", "#ffffff") })
     );
     marketSign.position.set(0, 3.58, 2.78);
     addFramedWindow(storeGroup, 2.0, 1.3, -2.1, 1.25, 2.63, glassMat, trimMat);
     addFramedWindow(storeGroup, 2.0, 1.3, 2.1, 1.25, 2.63, glassMat, trimMat);
-    const foodBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.85), new THREE.MeshStandardMaterial({{ color: 0xb45309 }}));
+    const foodBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.85), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
     foodBox.position.set(-2.1, 0.325, 3.35);
-    const waterRack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.85), new THREE.MeshStandardMaterial({{ color: 0x0284c7 }}));
+    const waterRack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 0.85), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
     waterRack.position.set(2.1, 0.325, 3.35);
     storeGroup.add(storeWall, parapet, marketSign, foodBox, waterRack);
     registerSpot('grocery_store', storeGroup, [10, 0, -4.6], 'Fresh Market');
 
-    // 4. Diner with chrome trim, booth windows & sign
     const dinerGroup = new THREE.Group();
     dinerGroup.position.set(21.5, 0.12, -10.5);
-    const dinerBody = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.8, 4.6), new THREE.MeshStandardMaterial({{ color: 0xe11d48 }}));
+    const dinerBody = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.8, 4.6), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
     dinerBody.position.y = 1.4;
-    const chromeTrim = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 4.8), new THREE.MeshStandardMaterial({{ color: 0xe2e8f0, metalness: 0.75, roughness: 0.2 }}));
+    const chromeTrim = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 4.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.2 }));
     chromeTrim.position.y = 2.9;
     const dinerSign = new THREE.Mesh(
       new THREE.BoxGeometry(3.9, 0.58, 0.16),
-      new THREE.MeshStandardMaterial({{ map: makeSignTexture("STARLIGHT DINER", "#881337", "#fde047") }})
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("STARLIGHT DINER", "#881337", "#fde047") })
     );
     dinerSign.position.set(0, 3.42, 2.34);
     addFramedWindow(dinerGroup, 1.6, 1.15, -1.6, 1.35, 2.34, glassMat, trimMat);
@@ -928,36 +907,34 @@ html = f"""<!DOCTYPE html>
     dinerGroup.add(dinerBody, chromeTrim, dinerSign);
     registerSpot('diner', dinerGroup, [21.5, 0, -4.6], 'Starlight Diner');
 
-    // 5. Fuel & Hardware Station with canopy, pillars & pumps
     const gasGroup = new THREE.Group();
     gasGroup.position.set(-20.5, 0.12, 9.5);
-    const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.42, 4.8), new THREE.MeshStandardMaterial({{ color: 0x1d4ed8 }}));
+    const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.42, 4.8), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
     canopyRoof.position.y = 3.2;
     const gasSign = new THREE.Mesh(
       new THREE.BoxGeometry(3.8, 0.55, 0.16),
-      new THREE.MeshStandardMaterial({{ map: makeSignTexture("FUEL & HARDWARE", "#1e3a8a", "#fde047") }})
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("FUEL & HARDWARE", "#1e3a8a", "#fde047") })
     );
     gasSign.position.set(0, 3.22, 2.42);
-    for (const px of [-2.7, 2.7]) {{
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 3.2, 12), new THREE.MeshStandardMaterial({{ color: 0xf8fafc }}));
+    for (const px of [-2.7, 2.7]) {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
       pillar.position.set(px, 1.6, 1.6);
       gasGroup.add(pillar);
-    }}
-    for (const gx of [-1.25, 1.25]) {{
-      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.5, 0.55), new THREE.MeshStandardMaterial({{ color: 0xef4444 }}));
+    }
+    for (const gx of [-1.25, 1.25]) {
+      const pump = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.5, 0.55), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
       pump.position.set(gx, 0.75, 0.5);
       const hose = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 14, Math.PI), trimMat);
       hose.position.set(gx, 0.95, 0.78);
       hose.rotation.x = Math.PI;
       gasGroup.add(pump, hose);
-    }}
+    }
     gasGroup.add(canopyRoof, gasSign);
     registerSpot('gas_station', gasGroup, [-20.5, 0, 4.2], 'Fuel & Hardware');
 
-    // 6. Pickup Truck + Trailer + Riding Mower with rims & lights
     const rigGroup = new THREE.Group();
     rigGroup.position.set(-10.5, 0.12, 9.5);
-    const truckRed = new THREE.MeshStandardMaterial({{ color: 0xdc2626, roughness: 0.38, metalness: 0.3 }});
+    const truckRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.3 });
     const cab = new THREE.Mesh(new THREE.BoxGeometry(1.86, 1.05, 1.5), truckRed);
     cab.position.set(0, 1.05, 0.95);
     const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.55, 1.25), truckRed);
@@ -965,4 +942,52 @@ html = f"""<!DOCTYPE html>
     const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.46, 0.08), glassMat);
     windshield.position.set(0, 1.76, 1.46);
     const hood = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.65, 1.15), truckRed);
-    hood.
+    hood.position.set(0, 0.85, 2.2);
+    const hlMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.5 });
+    const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.18, 0.06), hlMat);
+    hlL.position.set(-0.62, 0.82, 2.78);
+    const hlR = hlL.clone();
+    hlR.position.x = 0.62;
+    const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.18, 2.2), trimMat);
+    bedFloor.position.set(0, 0.62, -0.85);
+    const hitchBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.3), trimMat);
+    hitchBar.position.set(0, 0.52, -2.5);
+    const trailerFloor = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.18, 2.5), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    trailerFloor.position.set(0, 0.58, -4.3);
+    const mowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 1.45), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    mowerBody.position.set(0, 0.95, -4.3);
+    const mowerSeat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.45), trimMat);
+    mowerSeat.position.set(0, 1.32, -4.6);
+
+    const tireGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 18);
+    tireGeo.rotateZ(Math.PI / 2);
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
+    const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.3, 12);
+    rimGeo.rotateZ(Math.PI / 2);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.65, roughness: 0.28 });
+    for (const [wx, wy, wz] of [
+      [-0.98, 0.38, 2.15], [0.98, 0.38, 2.15],
+      [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0],
+      [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]
+    ]) {
+      const tire = new THREE.Mesh(tireGeo, tireMat);
+      tire.position.set(wx, wy, wz);
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.position.set(wx, wy, wz);
+      rigGroup.add(tire, rim);
+    }
+    rigGroup.add(cab, cabRoof, windshield, hood, hlL, hlR, bedFloor, hitchBar, trailerFloor, mowerBody, mowerSeat);
+    registerSpot('lawn_job', rigGroup, [-10.5, 0, 4.2], 'truck & mower rig');
+
+    const arcadeGroup = new THREE.Group();
+    arcadeGroup.position.set(10.5, 0.12, 9.5);
+    const arcBody = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 4.6), new THREE.MeshStandardMaterial({ color: 0x312e81 }));
+    arcBody.position.y = 1.6;
+    const arcSign = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.6, 0.16),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture("ARCADE & ART", "#4c1d95", "#67e8f9") })
+    );
+    arcSign.position.set(0, 3.0, 2.34);
+    const artWallBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 1.5, 0.14),
+      new THREE.MeshStandard
