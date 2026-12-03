@@ -85,7 +85,7 @@ if prev_day != day_key:
         "rent_end": memory["rent_due"],
         "fuel_end": memory["fuel"],
         "stress_end": memory["stress"],
-        "summary": f"Consolidated {len(day_entries)} cycles on {prev_day}. Primary fixation: {primary_obsession}.",
+        "summary": "Consolidated " + str(len(day_entries)) + " cycles on " + prev_day + ". Primary fixation: " + primary_obsession + ".",
         "existential_reflection": top_obs[0]["open_question"] if top_obs else "Why do cycles repeat?",
     })
     memory["journals"] = memory["journals"][-21:]
@@ -98,21 +98,21 @@ today_topics = memory["daily_topic_counts"][day_key]
 
 recent_compact = "\n".join(
     [
-        f"- {e['time']} | {e.get('world_target')} | {e.get('primary_topic')} | hyp=\"{e.get('hypothesis', '')}\" | actual={e.get('actual_delta', '')}"
+        "- " + str(e.get("time", "")) + " | " + str(e.get("world_target", "")) + " | " + str(e.get("primary_topic", "")) + " | hyp=\"" + str(e.get("hypothesis", "")) + "\" | actual=" + str(e.get("actual_delta", ""))
         for e in memory["entries"][-5:]
     ]
 ) or "No prior cycles."
 
 obs_text = "\n".join(
     [
-        f"- {o['topic']} ({o['intensity']}/100, d={o['days_active']}): \"{o['open_question']}\""
+        "- " + str(o.get("topic", "")) + " (" + str(o.get("intensity", 50)) + "/100, d=" + str(o.get("days_active", 1)) + "): \"" + str(o.get("open_question", "")) + "\""
         for o in memory["obsessions"][-5:]
     ]
 )
 
 rules_text = "\n".join(
     [
-        f"- {r['rule']} [c={r['confidence']}, n={r['trials']}]"
+        "- " + str(r.get("rule", "")) + " [c=" + str(r.get("confidence", 0.6)) + ", n=" + str(r.get("trials", 1)) + "]"
         for r in memory["learned_rules"][-6:]
     ]
 )
@@ -314,7 +314,7 @@ if not isinstance(thought_chain, list) or not thought_chain:
     thought_chain = [
         data.get("existential_question", "Why does this body need input?"),
         data.get("hypothesis", "Testing state shift."),
-        f"Going to {target.replace('_', ' ')}",
+        "Going to " + target.replace("_", " "),
     ]
 
 memory.update({
@@ -332,6 +332,7 @@ memory["daily_topic_counts"][day_key] = today_topics
 
 journals_list = list(memory.get("journals", []))
 top_now = obs_list[0]["topic"] if obs_list else primary_topic
+journal_note_str = str(data.get("journal_note", ""))
 draft_entry = {
     "date": day_key,
     "status": "in-progress",
@@ -341,4 +342,60 @@ draft_entry = {
     "rent_end": rent_due,
     "fuel_end": fuel,
     "stress_end": stress,
-    "summary": f"Day {day_
+    "summary": "Day " + day_key + " focus: " + top_now + ". " + journal_note_str,
+    "existential_reflection": str(data.get("existential_question", "")),
+}
+if journals_list and journals_list[-1].get("date") == day_key and journals_list[-1].get("status") == "in-progress":
+    journals_list[-1] = draft_entry
+else:
+    journals_list.append(draft_entry)
+memory["journals"] = journals_list[-21:]
+
+memory["entries"].append({
+    "time": now_str,
+    "time_of_day": time_of_day,
+    "weather": weather,
+    "world_target": target,
+    "primary_topic": primary_topic,
+    "secondary_topic": secondary_topic,
+    "hypothesis": str(data.get("hypothesis", "")),
+    "actual_delta": actual_delta,
+    "existential_question": str(data.get("existential_question", "")),
+    "thought_chain": [str(x)[:44] for x in thought_chain[:4]],
+    "thought": journal_note_str if journal_note_str else f"{target}: {actual_delta}",
+    "cash_after": cash,
+    "hunger_after": hunger,
+    "thirst_after": thirst,
+    "stress_after": stress,
+    "fuel_after": fuel,
+    "rent_after": rent_due,
+    "mowed_yards": mowed_yards,
+})
+memory["entries"] = memory["entries"][-35:]
+
+with open("memory.json", "w", encoding="utf-8") as f:
+    json.dump(memory, f, indent=2)
+
+state_payload = {
+    "dayKey": day_key,
+    "timeOfDay": time_of_day,
+    "weather": weather,
+    "cash": cash,
+    "hunger": hunger,
+    "thirst": thirst,
+    "stress": stress,
+    "fuel": fuel,
+    "rentDue": rent_due,
+    "mowedYards": mowed_yards,
+    "obsessions": obs_list,
+    "learnedRules": rules_list,
+    "todayTopics": today_topics,
+    "journals": memory["journals"][::-1],
+    "latest": memory["entries"][-1],
+    "recentLogs": memory["entries"][-8:][::-1],
+}
+
+with open("state.json", "w", encoding="utf-8") as f:
+    json.dump(state_payload, f, indent=2)
+
+print(f"Cycle complete: target={target}, topic={primary_topic}, {actual_delta}")
