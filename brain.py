@@ -1,7 +1,9 @@
 import os
 import json
+import time
 import random
 import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 
 API_KEY = os.environ["GEMINI_API_KEY"]
@@ -106,9 +108,18 @@ payload = json.dumps({
     "generationConfig": {"responseMimeType": "application/json"}
 }).encode("utf-8")
 
-req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-with urllib.request.urlopen(req) as res:
-    result = json.loads(res.read().decode("utf-8"))
+result = None
+for attempt in range(4):
+    try:
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as res:
+            result = json.loads(res.read().decode("utf-8"))
+        break
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 500, 502, 503, 504) and attempt < 3:
+            time.sleep(3 * (attempt + 1))
+        else:
+            raise
 
 reply_text = result["candidates"][0]["content"]["parts"][0]["text"]
 data = json.loads(reply_text)
@@ -129,7 +140,6 @@ fuel = int(memory["fuel"])
 rent_due = int(memory["rent_due"])
 mowed_yards = int(memory["mowed_yards"])
 
-# Realistic guardrails
 if target == "lawn_job" and (weather == "rain" or fuel < 25):
     target = "gas_station" if (fuel < 25 and cash >= 15) else "diner"
 
@@ -427,7 +437,6 @@ html = f"""<!DOCTYPE html>
     controls.maxDistance = 54;
     controls.target.set(0, 1.2, 0);
 
-    // Lighting & Dynamic Sky / Weather
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.8);
     sunLight.position.set(22, 32, 18);
@@ -518,7 +527,6 @@ html = f"""<!DOCTYPE html>
       return m;
     }}
 
-    // Large City Ground & Two-Avenue Grid
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(92, 92),
       new THREE.MeshStandardMaterial({{ color: 0x264e36, roughness: 0.92 }})
@@ -531,7 +539,6 @@ html = f"""<!DOCTYPE html>
     const sidewalkMat = new THREE.MeshStandardMaterial({{ color: 0x94a3b8, roughness: 0.8 }});
     const stripeMat = new THREE.MeshBasicMaterial({{ color: 0xfacc15 }});
 
-    // Main Cross Avenues (X=0 and Z=0) + South Loop Road (Z=18)
     for (const [w, d, x, z] of [
       [5.2, 82, 0, 0],
       [82, 5.2, 0, 0],
@@ -544,7 +551,6 @@ html = f"""<!DOCTYPE html>
       scene.add(road);
     }}
 
-    // Road center dashes
     for (let i = -36; i <= 36; i += 4) {{
       if (Math.abs(i) > 3) {{
         const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 1.8), stripeMat);
@@ -557,7 +563,6 @@ html = f"""<!DOCTYPE html>
       }}
     }}
 
-    // Sidewalk pads for each city block
     for (const [w, d, x, z] of [
       [24, 15, -16, -11],
       [24, 15, 16, -11],
@@ -571,7 +576,6 @@ html = f"""<!DOCTYPE html>
       scene.add(pad);
     }}
 
-    // Streetlamps along main avenues
     const poleMat = new THREE.MeshStandardMaterial({{ color: 0x0f172a, metalness: 0.6 }});
     for (const [lx, lz] of [
       [-3.1, -12], [3.1, -12], [-3.1, 6], [3.1, 6],
@@ -591,7 +595,6 @@ html = f"""<!DOCTYPE html>
       scene.add(lamp);
     }}
 
-    // Trees around town
     const trunkMat = new THREE.MeshStandardMaterial({{ color: 0x5c3a21, roughness: 0.9 }});
     const leafMat = new THREE.MeshStandardMaterial({{ color: 0x15803d, roughness: 0.8 }});
     for (const [tx, tz] of [
@@ -629,7 +632,7 @@ html = f"""<!DOCTYPE html>
     const trimMat = new THREE.MeshStandardMaterial({{ color: 0x1e293b, roughness: 0.6 }});
     const glassMat = makeGlassMat();
 
-    // 1. Mista-mista's Home (NW Block Left)
+    // 1. Mista-mista's Home
     const homeGroup = new THREE.Group();
     homeGroup.position.set(-10, 0.08, -10.5);
     const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.9, 4.4), new THREE.MeshStandardMaterial({{ color: 0xe2e8f0 }}));
@@ -653,7 +656,7 @@ html = f"""<!DOCTYPE html>
     registerSpot('pay_rent', homeGroup, [-10, 0, -4.6], 'home (rent & rest)');
     spots['home_rest'] = {{ group: homeGroup, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'home porch' }};
 
-    // 2. Neighbor House & Client Lawn (NW Block Far Left)
+    // 2. Neighbor House
     const neighborHouse = new THREE.Group();
     neighborHouse.position.set(-21, 0.08, -11);
     const nBody = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.2), new THREE.MeshStandardMaterial({{ color: 0xfef3c7 }}));
@@ -664,7 +667,7 @@ html = f"""<!DOCTYPE html>
     neighborHouse.add(nBody, nRoof);
     scene.add(neighborHouse);
 
-    // 3. Fresh Market Grocery Store (NE Block Left)
+    // 3. Fresh Market
     const storeGroup = new THREE.Group();
     storeGroup.position.set(10, 0.08, -10.5);
     const storeWall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.3, 5.0), new THREE.MeshStandardMaterial({{ color: 0xf8fafc }}));
@@ -687,7 +690,7 @@ html = f"""<!DOCTYPE html>
     storeGroup.add(storeWall, parapet, marketSign, shopWinL, shopWinR, foodBox, waterRack);
     registerSpot('grocery_store', storeGroup, [10, 0, -4.6], 'Fresh Market');
 
-    // 4. Starlight Diner (NE Block Right)
+    // 4. Starlight Diner
     const dinerGroup = new THREE.Group();
     dinerGroup.position.set(21.5, 0.08, -10.5);
     const dinerBody = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.8, 4.6), new THREE.MeshStandardMaterial({{ color: 0xe11d48 }}));
@@ -704,7 +707,7 @@ html = f"""<!DOCTYPE html>
     dinerGroup.add(dinerBody, chromeTrim, dinerSign, dinerWin);
     registerSpot('diner', dinerGroup, [21.5, 0, -4.6], 'Starlight Diner');
 
-    // 5. Gas & Hardware Station (SW Block Left)
+    // 5. Gas & Hardware Station
     const gasGroup = new THREE.Group();
     gasGroup.position.set(-20.5, 0.08, 9.5);
     const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.4, 4.6), new THREE.MeshStandardMaterial({{ color: 0x1d4ed8 }}));
@@ -727,7 +730,7 @@ html = f"""<!DOCTYPE html>
     gasGroup.add(canopyRoof, gasSign);
     registerSpot('gas_station', gasGroup, [-20.5, 0, 4.2], 'Fuel & Hardware Station');
 
-    // 6. Pickup Truck + Trailer + Riding Mower (SW Block Right)
+    // 6. Pickup Truck + Trailer + Riding Mower
     const rigGroup = new THREE.Group();
     rigGroup.position.set(-10.5, 0.08, 9.5);
     const truckRed = new THREE.MeshStandardMaterial({{ color: 0xdc2626, roughness: 0.4, metalness: 0.25 }});
@@ -765,7 +768,7 @@ html = f"""<!DOCTYPE html>
     rigGroup.add(cab, cabRoof, windshield, hood, bedFloor, hitchBar, trailerFloor, mowerBody, mowerSeat);
     registerSpot('lawn_job', rigGroup, [-10.5, 0, 4.2], 'truck, trailer & lawn job');
 
-    // 7. Retro Arcade & Community Art Wall (SE Block Left)
+    // 7. Arcade & Community Art Wall
     const arcadeGroup = new THREE.Group();
     arcadeGroup.position.set(10.5, 0.08, 9.5);
     const arcBody = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 4.6), new THREE.MeshStandardMaterial({{ color: 0x312e81 }}));
@@ -785,7 +788,7 @@ html = f"""<!DOCTYPE html>
     arcadeGroup.add(arcBody, arcSign, artWallBoard, arcDoor);
     registerSpot('arcade', arcadeGroup, [10.5, 0, 4.2], 'Arcade & Art Wall');
 
-    // 8. City Park & Pond (South Block)
+    // 8. City Park & Pond
     const parkGroup = new THREE.Group();
     parkGroup.position.set(14, 0.08, 26);
     const pond = new THREE.Mesh(
@@ -803,7 +806,6 @@ html = f"""<!DOCTYPE html>
     parkGroup.add(pond, bench, parkSign);
     registerSpot('city_park', parkGroup, [9.5, 0, 22.5], 'City Park & Pond');
 
-    // Client lawns (SE Right + NW Far Left)
     const grassBlades = [];
     const bladeGeo = new THREE.ConeGeometry(0.08, 0.62, 5);
     const bladeMat = new THREE.MeshStandardMaterial({{ color: 0x4ade80, roughness: 0.75 }});
@@ -824,7 +826,6 @@ html = f"""<!DOCTYPE html>
       grassBlades[i].position.y = 0.07;
     }}
 
-    // Rain particle system
     const rainCount = 600;
     const rainGeo = new THREE.BufferGeometry();
     const rainPositions = new Float32Array(rainCount * 3);
@@ -840,7 +841,6 @@ html = f"""<!DOCTYPE html>
     );
     scene.add(rainPoints);
 
-    // Mista-mista character
     const mista = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({{ color: 0x4ade80, roughness: 0.45 }});
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.45, 10, 18), skinMat);
@@ -891,7 +891,6 @@ html = f"""<!DOCTYPE html>
     mista.position.set(-3.2, 0, -3.2);
     scene.add(mista);
 
-    // Sidewalk / street waypoint routing so he walks along roads instead of cutting across buildings
     let activeKey = STATE.latest.world_target || 'home_rest';
     if (!spots[activeKey]) activeKey = 'home_rest';
     let waypoints = [];
