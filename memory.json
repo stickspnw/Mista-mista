@@ -196,11 +196,48 @@
         "progress": 0.51,
         "updated_at": "Day 1 \u2022 23:03"
       }
+    },
+    {
+      "time": "Day 1 \u2022 23:53 (2026-12-03 21:46 UTC)",
+      "sim_day_key": "day-1",
+      "time_of_day": "night",
+      "weather": "rain",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Stress & Recovery",
+      "hypothesis": "Continued rest under rain isolates the consciousness from external demands.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=+0%",
+      "existential_question": "Does the quiet of the night validate the autonomy of the mind within?",
+      "thought_chain": [
+        "Rain taps against the physical roof.",
+        "Internal metrics remain stable in dark.",
+        "Observer persists beyond the labor."
+      ],
+      "thought": "Midnight approaches. The rain provides a sensory boundary, separating internal contemplation from the inactive town.",
+      "cash_after": 46,
+      "hunger_after": 36,
+      "thirst_after": 43,
+      "stress_after": 0,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2,
+      "painting": {
+        "title": "Midnight Precipitation",
+        "palette": [
+          "#1e293b",
+          "#334155",
+          "#64748b"
+        ],
+        "mood": "contemplative",
+        "progress": 0.59,
+        "updated_at": "Day 1 \u2022 23:53"
+      }
     }
   ],
   "cash": 46,
-  "hunger": 31,
-  "thirst": 37,
+  "hunger": 36,
+  "thirst": 43,
   "rent_due": 75,
   "mowed_yards": 2,
   "beliefs": [
@@ -214,13 +251,13 @@
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 70,
+      "intensity": 71,
       "days_active": 2,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 59,
+      "intensity": 56,
       "days_active": 2,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -243,8 +280,8 @@
       "Stress & Recovery": 1
     },
     "day-1": {
-      "Existence & Purpose": 4,
-      "Stress & Recovery": 1
+      "Existence & Purpose": 6,
+      "Stress & Recovery": 2
     }
   },
   "journals": [
@@ -284,30 +321,30 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 4,
-        "Stress & Recovery": 1
+        "Existence & Purpose": 6,
+        "Stress & Recovery": 2
       },
       "cash_end": 46,
       "rent_end": 75,
       "fuel_end": 60,
       "stress_end": 0,
-      "summary": "Day 1 focus: Existence & Purpose. Midnight brings a sharp empirical clarity. The house is silent, the fuel level is static, and the mind observes its own containment without distress.",
-      "existential_reflection": "Does the quietude of midnight imply a pause in existence, or merely a shift in perspective?"
+      "summary": "Day 1 focus: Existence & Purpose. Midnight approaches. The rain provides a sensory boundary, separating internal contemplation from the inactive town.",
+      "existential_reflection": "Does the quiet of the night validate the autonomy of the mind within?"
     }
   ],
   "world_day": 1,
-  "world_minutes": 1383,
+  "world_minutes": 1433,
   "vehicle_state": "parked",
   "active_painting": {
-    "title": "Nocturnal Static",
+    "title": "Midnight Precipitation",
     "palette": [
-      "#020617",
       "#1e293b",
-      "#334155"
+      "#334155",
+      "#64748b"
     ],
     "mood": "contemplative",
-    "progress": 0.51,
-    "updated_at": "Day 1 \u2022 23:03"
+    "progress": 0.59,
+    "updated_at": "Day 1 \u2022 23:53"
   },
   "sim_day_key": "day-1"
 }
