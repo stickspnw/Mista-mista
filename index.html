@@ -87,6 +87,12 @@
       border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px;
       padding: 7px 9px; font-size: 12px;
     }
+    #err-banner {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50;
+      background: rgba(127, 29, 29, 0.95); color: #fecaca;
+      border: 1px solid #f87171; border-radius: 10px; padding: 10px;
+      font-size: 12px; display: none;
+    }
   </style>
   <script type="importmap">
     {
@@ -99,6 +105,7 @@
 </head>
 <body>
   <div id="canvas-wrap"></div>
+  <div id="err-banner"></div>
 
   <div class="hud-top">
     <div class="panel">
@@ -144,6 +151,16 @@
     <div id="tab-content-rules" style="display:none;"></div>
   </div>
 
+  <script>
+    window.addEventListener('error', (ev) => {
+      const b = document.getElementById('err-banner');
+      if (b) {
+        b.style.display = 'block';
+        b.textContent = 'Runtime error: ' + (ev.message || 'Unknown error');
+      }
+    });
+  </script>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -184,37 +201,22 @@
 
     let STATE = { ...FALLBACK };
     let worldRequests = [...(FALLBACK.worldRequests || [])];
+    let simWorldDay = Number(STATE.worldDay || 1);
+    let simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
+    let simCash = STATE.cash ?? 55, simRent = STATE.rentDue ?? 75, simFuel = STATE.fuel ?? 85;
+    let simHunger = STATE.hunger ?? 32, simThirst = STATE.thirst ?? 28, simStress = STATE.stress ?? 22;
+    let mowedCount = STATE.mowedYards || 0;
+    let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
+    let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
+    let logsList = [...(STATE.recentLogs || [])];
+    let lastRentMonthCycle = Math.floor((simWorldDay - 1) / 30);
 
-    async function loadRemoteState() {
-      try {
-        const res = await fetch(`./state.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const d = await res.json();
-          STATE = { ...FALLBACK, ...d };
-          simWorldDay = Number(STATE.worldDay || 1);
-          simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-          simCash = STATE.cash ?? 55;
-          simRent = STATE.rentDue ?? 75;
-          simFuel = STATE.fuel ?? 85;
-          simHunger = STATE.hunger ?? 32;
-          simThirst = STATE.thirst ?? 28;
-          simStress = STATE.stress ?? 22;
-          mowedCount = STATE.mowedYards || 0;
-          obsList = [...(STATE.obsessions || [])];
-          rulesList = [...(STATE.learnedRules || [])];
-          todayTopics = { ...(STATE.todayTopics || {}) };
-          journalsList = [...(STATE.journals || [])];
-          logsList = [...(STATE.recentLogs || [])];
-          if (Array.isArray(STATE.worldRequests) && STATE.worldRequests.length) {
-            worldRequests = [...STATE.worldRequests];
-          }
-          currentWeather = STATE.weather || 'clear';
-          updatePaintingCanvas(STATE.activePainting);
-          refreshGrass();
-          syncHud();
-        }
-      } catch (_) {}
-    }
+    let activeKey = STATE.latest?.world_target || 'home_office';
+    let currentMotivation = 'Want: check Earth notes on PC';
+    let waypoints = [], rigWaypoints = [];
+    let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating needs & wants...'])];
+    let thoughtTimer = 0, taskElapsed = 0, taskDuration = 16;
+    let applied = false, sleepingOnBed = false, mowingActive = false;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
@@ -430,20 +432,6 @@
       scene.add(g);
     }
 
-    // 1. HOUSE WITH DOOR, BEDROOM INTERIOR & ATTACHED OFFICE ADD-ON WITH COMPUTER
-    const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
-    const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
-    homeRoom.position.set(-2.6, 0, 0);
-    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-4.1, 0.56, -0.75);
-    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.15), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-4.1, 0.57, -0.4);
-    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
-    const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
-    homeSign.position.set(-2.6, 3.02, 2.24);
-
-    const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
-    officeRoom.position.set(2.0, 0, 0);
-    const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
     const pcScreenTexCanvas = document.createElement('canvas'); pcScreenTexCanvas.width = 256; pcScreenTexCanvas.height = 160;
     const pcScreenCtx = pcScreenTexCanvas.getContext('2d');
     const pcScreenTex = new THREE.CanvasTexture(pcScreenTexCanvas);
@@ -460,6 +448,21 @@
       pcScreenTex.needsUpdate = true;
     }
     drawPcScreen();
+
+    // 1. HOUSE WITH DOOR, BEDROOM INTERIOR & ATTACHED OFFICE ADD-ON WITH COMPUTER
+    const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
+    const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
+    homeRoom.position.set(-2.6, 0, 0);
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-4.1, 0.56, -0.75);
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.15), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-4.1, 0.57, -0.4);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
+    const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
+    homeSign.position.set(-2.6, 3.02, 2.24);
+
+    const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
+    officeRoom.position.set(2.0, 0, 0);
+    const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
     const monitorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 0.08), new THREE.MeshStandardMaterial({ map: pcScreenTex })); monitorMesh.position.set(2.0, 1.35, -1.45);
     const officeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('OFFICE & PC', '#0f172a', '#67e8f9') }));
     officeSign.position.set(2.0, 3.02, 2.24);
@@ -472,7 +475,7 @@
     regSpot('home_office', houseComplex, [-9.5, 0, -4.4], 'office & computer');
     regSpot('pay_rent', houseComplex, [-14.1, 0, -4.4], 'monthly rent desk');
 
-    // 2. FRESH MARKET: Navigable Door + Interior Food Shelves (Need for food & water)
+    // 2. FRESH MARKET
     const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
     const storeRoom = buildOpenRoom(7.4, 5.2, 3.0, 0xf8fafc, 0xdbeafe, 1.6);
     const storeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.45, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); storeRoof.position.set(0, 3.25, 0);
@@ -490,7 +493,7 @@
     storeG.add(storeRoom, storeRoof, ms, shelfRack);
     regSpot('grocery_store', storeG, [10, 0, -4.4], 'market food shelf');
 
-    // 3. STARLIGHT DINER (Fulfilled when Mista wants food / a meal)
+    // 3. STARLIGHT DINER
     const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
     const dinerRoom = buildOpenRoom(6.6, 4.8, 2.8, 0xe11d48, 0xfef3c7, 1.5);
     const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('STARLIGHT DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
@@ -530,7 +533,7 @@
     rigG.add(cab, cabRoof, hood, hitch, trl, mow, mowBlade);
     regSpot('lawn_job', rigG, [-10.5, 0, 4.2], 'mowing work');
 
-    // 6. PAINTING STUDIO WITH REAL-TIME DYNAMIC CANVAS
+    // 6. PAINTING STUDIO
     const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
     const arcRoom = buildOpenRoom(6.2, 4.6, 2.9, 0x312e81, 0xe2e8f0, 1.5);
     const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('PAINTING STUDIO', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.22, 2.25);
@@ -567,4 +570,7 @@
     const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })); pond.position.set(0, 0.04, 0);
     const ps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.14), new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })); ps.position.set(-4.2, 1.2, -2.8);
     parkG.add(pond, ps);
-    regSpot('city_park', parkG, [9.5, 0, 22.
+    regSpot('city_park', parkG, [9.5, 0, 22.5], 'pond walk');
+
+    // Grass patches
+    const grassBlades = [], bGeo = new THREE.ConeGeometry(0.08, 0.62, 5), bMat = new THREE.MeshStandardMaterial({ color: 0
