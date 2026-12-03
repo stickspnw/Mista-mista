@@ -1,0 +1,34 @@
+name: Mista-mista Heartbeat
+
+on:
+  schedule:
+    - cron: '0 */2 * * *' # Runs every 2 hours
+  workflow_dispatch: # Lets you manually wake him up anytime from your phone
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Mista-mista's world
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Mista-mista's brain
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python brain.py
+
+      - name: Save Mista-mista's new memories and art
+        run: |
+          git config --local user.email "mista-mista@users.noreply.github.com"
+          git config --local user.name "Mista-mista"
+          git add memory.json index.html
+          git diff --staged --quiet || git commit -m "👽 Mista-mista did something new"
+          git push
