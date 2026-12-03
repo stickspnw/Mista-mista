@@ -152,12 +152,17 @@
   </div>
 
   <script>
-    window.addEventListener('error', (ev) => {
+    function showRuntimeError(msg) {
       const b = document.getElementById('err-banner');
       if (b) {
         b.style.display = 'block';
-        b.textContent = 'Runtime error: ' + (ev.message || 'Unknown error');
+        b.textContent = 'Runtime error: ' + (msg || 'Unknown error');
       }
+    }
+    window.addEventListener('error', (ev) => showRuntimeError(ev.message));
+    window.addEventListener('unhandledrejection', (ev) => {
+      const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Promise rejected');
+      showRuntimeError(reason);
     });
   </script>
 
@@ -426,9 +431,19 @@
     }
 
     const spots = {}, pickables = [];
+    function tagMeshes(obj, k) {
+      obj.traverse(o => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+          o.userData.spotKey = k;
+          if (!pickables.includes(o)) pickables.push(o);
+        }
+      });
+    }
     function regSpot(k, g, sp, lbl) {
       spots[k] = { group: g, standPos: new THREE.Vector3(...sp), label: lbl };
-      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.spotKey = k; pickables.push(o); } });
+      tagMeshes(g, k);
       scene.add(g);
     }
 
@@ -451,6 +466,7 @@
 
     // 1. HOUSE WITH DOOR, BEDROOM INTERIOR & ATTACHED OFFICE ADD-ON WITH COMPUTER
     const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
+    const homeGroup = new THREE.Group();
     const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
     homeRoom.position.set(-2.6, 0, 0);
     const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
@@ -459,21 +475,27 @@
     const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
     const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
     homeSign.position.set(-2.6, 3.02, 2.24);
+    homeGroup.add(homeRoom, bedFrame, mattress, blanket, pillow, homeSign);
 
+    const officeGroup = new THREE.Group();
     const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
     officeRoom.position.set(2.0, 0, 0);
     const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
     const monitorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 0.08), new THREE.MeshStandardMaterial({ map: pcScreenTex })); monitorMesh.position.set(2.0, 1.35, -1.45);
     const officeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('OFFICE & PC', '#0f172a', '#67e8f9') }));
     officeSign.position.set(2.0, 3.02, 2.24);
+    officeGroup.add(officeRoom, deskMesh, monitorMesh, officeSign);
 
-    houseComplex.add(homeRoom, bedFrame, mattress, blanket, pillow, homeSign, officeRoom, deskMesh, monitorMesh, officeSign);
+    houseComplex.add(homeGroup, officeGroup);
+    scene.add(houseComplex);
+    tagMeshes(homeGroup, 'home_rest');
+    tagMeshes(officeGroup, 'home_office');
+
     const bedWorldPos = new THREE.Vector3(-15.6, 0.82, -11.25);
     const officeWorldPos = new THREE.Vector3(-9.5, 0.12, -10.8);
-
-    regSpot('home_rest', houseComplex, [-14.1, 0, -4.4], 'house bed');
-    regSpot('home_office', houseComplex, [-9.5, 0, -4.4], 'office & computer');
-    regSpot('pay_rent', houseComplex, [-14.1, 0, -4.4], 'monthly rent desk');
+    spots.home_rest = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'house bed' };
+    spots.home_office = { group: officeGroup, standPos: new THREE.Vector3(-9.5, 0, -4.4), label: 'office & computer' };
+    spots.pay_rent = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'monthly rent desk' };
 
     // 2. FRESH MARKET
     const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
@@ -527,50 +549,4 @@
     const wheelMeshes = [];
     const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
     const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-    for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36, -4.3]]) {
-      const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); rigG.add(wh); wheelMeshes.push(wh);
-    }
-    rigG.add(cab, cabRoof, hood, hitch, trl, mow, mowBlade);
-    regSpot('lawn_job', rigG, [-10.5, 0, 4.2], 'mowing work');
-
-    // 6. PAINTING STUDIO
-    const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
-    const arcRoom = buildOpenRoom(6.2, 4.6, 2.9, 0x312e81, 0xe2e8f0, 1.5);
-    const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('PAINTING STUDIO', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.22, 2.25);
-    const artCanvasEl = document.createElement('canvas'); artCanvasEl.width = 256; artCanvasEl.height = 192;
-    const artCtx = artCanvasEl.getContext('2d');
-    const artTex = new THREE.CanvasTexture(artCanvasEl);
-    const studioEasel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.45, 0.12), new THREE.MeshStandardMaterial({ map: artTex }));
-    studioEasel.position.set(0, 1.45, -1.25);
-    const easelStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 0.14), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-    easelStand.position.set(0, 0.85, -1.35);
-    arcG.add(arcRoom, asg, studioEasel, easelStand);
-    regSpot('arcade', arcG, [10.5, 0, 4.2], 'painting canvas');
-
-    function updatePaintingCanvas(art) {
-      const p = Array.isArray(art?.palette) && art.palette.length >= 3 ? art.palette : ['#38bdf8', '#f97316', '#0f172a'];
-      const prog = Math.max(0.15, Math.min(1, Number(art?.progress ?? 0.5)));
-      artCtx.fillStyle = p[2] || '#0f172a';
-      artCtx.fillRect(0, 0, 256, 192);
-      artCtx.fillStyle = p[0] || '#38bdf8';
-      artCtx.beginPath();
-      artCtx.arc(85, 96, 48 * prog, 0, Math.PI * 2);
-      artCtx.fill();
-      artCtx.fillStyle = p[1] || '#f97316';
-      artCtx.fillRect(120, 52, 96 * prog, 88 * prog);
-      artCtx.strokeStyle = '#f8fafc';
-      artCtx.lineWidth = 4;
-      artCtx.strokeRect(10, 10, 236, 172);
-      artTex.needsUpdate = true;
-    }
-    updatePaintingCanvas(STATE.activePainting);
-
-    // Park & Pond
-    const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
-    const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })); pond.position.set(0, 0.04, 0);
-    const ps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.14), new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })); ps.position.set(-4.2, 1.2, -2.8);
-    parkG.add(pond, ps);
-    regSpot('city_park', parkG, [9.5, 0, 22.5], 'pond walk');
-
-    // Grass patches
-    const grassBlades = [], bGeo = new THREE.ConeGeometry(0.08, 0.62, 5), bMat = new THREE.MeshStandardMaterial({ color: 0
+    for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36
