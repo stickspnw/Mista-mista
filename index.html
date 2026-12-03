@@ -91,14 +91,14 @@
       position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50;
       background: rgba(127, 29, 29, 0.95); color: #fecaca;
       border: 1px solid #f87171; border-radius: 10px; padding: 10px;
-      font-size: 12px; display: none;
+      font-size: 12px; display: none; word-break: break-word;
     }
   </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
       }
     }
   </script>
@@ -547,6 +547,4 @@
     const mowBlade = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
     mowBlade.position.set(0, 0.52, -4.3);
     const wheelMeshes = [];
-    const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
-    const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-    for (const [wx, wy, wz] of [[-0.98, 0.38, 2.15], [0.98, 0.38, 2.15], [-0.98, 0.38, -1.0], [0.98, 0.38, -1.0], [-1.08, 0.36, -4.3], [1.08, 0.36
+    const tGeo = new THREE.CylinderGeometry(0.38
