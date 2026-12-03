@@ -51,9 +51,9 @@ past_logs = "\n".join(
 beliefs_text = "\n".join([f"- {b}" for b in memory["beliefs"][-6:]])
 
 prompt = f"""
-You are Mista-mista, a small, thoughtful alien living in a bustling 3D town on Earth. You earn money mowing neighborhood lawns with your pickup truck, trailer, and mower, buy groceries, refuel at the gas station, pay rent on your home, and enjoy city spots like the Starlight Diner, City Park & Pond, and Retro Arcade & Community Art Wall.
+You are Mista-mista, a small, thoughtful alien living in a 3D town on Earth. You earn money mowing neighborhood lawns with your pickup truck, trailer, and mower, buy groceries, refuel at the gas station, pay rent on your home, and enjoy city spots like the Starlight Diner, City Park & Pond, and Retro Arcade & Community Art Wall.
 
-Your mind has **metacognition** (you catch yourself thinking and notice your mental habits) and **human-like inner parts**:
+Your mind has **metacognition** (noticing your own thoughts) and **human-like inner parts**:
 - "Clock-Watcher": focused on rent, fuel, money, and time.
 - "Human-Watcher": fascinated by human routines, diners, parks, and city life.
 - "Soft-Hearted Self": notices beauty, stress, rest, and small joys.
@@ -76,16 +76,6 @@ Current beliefs:
 Recent logs:
 {past_logs}
 
-Choose ONE destination/activity in the city right now:
-- "lawn_job": Mow a neighbor's yard with your truck, trailer, and mower (+$40 cash, +1 mowed_yards, -25 fuel, +12 hunger, +16 thirst, +6 stress). Avoid if weather is "rain" or fuel < 25.
-- "gas_station": Refuel your truck & mower at the Gas & Hardware Station (-$15 cash if cash >= 15, sets fuel to 100, +4 thirst).
-- "grocery_store": Buy food and water at Fresh Market (-$14 cash if cash >= 14, -38 hunger, -42 thirst).
-- "diner": Hang out at the Starlight Diner for coffee and pie (-$9 cash if cash >= 9, -20 hunger, -22 thirst, -15 stress).
-- "city_park": Walk by the pond and sit on a bench in City Park (free, -28 stress, +5 hunger, +5 thirst).
-- "arcade": Play retro games & pin your sketch on the Community Art Wall (-$6 cash if cash >= 6, -22 stress, +6 hunger, +6 thirst).
-- "pay_rent": Go home and pay toward rent (up to min(cash, rent_due), -12 stress).
-- "home_rest": Rest on your porch at home (free, -15 stress, +5 hunger, +6 thirst).
-
 Respond ONLY in valid JSON with this exact structure (no markdown backticks):
 {{
   "new_mood": "two to four words",
@@ -95,10 +85,15 @@ Respond ONLY in valid JSON with this exact structure (no markdown backticks):
   "belief_statement": "A concise belief sentence about humans, city life, work, or yourself",
   "world_target": "lawn_job or gas_station or grocery_store or diner or city_park or arcade or pay_rent or home_rest",
   "action_label": "short 3-6 word city action",
-  "thought": "2-3 sentences expressing your experience in the city, weather/time of day, and inner thoughts",
+  "thought_chain": [
+    "short 4-7 word desire or thought #1",
+    "short 4-7 word desire or thought #2",
+    "short 4-7 word desire or thought #3"
+  ],
+  "thought": "1-2 sentence diary summary for the Mind & Logs drawer",
   "art_title": "Short title for your latest sketch",
   "price": "$12.00",
-  "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'>...clean colorful SVG art...</svg>"
+  "svg_code": "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><rect width='200' height='200' fill='#1e293b'/><circle cx='100' cy='100' r='45' fill='#38bdf8'/></svg>"
 }}
 """
 
@@ -225,8 +220,16 @@ inner_voice = data.get("inner_voice", "Human-Watcher")
 if inner_voice not in {"Clock-Watcher", "Human-Watcher", "Soft-Hearted Self"}:
     inner_voice = "Human-Watcher"
 
-metacognition = data.get("metacognition", "I noticed my mind scanning the street for the next task before I even finished this step.")
+metacognition = data.get("metacognition", "I noticed my mind scanning the street for the next task.")
 active_belief = belief_statement or (beliefs[-1] if beliefs else "Every town has its own rhythm.")
+
+thought_chain = data.get("thought_chain")
+if not isinstance(thought_chain, list) or not thought_chain:
+    thought_chain = [
+        "Hmm, what do I need right now?",
+        f"Let's head toward {target.replace('_', ' ')}",
+        "Clock-Watcher: keep moving steady"
+    ]
 
 memory["mood"] = data.get("new_mood", "observant and grounded")
 memory["cash"] = cash
@@ -247,6 +250,7 @@ memory["entries"].append({
     "belief": active_belief,
     "world_target": target,
     "action_label": data.get("action_label", target.replace("_", " ")),
+    "thought_chain": thought_chain[:4],
     "thought": data.get("thought", "Walking the sidewalks and taking in the city."),
     "cash_after": cash,
     "hunger_after": hunger,
@@ -286,7 +290,7 @@ html = f"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mista-mista's 3D City 🌆</title>
+  <title>Mista-mista Live Mind 👽</title>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     html, body {{
@@ -302,62 +306,43 @@ html = f"""<!DOCTYPE html>
       pointer-events: none; z-index: 10;
     }}
     .panel {{
-      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px; padding: 9px 11px; pointer-events: auto;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px; padding: 8px 10px; pointer-events: auto;
     }}
-    .stats {{ display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; margin-top: 5px; }}
+    .stats {{ display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; margin-top: 4px; }}
     .stat strong {{ color: #7dd3fc; }}
-    .controls-row {{ display: flex; gap: 6px; pointer-events: auto; }}
+    .controls-row {{ display: flex; gap: 6px; pointer-events: auto; align-items: flex-start; }}
     .btn {{
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
-      padding: 7px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
     }}
-    .btn.alt {{ background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); }}
-    .hud-bottom {{
-      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 10;
-      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px; padding: 12px; max-height: 45vh; overflow-y: auto;
+    .btn.alt {{ background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); }}
+    .drawer-modal {{
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
+      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px; padding: 14px; max-height: 66vh; overflow-y: auto;
+      display: none; font-size: 12px;
     }}
-    .tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }}
-    .badge {{
-      display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-      color: #86efac; background: rgba(34, 197, 94, 0.16);
-      padding: 3px 8px; border-radius: 999px;
-    }}
-    .voice-badge {{
-      display: inline-block; font-size: 10.5px; font-weight: 700;
-      color: #fde047; background: rgba(250, 204, 21, 0.16);
-      padding: 3px 8px; border-radius: 999px;
-    }}
-    .env-badge {{
-      display: inline-block; font-size: 10.5px; font-weight: 700;
-      color: #93c5fd; background: rgba(59, 130, 246, 0.18);
-      padding: 3px 8px; border-radius: 999px;
-    }}
-    .meta-box {{
-      font-size: 11.5px; color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.72); border-left: 3px solid #38bdf8;
-      padding: 6px 9px; border-radius: 8px; margin-bottom: 7px;
-    }}
-    .belief-line {{ font-size: 11.5px; color: #e9d5ff; margin-bottom: 7px; }}
-    .thought {{ font-size: 13px; line-height: 1.42; margin-bottom: 9px; }}
-    .row {{ display: flex; gap: 10px; align-items: center; }}
+    .drawer-modal.open {{ display: block; }}
+    .drawer-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }}
+    .log-item {{ padding: 8px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }}
+    .art-row {{ display: flex; gap: 10px; align-items: center; margin-top: 8px; }}
     .thumb {{
-      width: 50px; height: 50px; flex: 0 0 50px;
-      background: #020617; border-radius: 10px; padding: 4px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      width: 48px; height: 48px; flex: 0 0 48px;
+      background: #020617; border-radius: 8px; padding: 4px;
     }}
     .thumb svg {{ width: 100%; height: 100%; }}
-    .meta {{ font-size: 11.5px; color: #cbd5e1; }}
-    .drawer {{
-      margin-top: 9px; padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      display: none; font-size: 11.5px;
+    .key-box {{
+      background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 10px; margin-bottom: 10px;
     }}
-    .drawer.open {{ display: block; }}
-    .log-item {{ padding: 7px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }}
+    .key-input {{
+      width: 100%; margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35); background: #020617; color: #f8fafc;
+      font-size: 12px;
+    }}
   </style>
   <script type="importmap">
     {{
@@ -373,41 +358,39 @@ html = f"""<!DOCTYPE html>
 
   <div class="hud-top">
     <div class="panel">
-      <div style="font-weight:700;font-size:13.5px;">👽 Mista-mista • {memory['mood']}</div>
+      <div style="font-weight:700;font-size:13px;">👽 Mista-mista • <span id="hud-mood">{memory['mood']}</span></div>
       <div class="stats">
-        <div class="stat">Cash: <strong>${cash}</strong></div>
-        <div class="stat">Rent: <strong>${rent_due}</strong></div>
-        <div class="stat">Fuel: <strong>{fuel}%</strong></div>
-        <div class="stat">Hunger: <strong>{hunger}%</strong></div>
-        <div class="stat">Thirst: <strong>{thirst}%</strong></div>
-        <div class="stat">Stress: <strong>{stress}%</strong></div>
-        <div class="stat">Lawns: <strong>{mowed_yards}</strong></div>
+        <div class="stat">Cash: <strong id="hud-cash">${cash}</strong></div>
+        <div class="stat">Rent: <strong id="hud-rent">${rent_due}</strong></div>
+        <div class="stat">Fuel: <strong id="hud-fuel">{fuel}%</strong></div>
+        <div class="stat">Hunger: <strong id="hud-hunger">{hunger}%</strong></div>
+        <div class="stat">Thirst: <strong id="hud-thirst">{thirst}%</strong></div>
+        <div class="stat">Stress: <strong id="hud-stress">{stress}%</strong></div>
+        <div class="stat">Lawns: <strong id="hud-lawns">{mowed_yards}</strong></div>
       </div>
     </div>
     <div class="controls-row">
-      <button class="btn alt" id="cycle-time">Sky: {time_of_day}</button>
-      <button class="btn alt" id="cycle-weather">Weather: {weather}</button>
-      <button class="btn" id="toggle-logs">Mind & Logs</button>
+      <button class="btn alt" id="cycle-time">{time_of_day}</button>
+      <button class="btn alt" id="cycle-weather">{weather}</button>
+      <button class="btn" id="open-drawer">Mind & Logs</button>
     </div>
   </div>
 
-  <div class="hud-bottom">
-    <div class="tags">
-      <span class="badge" id="status-text">Walking along sidewalk...</span>
-      <span class="voice-badge">Part: {latest['inner_voice']}</span>
-      <span class="env-badge" id="env-tag">{time_of_day.title()} • {weather.title()}</span>
+  <div class="drawer-modal" id="mind-drawer">
+    <div class="drawer-head">
+      <strong>🧠 Live LLM Mind, Beliefs & Logs</strong>
+      <button class="btn alt" id="close-drawer">Close</button>
     </div>
-    <div class="meta-box"><strong>Noticing himself think:</strong> "{latest['metacognition']}"</div>
-    <div class="belief-line"><strong>Held belief:</strong> {latest['belief']}</div>
-    <p class="thought">"{latest['thought']}"</p>
-    <div class="row">
-      <div class="thumb">{latest['svg_code']}</div>
-      <div class="meta">
-        <div><strong>Sketch:</strong> {latest['art_title']} ({latest['price']})</div>
-        <div>Tap any building, park, diner, gas pump, arcade, or truck to send Mista-mista along the sidewalks</div>
+    <div class="key-box">
+      <div><strong>Optional Live Browser Gemini Key:</strong> Enables real-time LLM thought & desire generation as he wanders (saved only on this device).</div>
+      <input class="key-input" id="browser-api-key" type="password" placeholder="Paste Gemini API key for live on-the-fly thoughts..." />
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+        <button class="btn" id="save-key-btn">Save Key</button>
+        <button class="btn alt" id="clear-key-btn">Use Local Generator</button>
+        <span id="key-status" style="color:#93c5fd;font-size:11px;"></span>
       </div>
     </div>
-    <div class="drawer" id="logs-drawer"></div>
+    <div id="drawer-body"></div>
   </div>
 
   <script type="module">
@@ -416,12 +399,10 @@ html = f"""<!DOCTYPE html>
 
     const STATE = {state_json};
     const container = document.getElementById('canvas-wrap');
-    const statusEl = document.getElementById('status-text');
-    const envTagEl = document.getElementById('env-tag');
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
-    camera.position.set(0, 16, 26);
+    camera.position.set(0, 15, 24);
 
     const renderer = new THREE.WebGLRenderer({{ antialias: true }});
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -434,7 +415,7 @@ html = f"""<!DOCTYPE html>
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
     controls.minDistance = 6;
-    controls.maxDistance = 54;
+    controls.maxDistance = 52;
     controls.target.set(0, 1.2, 0);
 
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
@@ -459,7 +440,6 @@ html = f"""<!DOCTYPE html>
     const weatherOrder = ['clear', 'overcast', 'rain'];
     let currentTime = STATE.timeOfDay || 'afternoon';
     let currentWeather = STATE.weather || 'clear';
-
     const streetLampBulbs = [];
     const windowMaterials = [];
 
@@ -497,9 +477,8 @@ html = f"""<!DOCTYPE html>
         wm.emissiveIntensity = lampsOn ? 0.85 : 0.2;
       }}
       rainPoints.visible = (currentWeather === 'rain');
-      envTagEl.textContent = `${{currentTime[0].toUpperCase() + currentTime.slice(1)}} • ${{currentWeather[0].toUpperCase() + currentWeather.slice(1)}}`;
-      document.getElementById('cycle-time').textContent = `Sky: ${{currentTime}}`;
-      document.getElementById('cycle-weather').textContent = `Weather: ${{currentWeather}}`;
+      document.getElementById('cycle-time').textContent = currentTime;
+      document.getElementById('cycle-weather').textContent = currentWeather;
     }}
 
     function makeSignTexture(text, bgColor, fgColor) {{
@@ -632,7 +611,7 @@ html = f"""<!DOCTYPE html>
     const trimMat = new THREE.MeshStandardMaterial({{ color: 0x1e293b, roughness: 0.6 }});
     const glassMat = makeGlassMat();
 
-    // 1. Mista-mista's Home
+    // 1. Home
     const homeGroup = new THREE.Group();
     homeGroup.position.set(-10, 0.08, -10.5);
     const houseBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.9, 4.4), new THREE.MeshStandardMaterial({{ color: 0xe2e8f0 }}));
@@ -653,7 +632,7 @@ html = f"""<!DOCTYPE html>
     );
     homeSign.position.set(0, 2.55, 2.26);
     homeGroup.add(houseBody, porchFloor, roof, door, win1, homeSign);
-    registerSpot('pay_rent', homeGroup, [-10, 0, -4.6], 'home (rent & rest)');
+    registerSpot('pay_rent', homeGroup, [-10, 0, -4.6], 'home (rent)');
     spots['home_rest'] = {{ group: homeGroup, standPos: new THREE.Vector3(-10, 0, -4.6), label: 'home porch' }};
 
     // 2. Neighbor House
@@ -728,7 +707,7 @@ html = f"""<!DOCTYPE html>
       gasGroup.add(pump);
     }}
     gasGroup.add(canopyRoof, gasSign);
-    registerSpot('gas_station', gasGroup, [-20.5, 0, 4.2], 'Fuel & Hardware Station');
+    registerSpot('gas_station', gasGroup, [-20.5, 0, 4.2], 'Fuel & Hardware');
 
     // 6. Pickup Truck + Trailer + Riding Mower
     const rigGroup = new THREE.Group();
@@ -766,9 +745,9 @@ html = f"""<!DOCTYPE html>
       rigGroup.add(tire);
     }}
     rigGroup.add(cab, cabRoof, windshield, hood, bedFloor, hitchBar, trailerFloor, mowerBody, mowerSeat);
-    registerSpot('lawn_job', rigGroup, [-10.5, 0, 4.2], 'truck, trailer & lawn job');
+    registerSpot('lawn_job', rigGroup, [-10.5, 0, 4.2], 'lawn rig');
 
-    // 7. Arcade & Community Art Wall
+    // 7. Arcade & Art Wall
     const arcadeGroup = new THREE.Group();
     arcadeGroup.position.set(10.5, 0.08, 9.5);
     const arcBody = new THREE.Mesh(new THREE.BoxGeometry(6.2, 3.2, 4.6), new THREE.MeshStandardMaterial({{ color: 0x312e81 }}));
@@ -786,7 +765,7 @@ html = f"""<!DOCTYPE html>
     const arcDoor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 0.14), glassMat);
     arcDoor.position.set(1.4, 0.95, 2.34);
     arcadeGroup.add(arcBody, arcSign, artWallBoard, arcDoor);
-    registerSpot('arcade', arcadeGroup, [10.5, 0, 4.2], 'Arcade & Art Wall');
+    registerSpot('arcade', arcadeGroup, [10.5, 0, 4.2], 'Arcade & Art');
 
     // 8. City Park & Pond
     const parkGroup = new THREE.Group();
@@ -804,11 +783,12 @@ html = f"""<!DOCTYPE html>
     );
     parkSign.position.set(-4.2, 1.2, -2.8);
     parkGroup.add(pond, bench, parkSign);
-    registerSpot('city_park', parkGroup, [9.5, 0, 22.5], 'City Park & Pond');
+    registerSpot('city_park', parkGroup, [9.5, 0, 22.5], 'City Park');
 
     const grassBlades = [];
     const bladeGeo = new THREE.ConeGeometry(0.08, 0.62, 5);
     const bladeMat = new THREE.MeshStandardMaterial({{ color: 0x4ade80, roughness: 0.75 }});
+    let mowedCount = STATE.mowedYards || 0;
     for (let i = 0; i < 48; i++) {{
       const patch = i < 24 ? 0 : 1;
       const idx = i % 24;
@@ -820,11 +800,19 @@ html = f"""<!DOCTYPE html>
       scene.add(blade);
       grassBlades.push(blade);
     }}
-    const trimmedCount = Math.min(grassBlades.length, STATE.mowedYards * 6);
-    for (let i = 0; i < trimmedCount; i++) {{
-      grassBlades[i].scale.y = 0.25;
-      grassBlades[i].position.y = 0.07;
+    function refreshGrass() {{
+      const trimmed = Math.min(grassBlades.length, mowedCount * 6);
+      for (let i = 0; i < grassBlades.length; i++) {{
+        if (i < trimmed) {{
+          grassBlades[i].scale.y = 0.25;
+          grassBlades[i].position.y = 0.07;
+        }} else {{
+          grassBlades[i].scale.y = 1;
+          grassBlades[i].position.y = 0.31;
+        }}
+      }}
     }}
+    refreshGrass();
 
     const rainCount = 600;
     const rainGeo = new THREE.BufferGeometry();
@@ -841,6 +829,7 @@ html = f"""<!DOCTYPE html>
     );
     scene.add(rainPoints);
 
+    // Mista-mista character + Above-head Thought Bubble sprite
     const mista = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({{ color: 0x4ade80, roughness: 0.45 }});
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.45, 10, 18), skinMat);
@@ -880,28 +869,197 @@ html = f"""<!DOCTYPE html>
     const footR = footL.clone();
     footR.position.x = 0.18;
 
-    const thoughtOrb = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.18, 0),
-      new THREE.MeshStandardMaterial({{ color: 0xfde047, emissive: 0xeab308, emissiveIntensity: 0.5 }})
-    );
-    thoughtOrb.position.set(0, 2.35, 0);
+    const bubbleCanvas = document.createElement('canvas');
+    bubbleCanvas.width = 512;
+    bubbleCanvas.height = 160;
+    const bubbleCtx = bubbleCanvas.getContext('2d');
+    const bubbleTex = new THREE.CanvasTexture(bubbleCanvas);
+    const bubbleMat = new THREE.SpriteMaterial({{ map: bubbleTex, transparent: true, depthTest: false }});
+    const bubbleSprite = new THREE.Sprite(bubbleMat);
+    bubbleSprite.scale.set(4.4, 1.35, 1);
+    bubbleSprite.position.set(0, 2.75, 0);
+    bubbleSprite.renderOrder = 999;
 
-    mista.add(torso, head, eyeL, pupilL, eyeR, pupilR, capDome, capBrim, armL, armR, footL, footR, thoughtOrb);
+    function setThoughtBubble(text) {{
+      bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+      bubbleCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      bubbleCtx.strokeStyle = '#fde047';
+      bubbleCtx.lineWidth = 6;
+      bubbleCtx.beginPath();
+      bubbleCtx.roundRect(18, 14, bubbleCanvas.width - 36, bubbleCanvas.height - 46, 32);
+      bubbleCtx.fill();
+      bubbleCtx.stroke();
+
+      bubbleCtx.beginPath();
+      bubbleCtx.moveTo(240, bubbleCanvas.height - 32);
+      bubbleCtx.lineTo(256, bubbleCanvas.height - 8);
+      bubbleCtx.lineTo(272, bubbleCanvas.height - 32);
+      bubbleCtx.closePath();
+      bubbleCtx.fill();
+      bubbleCtx.stroke();
+
+      bubbleCtx.fillStyle = '#f8fafc';
+      bubbleCtx.font = 'bold 25px system-ui, sans-serif';
+      bubbleCtx.textAlign = 'center';
+      bubbleCtx.textBaseline = 'middle';
+      bubbleCtx.fillText(String(text).slice(0, 40), bubbleCanvas.width / 2, (bubbleCanvas.height - 32) / 2 + 14);
+      bubbleTex.needsUpdate = true;
+    }}
+
+    mista.add(torso, head, eyeL, pupilL, eyeR, pupilR, capDome, capBrim, armL, armR, footL, footR, bubbleSprite);
     mista.traverse(o => {{ if (o.isMesh) o.castShadow = true; }});
     mista.position.set(-3.2, 0, -3.2);
     scene.add(mista);
 
-    let activeKey = STATE.latest.world_target || 'home_rest';
-    if (!spots[activeKey]) activeKey = 'home_rest';
-    let waypoints = [];
-    let arrived = false;
-    let walkPhase = 0;
+    // Live simulation & generative thought engine (LLM when key saved, dynamic composer otherwise)
+    let simCash = STATE.cash ?? 55;
+    let simRent = STATE.rentDue ?? 75;
+    let simFuel = STATE.fuel ?? 85;
+    let simHunger = STATE.hunger ?? 30;
+    let simThirst = STATE.thirst ?? 25;
+    let simStress = STATE.stress ?? 20;
+    let currentMood = STATE.mood || 'curious';
+    let currentVoice = STATE.latest.inner_voice || 'Human-Watcher';
+    let currentMeta = STATE.latest.metacognition || '';
+    let currentBelief = STATE.latest.belief || '';
+    const recentGenerated = [];
+
+    const STORAGE_KEY = 'mista_mista_gemini_key';
+    const keyInput = document.getElementById('browser-api-key');
+    const keyStatus = document.getElementById('key-status');
+    const savedKey = localStorage.getItem(STORAGE_KEY) || '';
+    if (savedKey) {{
+      keyInput.value = savedKey;
+      keyStatus.textContent = 'Live LLM active';
+    }} else {{
+      keyStatus.textContent = 'Using generative local mind';
+    }}
+
+    document.getElementById('save-key-btn').addEventListener('click', () => {{
+      const val = keyInput.value.trim();
+      if (val) {{
+        localStorage.setItem(STORAGE_KEY, val);
+        keyStatus.textContent = 'Live LLM saved & active!';
+        generateFreshMindStep(null, true);
+      }}
+    }});
+    document.getElementById('clear-key-btn').addEventListener('click', () => {{
+      localStorage.removeItem(STORAGE_KEY);
+      keyInput.value = '';
+      keyStatus.textContent = 'Using generative local mind';
+    }});
+
+    function syncHud() {{
+      document.getElementById('hud-mood').textContent = currentMood;
+      document.getElementById('hud-cash').textContent = `$${{simCash}}`;
+      document.getElementById('hud-rent').textContent = `$${{simRent}}`;
+      document.getElementById('hud-fuel').textContent = `${{simFuel}}%`;
+      document.getElementById('hud-hunger').textContent = `${{simHunger}}%`;
+      document.getElementById('hud-thirst').textContent = `${{simThirst}}%`;
+      document.getElementById('hud-stress').textContent = `${{simStress}}%`;
+      document.getElementById('hud-lawns').textContent = `${{mowedCount}}`;
+    }}
+
+    function composeDynamicThoughts(targetKey) {{
+      const voices = ['Clock-Watcher', 'Human-Watcher', 'Soft-Hearted Self'];
+      currentVoice = voices[Math.floor(Math.random() * voices.length)];
+
+      const openers = {{
+        lawn_job: [
+          `Sun is ${{(currentWeather === 'clear') ? 'bright' : currentWeather}}—maybe a $${{40}} yard?`,
+          `Truck & mower ready, fuel at ${{simFuel}}%`,
+          `Clock-Watcher: stack cash for $${{simRent}} rent`
+        ],
+        gas_station: [
+          `Fuel tank is down to ${{simFuel}}%`,
+          `Can't mow on fumes or empty cash`,
+          `Let's top off at Fuel & Hardware`
+        ],
+        grocery_store: [
+          `Hunger ${{simHunger}}%, thirst ${{simThirst}}%—body speaking up`,
+          `Cold water & food sound real good`,
+          `Heading over to Fresh Market`
+        ],
+        diner: [
+          `Human-Watcher: curious who's at the diner`,
+          `Coffee & booth lights feel grounding`,
+          `Walking toward Starlight Diner`
+        ],
+        city_park: [
+          `Stress is ${{simStress}}%—mind feels cluttered`,
+          `Soft-Hearted Self wants water & quiet`,
+          `Strolling down to City Park pond`
+        ],
+        arcade: [
+          `Wonder what art is pinned up today`,
+          `A few minutes of retro noise might help`,
+          `Heading over to Arcade & Art`
+        ],
+        pay_rent: [
+          `Holding $${{simCash}} with $${{simRent}} rent left`,
+          `Clock-Watcher wants less debt hanging over`,
+          `Heading back toward Mista Home`
+        ],
+        home_rest: [
+          `Caught myself rushing—pause a second`,
+          `Porch air during ${{currentTime}} feels nice`,
+          `Heading back to home porch`
+        ]
+      }};
+
+      const chain = (openers[targetKey] || openers.home_rest).map((line, i) => {{
+        if (recentGenerated.includes(line)) {{
+          return `${{line}} (${{['still true', 'right now', 'for real'][i % 3]}})`;
+        }}
+        return line;
+      }});
+      recentGenerated.push(...chain);
+      if (recentGenerated.length > 18) recentGenerated.splice(0, recentGenerated.length - 18);
+
+      currentMeta = `I noticed [${{currentVoice}}] steering my focus while ${{currentTime}} (${{currentWeather}}) is unfolding.`;
+      return chain;
+    }}
+
+    async function callLiveGeminiMind(forcedKey = null) {{
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
+      if (!apiKey) return null;
+
+      const sysPrompt = `You are Mista-mista, a small alien living in a 3D town on Earth.
+Live state: time=${{currentTime}}, weather=${{currentWeather}}, cash=$${{simCash}}, rentDue=$${{simRent}}, fuel=${{simFuel}}%, hunger=${{simHunger}}%, thirst=${{simThirst}}%, stress=${{simStress}}%, lawns=${{mowedCount}}.
+Beliefs: ${{(STATE.beliefs || []).join(' | ')}}.
+${{forcedKey ? `The user tapped destination: "${{forcedKey}}".` : 'Pick your next self-directed destination.'}}
+Return ONLY valid JSON with:
+{{"mood":"2-4 words","inner_voice":"Clock-Watcher or Human-Watcher or Soft-Hearted Self","world_target":"lawn_job or gas_station or grocery_store or diner or city_park or arcade or pay_rent or home_rest","metacognition":"1 short sentence noticing yourself thinking","thought_chain":["short desire/thought 1 (max 38 chars)","short desire/thought 2 (max 38 chars)","short desire/thought 3 (max 38 chars)"]}}`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${{encodeURIComponent(apiKey)}}`;
+      const res = await fetch(endpoint, {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{
+          contents: [{{ parts: [{{ text: sysPrompt }}] }}],
+          generationConfig: {{ responseMimeType: 'application/json' }}
+        }})
+      }});
+      if (!res.ok) throw new Error(`HTTP ${{res.status}}`);
+      const json = await res.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return JSON.parse(raw);
+    }}
+
+    function pickAutonomousTarget() {{
+      if (simHunger >= 65 || simThirst >= 65) return 'grocery_store';
+      if (simFuel < 25 && simCash >= 15) return 'gas_station';
+      if (simCash >= 40 && simRent > 0 && Math.random() < 0.35) return 'pay_rent';
+      if (simStress >= 65) return 'city_park';
+      if (currentWeather !== 'rain' && simFuel >= 25 && Math.random() < 0.48) return 'lawn_job';
+      const social = ['diner', 'city_park', 'arcade', 'home_rest'];
+      return social[Math.floor(Math.random() * social.length)];
+    }}
 
     function buildSidewalkRoute(fromPos, toPos) {{
       const pts = [];
       const nearSidewalkZ = fromPos.z < 12 ? -3.4 : 15.2;
       const destSidewalkZ = toPos.z < 12 ? (toPos.z < 0 ? -3.4 : 3.4) : 15.2;
-
       pts.push(new THREE.Vector3(fromPos.x, 0, nearSidewalkZ));
       if (Math.sign(fromPos.x) !== Math.sign(toPos.x) || nearSidewalkZ !== destSidewalkZ) {{
         const crossX = toPos.x >= 0 ? 3.2 : -3.2;
@@ -913,15 +1071,116 @@ html = f"""<!DOCTYPE html>
       return pts;
     }}
 
-    function goToSpot(key) {{
-      if (!spots[key]) return;
-      activeKey = key;
-      waypoints = buildSidewalkRoute(mista.position, spots[key].standPos);
-      arrived = false;
-      statusEl.textContent = `Walking to ${{spots[key].label}}...`;
+    let activeKey = STATE.latest.world_target || 'home_rest';
+    if (!spots[activeKey]) activeKey = 'home_rest';
+    let waypoints = [];
+    let walkPhase = 0;
+    let thoughtQueue = [...(STATE.latest.thought_chain || ["Hmm, what do I want next?"])];
+    let thoughtTimer = 0;
+    let stayTimer = 0;
+    let appliedArrival = false;
+    let generatingMind = false;
+
+    async function generateFreshMindStep(forcedKey = null, immediateBubble = false) {{
+      if (generatingMind) return;
+      generatingMind = true;
+      try {{
+        let chosenKey = forcedKey || pickAutonomousTarget();
+        let chain = null;
+
+        try {{
+          const llm = await callLiveGeminiMind(forcedKey);
+          if (llm && typeof llm === 'object') {{
+            if (!forcedKey && llm.world_target && spots[llm.world_target]) {{
+              chosenKey = llm.world_target;
+            }}
+            if (llm.mood) currentMood = String(llm.mood);
+            if (llm.inner_voice) currentVoice = String(llm.inner_voice);
+            if (llm.metacognition) currentMeta = String(llm.metacognition);
+            if (Array.isArray(llm.thought_chain) && llm.thought_chain.length > 0) {{
+              chain = llm.thought_chain.map(s => String(s));
+            }}
+            syncHud();
+          }}
+        }} catch (_err) {{
+          // Fall back smoothly to local generative mind if offline or quota-limited
+        }}
+
+        if (!chain || chain.length === 0) {{
+          chain = composeDynamicThoughts(chosenKey);
+        }}
+
+        activeKey = chosenKey;
+        thoughtQueue = chain;
+        if (immediateBubble && thoughtQueue.length > 0) {{
+          setThoughtBubble(thoughtQueue.shift());
+          thoughtTimer = 0;
+        }}
+        waypoints = buildSidewalkRoute(mista.position, spots[activeKey].standPos);
+        appliedArrival = false;
+        stayTimer = 0;
+      }} finally {{
+        generatingMind = false;
+      }}
     }}
 
-    goToSpot(activeKey);
+    function pushNextThought() {{
+      if (thoughtQueue.length === 0) {{
+        thoughtQueue = composeDynamicThoughts(activeKey);
+      }}
+      setThoughtBubble(thoughtQueue.shift());
+    }}
+
+    function applyActivityEffects() {{
+      if (appliedArrival) return;
+      appliedArrival = true;
+
+      if (activeKey === 'lawn_job' && currentWeather !== 'rain' && simFuel >= 25) {{
+        simCash += 40;
+        mowedCount += 1;
+        simFuel = Math.max(0, simFuel - 25);
+        simHunger = Math.min(100, simHunger + 10);
+        simThirst = Math.min(100, simThirst + 14);
+        simStress = Math.min(100, simStress + 5);
+        refreshGrass();
+        setThoughtBubble("Yard trimmed! +$40 in pocket");
+      }} else if (activeKey === 'gas_station' && simCash >= 15) {{
+        simCash -= 15;
+        simFuel = 100;
+        setThoughtBubble("Fuel tank full—ready to roll");
+      }} else if (activeKey === 'grocery_store' && simCash >= 14) {{
+        simCash -= 14;
+        simHunger = Math.max(0, simHunger - 35);
+        simThirst = Math.max(0, simThirst - 40);
+        setThoughtBubble("Food & water packed—much better");
+      }} else if (activeKey === 'diner' && simCash >= 9) {{
+        simCash -= 9;
+        simHunger = Math.max(0, simHunger - 18);
+        simThirst = Math.max(0, simThirst - 20);
+        simStress = Math.max(0, simStress - 14);
+        setThoughtBubble("Diner coffee & human watching");
+      }} else if (activeKey === 'city_park') {{
+        simStress = Math.max(0, simStress - 22);
+        setThoughtBubble("Pond breeze unknots my head");
+      }} else if (activeKey === 'arcade' && simCash >= 6) {{
+        simCash -= 6;
+        simStress = Math.max(0, simStress - 16);
+        setThoughtBubble("Art wall & arcade reset");
+      }} else if (activeKey === 'pay_rent' && simCash > 0 && simRent > 0) {{
+        const pay = Math.min(simCash, simRent);
+        simCash -= pay;
+        simRent -= pay;
+        if (simRent === 0) simRent = 75;
+        setThoughtBubble(`Paid $${{pay}} toward rent`);
+      }} else {{
+        simStress = Math.max(0, simStress - 10);
+        setThoughtBubble("Quiet moment on the porch");
+      }}
+      syncHud();
+    }}
+
+    setThoughtBubble(thoughtQueue.shift() || "Thinking about my next move...");
+    waypoints = buildSidewalkRoute(mista.position, spots[activeKey].standPos);
     applyAtmosphere();
 
     document.getElementById('cycle-time').addEventListener('click', () => {{
@@ -942,24 +1201,35 @@ html = f"""<!DOCTYPE html>
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickables, false);
       if (hits.length > 0 && hits[0].object.userData.spotKey) {{
-        goToSpot(hits[0].object.userData.spotKey);
+        generateFreshMindStep(hits[0].object.userData.spotKey, true);
       }}
     }});
 
-    const toggleBtn = document.getElementById('toggle-logs');
-    const drawer = document.getElementById('logs-drawer');
-    const beliefsHtml = `<div style="margin-bottom:8px;"><strong>Current Beliefs:</strong><ul style="padding-left:16px;margin-top:4px;">${{
+    const drawer = document.getElementById('mind-drawer');
+    const drawerBody = document.getElementById('drawer-body');
+    const beliefsHtml = `<div style="margin-bottom:10px;"><strong>Beliefs:</strong><ul style="padding-left:16px;margin-top:4px;">${{
       (STATE.beliefs || []).map(b => `<li>${{b}}</li>`).join('')
     }}</ul></div>`;
+    const latestHtml = `
+      <div class="log-item">
+        <strong>Latest Heartbeat (${{STATE.latest.time}}):</strong> <em>${{STATE.latest.inner_voice || 'Human-Watcher'}}</em>
+        <div style="color:#93c5fd;margin-top:3px;">Noticed: "${{STATE.latest.metacognition || ''}}"</div>
+        <div style="margin-top:3px;">"${{STATE.latest.thought || ''}}"</div>
+        <div class="art-row">
+          <div class="thumb">${{STATE.latest.svg_code || ''}}</div>
+          <div><strong>${{STATE.latest.art_title || 'Sketch'}}</strong> (${{STATE.latest.price || '$12.00'}})</div>
+        </div>
+      </div>
+    `;
     const logsHtml = STATE.recentLogs.map(item => `
       <div class="log-item">
-        <strong>${{item.time}}</strong> • <em>${{item.inner_voice || 'Human-Watcher'}}</em> • Cash: $${{item.cash_after ?? ''}} • Fuel: ${{item.fuel_after ?? ''}}%
-        <div style="color:#93c5fd;margin-top:2px;">Noticed: "${{item.metacognition || ''}}"</div>
-        <div style="margin-top:2px;">"${{item.thought}}"</div>
+        <strong>${{item.time}}</strong> • Cash: $${{item.cash_after ?? ''}} • "${{item.thought}}"
       </div>
     `).join('');
-    drawer.innerHTML = beliefsHtml + logsHtml;
-    toggleBtn.addEventListener('click', () => drawer.classList.toggle('open'));
+    drawerBody.innerHTML = beliefsHtml + latestHtml + logsHtml;
+
+    document.getElementById('open-drawer').addEventListener('click', () => drawer.classList.add('open'));
+    document.getElementById('close-drawer').addEventListener('click', () => drawer.classList.remove('open'));
 
     const clock = new THREE.Clock();
     function animate() {{
@@ -967,8 +1237,11 @@ html = f"""<!DOCTYPE html>
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      thoughtOrb.rotation.y = elapsed * 2.2;
-      thoughtOrb.position.y = 2.35 + Math.sin(elapsed * 3) * 0.08;
+      thoughtTimer += dt;
+      if (thoughtTimer >= 3.2) {{
+        thoughtTimer = 0;
+        pushNextThought();
+      }}
 
       if (rainPoints.visible) {{
         const pos = rainPoints.geometry.attributes.position;
@@ -987,7 +1260,7 @@ html = f"""<!DOCTYPE html>
         const dist = Math.hypot(dx, dz);
 
         if (dist > 0.2) {{
-          const speed = 4.4 * dt;
+          const speed = 4.6 * dt;
           const step = Math.min(speed, dist);
           mista.position.x += (dx / dist) * step;
           mista.position.z += (dz / dist) * step;
@@ -1011,16 +1284,21 @@ html = f"""<!DOCTYPE html>
         armL.rotation.x = 0;
         armR.rotation.x = 0;
 
-        if (!arrived) {{
-          arrived = true;
-          statusEl.textContent = `👽 ${{STATE.latest.action_label || spots[activeKey].label}}`;
-        }}
+        applyActivityEffects();
 
         const propPos = spots[activeKey].group.position;
         mista.rotation.y = Math.atan2(propPos.x - mista.position.x, propPos.z - mista.position.z);
         head.rotation.z = Math.sin(elapsed * 1.8) * 0.06;
         torso.scale.y = 1 + Math.sin(elapsed * 2.5) * 0.02;
+
+        stayTimer += dt;
+        if (stayTimer >= 5.5 && !generatingMind) {{
+          stayTimer = 0;
+          generateFreshMindStep(null, true);
+        }}
       }}
+
+      bubbleSprite.quaternion.copy(camera.quaternion);
 
       controls.update();
       renderer.render(scene, camera);
