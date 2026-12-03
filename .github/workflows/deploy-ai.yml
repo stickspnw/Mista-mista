@@ -1,0 +1,33 @@
+name: Build AI Config & Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write ai-config.json from secret
+        run: |
+          cat << 'EOF' > ai-config.json
+          {
+            "apiKey": "${{ secrets.YOUR_SECRET_NAME }}",
+            "model": "openrouter/free"
+          }
+          EOF
+
+      - name: Commit updated ai-config.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ai-config.json
+          git diff --staged --quiet || git commit -m "Update ai-config.json [skip ci]"
+          git push
