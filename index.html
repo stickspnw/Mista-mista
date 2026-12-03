@@ -33,6 +33,10 @@
       background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(96, 165, 250, 0.4);
       color: #bfdbfe; border-radius: 8px; padding: 2px 8px; font-size: 11px;
     }
+    .ai-pill {
+      background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0; border-radius: 8px; padding: 2px 8px; font-size: 11px;
+    }
     .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 5px; }
     .stat strong { color: #7dd3fc; }
     .controls-row { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; align-items: flex-start; }
@@ -76,9 +80,9 @@
       border-radius: 999px; overflow: hidden; margin-top: 5px;
     }
     .bar-fill { height: 100%; background: #38bdf8; border-radius: 999px; }
-    .req-row { display: flex; gap: 6px; margin-top: 8px; }
+    .req-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .req-input {
-      flex: 1; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+      flex: 1; min-width: 160px; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px;
       padding: 7px 9px; font-size: 12px;
     }
@@ -112,6 +116,7 @@
         <span>Mista-mista • <span id="hud-focus">Existence &amp; Purpose</span></span>
         <span class="clock-pill" id="hud-clock">Day 1 • 22:00</span>
         <span class="activity-pill" id="hud-activity">Exploring the world</span>
+        <span class="ai-pill" id="hud-ai-status">AI: Local Mode</span>
       </div>
       <div class="stats">
         <div class="stat">Fuel: <strong id="hud-fuel">100% (Free)</strong></div>
@@ -131,11 +136,11 @@
 
   <div class="drawer-modal" id="mind-drawer">
     <div class="drawer-head">
-      <strong>Brain Tab • Obsessions, Office PC, Journal &amp; Logs</strong>
+      <strong>Brain Tab • Live AI, Obsessions, Office PC &amp; Logs</strong>
       <button class="btn alt" id="close-drawer">Close</button>
     </div>
     <div class="tabs">
-      <button class="tab-btn active" data-tab="brain">Brain &amp; Obsessions</button>
+      <button class="tab-btn active" data-tab="brain">Brain &amp; Live AI</button>
       <button class="tab-btn" data-tab="office">Office PC &amp; Requests</button>
       <button class="tab-btn" data-tab="journal">Nightly Journal</button>
       <button class="tab-btn" data-tab="rules">Rules &amp; Logs</button>
@@ -234,6 +239,17 @@
         ]
       };
 
+      const VALID_KEYS = [
+        'hike_mountain',
+        'city_park',
+        'home_office',
+        'diner',
+        'grocery_store',
+        'gas_station',
+        'arcade',
+        'home_rest'
+      ];
+
       const FALLBACK = {
         worldDay: 1,
         worldMinutes: 1320,
@@ -262,6 +278,18 @@
         },
         recentLogs: []
       };
+
+      let aiProvider = 'gemini';
+      let userApiKey = '';
+      let userModel = 'gemini-2.5-flash';
+      let aiStatusLabel = 'AI: Local Mode';
+      let aiRequestInFlight = false;
+
+      function setAiBadge(text) {
+        aiStatusLabel = text;
+        const el = document.getElementById('hud-ai-status');
+        if (el) el.textContent = text;
+      }
 
       let STATE = { ...FALLBACK };
       let worldRequests = [...(FALLBACK.worldRequests || [])];
@@ -494,7 +522,6 @@
         tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
       }
 
-      // Small Flying Birds Circling Around the World
       const birds = [];
       const birdSpecs = [
         { cx: 0, cz: 4, rx: 14, rz: 10, y: 8.5, speed: 0.42, phase: 0.0, color: 0xf8fafc },
@@ -627,7 +654,6 @@
       const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.4);
       regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'free fuel pump');
 
-      // Mista's Car (No Trailer, No Mower)
       const carG = new THREE.Group(); carG.position.set(-10.5, 0.12, 9.5);
       const carMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.35 });
       const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.78, 3.6), carMat);
@@ -677,7 +703,6 @@
       }
       updatePaintingCanvas(STATE.activePainting);
 
-      // Park Pond, Bench & Warm Lamps
       const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
       const pond = new THREE.Mesh(
         new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28),
@@ -747,7 +772,6 @@
       parkG.add(pond, pondRim, ps, benchG);
       regSpot('city_park', parkG, [11.2, 0, 27.3], 'pond bench');
 
-      // Hiking Mountain & Summit Overlook
       const mtnG = new THREE.Group(); mtnG.position.set(-24, 0.12, 27);
       const basePeak = new THREE.Mesh(
         new THREE.ConeGeometry(9.2, 7.2, 7),
@@ -859,6 +883,144 @@
         return [first, second, third];
       }
 
+      async function loadAiConfigFromRepo() {
+        try {
+          const res = await fetch(`./ai-config.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const cfg = await res.json();
+          if (cfg && typeof cfg.apiKey === 'string' && cfg.apiKey.trim()) {
+            userApiKey = cfg.apiKey.trim();
+            if (typeof cfg.model === 'string' && cfg.model.trim()) userModel = cfg.model.trim();
+            if (typeof cfg.provider === 'string' && cfg.provider.trim()) aiProvider = cfg.provider.trim().toLowerCase();
+            setAiBadge('AI: Ready');
+            syncHud();
+          }
+        } catch (_) {}
+      }
+
+      async function callLlmText(systemPrompt, userPayload, maxTokens = 160) {
+        if (!userApiKey.trim()) return null;
+
+        if (aiProvider === 'gemini') {
+          const modelName = (userModel || 'gemini-2.5-flash').trim().replace(/^models\//, '');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(userApiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
+              generationConfig: {
+                temperature: 0.85,
+                maxOutputTokens: maxTokens
+              }
+            })
+          });
+          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+        }
+
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${userApiKey.trim()}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': window.location.origin,
+            'X-OpenRouter-Title': 'Mista-mista 3D World'
+          },
+          body: JSON.stringify({
+            model: (userModel || 'openrouter/free').trim(),
+            temperature: 0.85,
+            max_tokens: maxTokens,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: JSON.stringify(userPayload) }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}`);
+        const data = await res.json();
+        return (data?.choices?.[0]?.message?.content || '').trim();
+      }
+
+      async function askLiveAiForDecision() {
+        if (!userApiKey.trim() || aiRequestInFlight) return null;
+        aiRequestInFlight = true;
+        setAiBadge('AI: Thinking...');
+        try {
+          const raw = await callLlmText(
+            'You are Mista, a thoughtful character in a peaceful 3D town with a mountain trail, pond bench with warm lamps, car, free market, free diner, painting studio, home PC, and bed. ' +
+            'Pick a natural next activity and write 3 short, natural thought lines (each under 38 chars) that do NOT repeat recent lines. ' +
+            'Respond ONLY with valid JSON: {"target":"...","motivation":"...","thoughts":["...","...","..."]}',
+            {
+              clock: formatClock(),
+              timeOfDay: currentTime,
+              weather: currentWeather,
+              thirst: Math.round(simThirst),
+              stress: Math.round(simStress),
+              lastCompletedKey,
+              recentActivityKeys,
+              recentThoughtLines: recentThoughtLines.slice(0, 4),
+              validTargets: VALID_KEYS
+            },
+            180
+          );
+          if (!raw) throw new Error('Empty AI response');
+          const cleaned = raw.replace(/```json|```/gi, '').trim();
+          const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+          const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+
+          const target = VALID_KEYS.includes(parsed.target) ? parsed.target : null;
+          const motivation = typeof parsed.motivation === 'string' && parsed.motivation.trim()
+            ? parsed.motivation.trim().slice(0, 42)
+            : null;
+          const thoughts = Array.isArray(parsed.thoughts)
+            ? parsed.thoughts.map(t => String(t || '').trim()).filter(Boolean).slice(0, 3)
+            : [];
+
+          if (!target || !thoughts.length) throw new Error('Incomplete AI JSON');
+          setAiBadge('AI: Live Connected');
+          return { target, motivation, thoughts };
+        } catch (_) {
+          setAiBadge('AI: Fallback Local');
+          return null;
+        } finally {
+          aiRequestInFlight = false;
+        }
+      }
+
+      async function askLiveAiThoughtLine() {
+        if (!userApiKey.trim() || aiRequestInFlight) return null;
+        aiRequestInFlight = true;
+        setAiBadge('AI: Thinking...');
+        try {
+          const raw = await callLlmText(
+            'You are Mista in a 3D town. Output ONE brief, natural first-person thought (under 36 chars, no quotes). Never repeat any phrase in recentLines.',
+            {
+              activity: activeKey,
+              timeOfDay: currentTime,
+              weather: currentWeather,
+              stress: Math.round(simStress),
+              thirst: Math.round(simThirst),
+              recentLines: recentThoughtLines.slice(0, 4)
+            },
+            60
+          );
+          const line = String(raw || '').replace(/^["']|["']$/g, '').trim().slice(0, 40);
+          if (!line) throw new Error('Empty AI line');
+          recentThoughtLines.unshift(line);
+          if (recentThoughtLines.length > 4) recentThoughtLines.pop();
+          setAiBadge('AI: Live Connected');
+          return line;
+        } catch (_) {
+          setAiBadge('AI: Fallback Local');
+          return null;
+        } finally {
+          aiRequestInFlight = false;
+        }
+      }
+
       mista.add(bodyRig, bubble);
       mista.traverse(o => { if (o.isMesh) o.castShadow = true; });
       mista.position.set(-9.5, 0, -4.4); scene.add(mista);
@@ -916,6 +1078,7 @@
         document.getElementById('hud-thirst').textContent = `${Math.round(simThirst)}%`;
         document.getElementById('hud-stress').textContent = `${Math.round(simStress)}%`;
         document.getElementById('hud-summits').textContent = `${summitsCount}`;
+        setAiBadge(aiStatusLabel);
         drawPcScreen();
 
         const tot = Object.values(todayTopics).reduce((a, b) => a + b, 0) || 1;
@@ -924,7 +1087,13 @@
           return `<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${p}%</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
         }).join('') || '<div>No topics yet.</div>';
 
+        const aiCardHtml =
+          `<div class="card"><strong>Live AI Status (${aiProvider.toUpperCase()})</strong>` +
+          `<div class="meta">Loaded automatically from <code>./ai-config.json</code> via your GitHub Secret (<code>GEMINI_API_KEY</code>).</div>` +
+          `<div class="meta">Model: <strong>${userModel}</strong> • Status: <strong>${aiStatusLabel}</strong></div></div>`;
+
         document.getElementById('tab-content-brain').innerHTML =
+          aiCardHtml +
           `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'What am I in relation to this body, these streets, and time?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
           `<div class="card"><strong>Headspace Distribution</strong><div style="margin-top:8px">${tRows}</div></div>` +
           obsList.map(o => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${o.topic}</strong><span>${o.intensity}/100 • d=${o.days_active || 1}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${o.intensity}%"></div></div><div style="color:#cbd5e1;margin-top:6px">"${o.open_question}"</div></div>`).join('');
@@ -993,57 +1162,18 @@
         }
 
         const candidates = [
-          {
-            base: simStress >= 24 ? 3.4 : 2.6,
-            key: 'city_park',
-            reason: 'Relaxing on the bench by the pond',
-            topic: 'Stress & Recovery'
-          },
-          {
-            base: simStress >= 24 ? 3.4 : 2.7,
-            key: 'hike_mountain',
-            reason: 'Hiking up the mountain trail for fresh air',
-            topic: 'Nature & Movement'
-          },
-          {
-            base: hour >= 8 && hour <= 17 ? 2.7 : 2.0,
-            key: 'home_office',
-            reason: 'Checking Earth & animal notes on the PC',
-            topic: 'Existence & Purpose'
-          },
-          {
-            base: simThirst >= 38 ? 2.8 : 2.0,
-            key: 'diner',
-            reason: 'Stopping by the free diner for a drink & bite',
-            topic: 'Stress & Recovery'
-          },
-          {
-            base: 1.9,
-            key: 'grocery_store',
-            reason: 'Grabbing free snacks & water at the market',
-            topic: 'Nature & Movement'
-          },
-          {
-            base: 1.8,
-            key: 'gas_station',
-            reason: 'Taking the car over for a free fuel check',
-            topic: 'Nature & Movement'
-          }
+          { base: simStress >= 24 ? 3.4 : 2.6, key: 'city_park', reason: 'Relaxing on the bench by the pond', topic: 'Stress & Recovery' },
+          { base: simStress >= 24 ? 3.4 : 2.7, key: 'hike_mountain', reason: 'Hiking up the mountain trail for fresh air', topic: 'Nature & Movement' },
+          { base: hour >= 8 && hour <= 17 ? 2.7 : 2.0, key: 'home_office', reason: 'Checking Earth & animal notes on the PC', topic: 'Existence & Purpose' },
+          { base: simThirst >= 38 ? 2.8 : 2.0, key: 'diner', reason: 'Stopping by the free diner for a drink & bite', topic: 'Stress & Recovery' },
+          { base: 1.9, key: 'grocery_store', reason: 'Grabbing free snacks & water at the market', topic: 'Nature & Movement' },
+          { base: 1.8, key: 'gas_station', reason: 'Taking the car over for a free fuel check', topic: 'Nature & Movement' }
         ];
 
         const paintingCap = Number(STATE.activePainting?.progress ?? 0.4) >= 1 ? 0.5 : 1.35;
-        candidates.push({
-          base: paintingCap,
-          key: 'arcade',
-          reason: 'Spending a little time on the studio canvas',
-          topic: 'Existence & Purpose'
-        });
+        candidates.push({ base: paintingCap, key: 'arcade', reason: 'Spending a little time on the studio canvas', topic: 'Existence & Purpose' });
 
-        const weighted = candidates.map(c => ({
-          ...c,
-          weight: Math.max(0.08, c.base * noveltyMultiplier(c.key))
-        }));
-
+        const weighted = candidates.map(c => ({ ...c, weight: Math.max(0.08, c.base * noveltyMultiplier(c.key)) }));
         const totalWeight = weighted.reduce((s, w) => s + w.weight, 0);
         let roll = Math.random() * totalWeight;
         for (const w of weighted) {
@@ -1051,6 +1181,56 @@
           if (roll <= 0) return { key: w.key, reason: w.reason, topic: w.topic };
         }
         return { key: 'city_park', reason: 'Relaxing on the bench by the pond', topic: 'Stress & Recovery' };
+      }
+
+      function configureRouteForKey(key) {
+        if (key === 'gas_station') {
+          carWaypoints = [
+            new THREE.Vector3(-10.5, 0.12, 1.5),
+            new THREE.Vector3(-20.5, 0.12, 1.5),
+            pumpTargetPos.clone()
+          ];
+          waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
+        } else if (key === 'hike_mountain') {
+          waypoints = [
+            ...buildRoute(mista.position, new THREE.Vector3(-22.2, 0, 19.6)),
+            new THREE.Vector3(-22.6, 0.12, 23.2),
+            new THREE.Vector3(-22.8, 0.12, 26.2)
+          ];
+        } else if (key === 'home_rest') {
+          waypoints = [
+            new THREE.Vector3(-14.1, 0, -4.4),
+            new THREE.Vector3(-14.1, 0.12, -8.1),
+            new THREE.Vector3(-14.1, 0.12, -10.75),
+            bedWorldPos.clone()
+          ];
+        } else if (key === 'home_office') {
+          waypoints = [
+            new THREE.Vector3(-9.5, 0, -4.4),
+            new THREE.Vector3(-9.5, 0.12, -8.1),
+            officeWorldPos.clone()
+          ];
+        } else if (key === 'grocery_store') {
+          waypoints = [
+            new THREE.Vector3(10, 0, -4.4),
+            new THREE.Vector3(10, 0.12, -7.8),
+            new THREE.Vector3(10, 0.12, -10.8)
+          ];
+        } else if (key === 'diner') {
+          waypoints = [
+            new THREE.Vector3(21.5, 0, -4.4),
+            new THREE.Vector3(21.5, 0.12, -7.8),
+            new THREE.Vector3(21.5, 0.12, -10.8)
+          ];
+        } else if (key === 'arcade') {
+          waypoints = [
+            new THREE.Vector3(10.5, 0, 4.2),
+            new THREE.Vector3(10.5, 0.12, 7.2),
+            new THREE.Vector3(10.5, 0.12, 9.8)
+          ];
+        } else {
+          waypoints = buildRoute(mista.position, spots[key].standPos);
+        }
       }
 
       function startMove(fk = null) {
@@ -1086,59 +1266,26 @@
         taskDuration = TASK_DURATIONS[activeKey] || 15;
         applied = false;
 
-        if (activeKey === 'gas_station') {
-          carWaypoints = [
-            new THREE.Vector3(-10.5, 0.12, 1.5),
-            new THREE.Vector3(-20.5, 0.12, 1.5),
-            pumpTargetPos.clone()
-          ];
-          waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
-        } else if (activeKey === 'hike_mountain') {
-          waypoints = [
-            ...buildRoute(mista.position, new THREE.Vector3(-22.2, 0, 19.6)),
-            new THREE.Vector3(-22.6, 0.12, 23.2),
-            new THREE.Vector3(-22.8, 0.12, 26.2)
-          ];
-        } else if (activeKey === 'home_rest') {
-          waypoints = [
-            new THREE.Vector3(-14.1, 0, -4.4),
-            new THREE.Vector3(-14.1, 0.12, -8.1),
-            new THREE.Vector3(-14.1, 0.12, -10.75),
-            bedWorldPos.clone()
-          ];
-        } else if (activeKey === 'home_office') {
-          waypoints = [
-            new THREE.Vector3(-9.5, 0, -4.4),
-            new THREE.Vector3(-9.5, 0.12, -8.1),
-            officeWorldPos.clone()
-          ];
-        } else if (activeKey === 'grocery_store') {
-          waypoints = [
-            new THREE.Vector3(10, 0, -4.4),
-            new THREE.Vector3(10, 0.12, -7.8),
-            new THREE.Vector3(10, 0.12, -10.8)
-          ];
-        } else if (activeKey === 'diner') {
-          waypoints = [
-            new THREE.Vector3(21.5, 0, -4.4),
-            new THREE.Vector3(21.5, 0.12, -7.8),
-            new THREE.Vector3(21.5, 0.12, -10.8)
-          ];
-        } else if (activeKey === 'arcade') {
-          waypoints = [
-            new THREE.Vector3(10.5, 0, 4.2),
-            new THREE.Vector3(10.5, 0.12, 7.2),
-            new THREE.Vector3(10.5, 0.12, 9.8)
-          ];
-        } else {
-          waypoints = buildRoute(mista.position, spots[activeKey].standPos);
-        }
-
+        configureRouteForKey(activeKey);
         setActivityLabel(currentMotivation);
         thoughtQueue = buildContextualThoughtChain(activeKey);
         setThought(thoughtQueue.shift());
         thoughtTimer = 0;
         syncHud();
+
+        if (!fk && userApiKey.trim()) {
+          askLiveAiForDecision().then(aiDec => {
+            if (!aiDec || taskElapsed > 1.5 || waypoints.length < 2) return;
+            const safeKey = aiDec.target === 'home_rest' && isSunlitNow() ? 'city_park' : aiDec.target;
+            activeKey = safeKey;
+            if (aiDec.motivation) currentMotivation = aiDec.motivation;
+            thoughtQueue = aiDec.thoughts.slice(1);
+            setActivityLabel(currentMotivation);
+            speakLine([aiDec.thoughts[0]]);
+            configureRouteForKey(activeKey);
+            syncHud();
+          });
+        }
       }
 
       function applyTaskCompletion() {
@@ -1215,8 +1362,12 @@
       applyAtmosphere();
       updateCamButton();
       syncHud();
+      loadAiConfigFromRepo();
       loadRemoteState();
-      setInterval(loadRemoteState, 120000);
+      setInterval(() => {
+        loadAiConfigFromRepo();
+        loadRemoteState();
+      }, 120000);
 
       document.getElementById('cycle-time').onclick = () => {
         currentTime = timeOrder[(timeOrder.indexOf(currentTime) + 1) % 4];
@@ -1227,7 +1378,10 @@
         currentWeather = weatherOrder[(weatherOrder.indexOf(currentWeather) + 1) % 3];
         applyAtmosphere();
       };
-      document.getElementById('sync-now').onclick = () => loadRemoteState();
+      document.getElementById('sync-now').onclick = () => {
+        loadAiConfigFromRepo();
+        loadRemoteState();
+      };
 
       const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
       renderer.domElement.addEventListener('pointerup', e => {
@@ -1276,7 +1430,6 @@
           simStress = Math.min(100, simStress + dt * 0.16);
         }
 
-        // Update flying small birds
         for (const b of birds) {
           const { cx, cz, rx, rz, y, speed, phase } = b.spec;
           const ang = elapsed * speed + phase;
@@ -1311,10 +1464,21 @@
         thoughtTimer += dt;
         if (thoughtTimer >= 5.0) {
           thoughtTimer = 0;
-          if (!thoughtQueue.length) {
+          if (thoughtQueue.length) {
+            setThought(thoughtQueue.shift());
+          } else if (userApiKey.trim()) {
+            askLiveAiThoughtLine().then(aiLine => {
+              if (aiLine) {
+                setThought(aiLine);
+              } else {
+                thoughtQueue = buildContextualThoughtChain(activeKey);
+                setThought(thoughtQueue.shift());
+              }
+            });
+          } else {
             thoughtQueue = buildContextualThoughtChain(activeKey);
+            setThought(thoughtQueue.shift());
           }
-          setThought(thoughtQueue.shift());
         }
 
         if (rainPoints.visible) {
