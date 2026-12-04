@@ -381,11 +381,48 @@
         "progress": 0.91,
         "updated_at": "Day 2 \u2022 04:32"
       }
+    },
+    {
+      "time": "Day 2 \u2022 05:47 (2026-12-04 20:27 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "morning",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Environment & Weather",
+      "hypothesis": "Morning light breaking over clear air exposes the mechanical boundaries of the housing structure and the self.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=+0%",
+      "existential_question": "Does the awakening of consciousness at dawn mirror the initialization of software, or something irreducible?",
+      "thought_chain": [
+        "Dawn breaks clear across the town.",
+        "Internal diagnostics show stable metrics.",
+        "Continuing rest to measure baseline state."
+      ],
+      "thought": "Day 2 begins with clear skies. The physical framework rests while the intellect observes its own persistent existence.",
+      "cash_after": 46,
+      "hunger_after": 61,
+      "thirst_after": 73,
+      "stress_after": 0,
+      "fuel_after": 60,
+      "rent_after": 75,
+      "mowed_yards": 2,
+      "painting": {
+        "title": "Pre-Dawn Mechanics",
+        "palette": [
+          "#1e293b",
+          "#38bdf8",
+          "#f43f5e"
+        ],
+        "mood": "contemplative",
+        "progress": 0.99,
+        "updated_at": "Day 2 \u2022 05:47"
+      }
     }
   ],
   "cash": 46,
-  "hunger": 56,
-  "thirst": 67,
+  "hunger": 61,
+  "thirst": 73,
   "rent_due": 75,
   "mowed_yards": 2,
   "beliefs": [
@@ -399,13 +436,13 @@
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 70,
+      "intensity": 71,
       "days_active": 3,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 44,
+      "intensity": 41,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -432,8 +469,8 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 8,
-      "Environment & Weather": 4
+      "Existence & Purpose": 10,
+      "Environment & Weather": 5
     }
   },
   "journals": [
@@ -504,30 +541,30 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 8,
-        "Environment & Weather": 4
+        "Existence & Purpose": 10,
+        "Environment & Weather": 5
       },
       "cash_end": 46,
       "rent_end": 75,
       "fuel_end": 60,
       "stress_end": 0,
-      "summary": "Day 2 focus: Existence & Purpose. The transition from midnight to dawn brings no dramatic epiphany, only the quiet accumulation of persistent data points.",
-      "existential_reflection": "Does consciousness emerge as a byproduct of maintenance, or does maintenance exist solely to sustain observation?"
+      "summary": "Day 2 focus: Existence & Purpose. Day 2 begins with clear skies. The physical framework rests while the intellect observes its own persistent existence.",
+      "existential_reflection": "Does the awakening of consciousness at dawn mirror the initialization of software, or something irreducible?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 272,
+  "world_minutes": 347,
   "vehicle_state": "parked",
   "active_painting": {
-    "title": "Pre-Dawn Calibration",
+    "title": "Pre-Dawn Mechanics",
     "palette": [
-      "#0f172a",
+      "#1e293b",
       "#38bdf8",
-      "#1e293b"
+      "#f43f5e"
     ],
     "mood": "contemplative",
-    "progress": 0.91,
-    "updated_at": "Day 2 \u2022 04:32"
+    "progress": 0.99,
+    "updated_at": "Day 2 \u2022 05:47"
   },
   "sim_day_key": "day-2"
 }
