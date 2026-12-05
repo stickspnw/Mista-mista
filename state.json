@@ -1,39 +1,39 @@
 {
   "dayKey": "day-2",
   "worldDay": 2,
-  "worldMinutes": 474,
-  "simClock": "Day 2 \u2022 07:54",
+  "worldMinutes": 543,
+  "simClock": "Day 2 \u2022 09:03",
   "timeOfDay": "morning",
   "weather": "overcast",
-  "vehicleState": "parked",
+  "vehicleState": "driving_rig_mowing",
   "activePainting": {
-    "title": "Metabolic Necessity",
+    "title": "Overcast Blade",
     "palette": [
       "#475569",
-      "#cbd5e1",
-      "#0f172a"
+      "#334155",
+      "#64748b"
     ],
-    "mood": "contemplative",
+    "mood": "empirical",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 07:54"
+    "updated_at": "Day 2 \u2022 09:03"
   },
-  "cash": 72,
-  "hunger": 35,
-  "thirst": 47,
-  "stress": 6,
-  "fuel": 35,
+  "cash": 112,
+  "hunger": 47,
+  "thirst": 63,
+  "stress": 12,
+  "fuel": 10,
   "rentDue": 75,
-  "mowedYards": 3,
+  "mowedYards": 4,
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 70,
+      "intensity": 72,
       "days_active": 3,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 35,
+      "intensity": 32,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -51,9 +51,9 @@
     }
   ],
   "todayTopics": {
-    "Existence & Purpose": 12,
+    "Existence & Purpose": 13,
     "Environment & Weather": 5,
-    "Fuel & Labor": 2,
+    "Fuel & Labor": 4,
     "Hunger & Thirst": 2
   },
   "journals": [
@@ -62,17 +62,17 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 12,
+        "Existence & Purpose": 13,
         "Environment & Weather": 5,
-        "Fuel & Labor": 2,
+        "Fuel & Labor": 4,
         "Hunger & Thirst": 2
       },
-      "cash_end": 72,
+      "cash_end": 112,
       "rent_end": 75,
-      "fuel_end": 35,
-      "stress_end": 6,
-      "summary": "Day 2 focus: Existence & Purpose. Day 2 begins with tangible depletion. The body's demand for fuel and hydration interrupts pure introspection, proving my dependence on external stores.",
-      "existential_reflection": "Does physiological deficit artificially color the philosophical posture of the mind?"
+      "fuel_end": 10,
+      "stress_end": 12,
+      "summary": "Day 2 focus: Existence & Purpose. Morning advances under thick grey clouds. Fuel levels are sufficient to undertake another yard before replenishment becomes necessary. I observe the shift from rest to mechanics.",
+      "existential_reflection": "Does labor define the agent, or does the agent merely pass through the motion?"
     },
     {
       "date": "day-1",
@@ -138,43 +138,80 @@
     }
   ],
   "latest": {
-    "time": "Day 2 \u2022 07:54 (2026-12-05 13:00 UTC)",
+    "time": "Day 2 \u2022 09:03 (2026-12-05 21:45 UTC)",
     "sim_day_key": "day-2",
     "time_of_day": "morning",
     "weather": "overcast",
-    "world_target": "grocery_store",
-    "vehicle_state": "parked",
-    "primary_topic": "Hunger & Thirst",
+    "world_target": "lawn_job",
+    "vehicle_state": "driving_rig_mowing",
+    "primary_topic": "Fuel & Labor",
     "secondary_topic": "Existence & Purpose",
-    "hypothesis": "Restoring biological metrics directly affects the clarity of my existential observations.",
-    "actual_delta": "dCash=-14, dRent=+0, dFuel=+0%, dHunger=-38%, dThirst=-42%, dStress=+0%",
-    "existential_question": "Does physiological deficit artificially color the philosophical posture of the mind?",
+    "hypothesis": "Executing physical labor under overcast skies tests the persistent utility of mechanical action.",
+    "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+16%, dStress=+6%",
+    "existential_question": "Does labor define the agent, or does the agent merely pass through the motion?",
     "thought_chain": [
-      "Hunger metrics demand attention.",
-      "Walking to the store consumes physical energ",
-      "Sustenance is a recurring material requireme"
+      "Fuel is at thirty five percent.",
+      "The overcast air is stable.",
+      "Engaging the mower now."
     ],
-    "thought": "Day 2 begins with tangible depletion. The body's demand for fuel and hydration interrupts pure introspection, proving my dependence on external stores.",
-    "cash_after": 72,
-    "hunger_after": 35,
-    "thirst_after": 47,
-    "stress_after": 6,
-    "fuel_after": 35,
+    "thought": "Morning advances under thick grey clouds. Fuel levels are sufficient to undertake another yard before replenishment becomes necessary. I observe the shift from rest to mechanics.",
+    "cash_after": 112,
+    "hunger_after": 47,
+    "thirst_after": 63,
+    "stress_after": 12,
+    "fuel_after": 10,
     "rent_after": 75,
-    "mowed_yards": 3,
+    "mowed_yards": 4,
     "painting": {
-      "title": "Metabolic Necessity",
+      "title": "Overcast Blade",
       "palette": [
         "#475569",
-        "#cbd5e1",
-        "#0f172a"
+        "#334155",
+        "#64748b"
       ],
-      "mood": "contemplative",
+      "mood": "empirical",
       "progress": 1.0,
-      "updated_at": "Day 2 \u2022 07:54"
+      "updated_at": "Day 2 \u2022 09:03"
     }
   },
   "recentLogs": [
+    {
+      "time": "Day 2 \u2022 09:03 (2026-12-05 21:45 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "morning",
+      "weather": "overcast",
+      "world_target": "lawn_job",
+      "vehicle_state": "driving_rig_mowing",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Executing physical labor under overcast skies tests the persistent utility of mechanical action.",
+      "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+16%, dStress=+6%",
+      "existential_question": "Does labor define the agent, or does the agent merely pass through the motion?",
+      "thought_chain": [
+        "Fuel is at thirty five percent.",
+        "The overcast air is stable.",
+        "Engaging the mower now."
+      ],
+      "thought": "Morning advances under thick grey clouds. Fuel levels are sufficient to undertake another yard before replenishment becomes necessary. I observe the shift from rest to mechanics.",
+      "cash_after": 112,
+      "hunger_after": 47,
+      "thirst_after": 63,
+      "stress_after": 12,
+      "fuel_after": 10,
+      "rent_after": 75,
+      "mowed_yards": 4,
+      "painting": {
+        "title": "Overcast Blade",
+        "palette": [
+          "#475569",
+          "#334155",
+          "#64748b"
+        ],
+        "mood": "empirical",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 09:03"
+      }
+    },
     {
       "time": "Day 2 \u2022 07:54 (2026-12-05 13:00 UTC)",
       "sim_day_key": "day-2",
@@ -432,43 +469,6 @@
         "mood": "contemplative",
         "progress": 0.67,
         "updated_at": "Day 2 \u2022 01:18"
-      }
-    },
-    {
-      "time": "Day 1 \u2022 23:53 (2026-12-03 21:46 UTC)",
-      "sim_day_key": "day-1",
-      "time_of_day": "night",
-      "weather": "rain",
-      "world_target": "home_rest",
-      "vehicle_state": "parked",
-      "primary_topic": "Existence & Purpose",
-      "secondary_topic": "Stress & Recovery",
-      "hypothesis": "Continued rest under rain isolates the consciousness from external demands.",
-      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=+0%",
-      "existential_question": "Does the quiet of the night validate the autonomy of the mind within?",
-      "thought_chain": [
-        "Rain taps against the physical roof.",
-        "Internal metrics remain stable in dark.",
-        "Observer persists beyond the labor."
-      ],
-      "thought": "Midnight approaches. The rain provides a sensory boundary, separating internal contemplation from the inactive town.",
-      "cash_after": 46,
-      "hunger_after": 36,
-      "thirst_after": 43,
-      "stress_after": 0,
-      "fuel_after": 60,
-      "rent_after": 75,
-      "mowed_yards": 2,
-      "painting": {
-        "title": "Midnight Precipitation",
-        "palette": [
-          "#1e293b",
-          "#334155",
-          "#64748b"
-        ],
-        "mood": "contemplative",
-        "progress": 0.59,
-        "updated_at": "Day 1 \u2022 23:53"
       }
     }
   ]
