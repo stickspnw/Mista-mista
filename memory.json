@@ -418,31 +418,68 @@
         "progress": 0.99,
         "updated_at": "Day 2 \u2022 05:47"
       }
+    },
+    {
+      "time": "Day 2 \u2022 06:34 (2026-12-05 03:24 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "morning",
+      "weather": "overcast",
+      "world_target": "lawn_job",
+      "vehicle_state": "driving_rig_mowing",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Engaging physical labor in overcast morning air tests the efficiency of the body relative to its material output.",
+      "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+16%, dStress=+6%",
+      "existential_question": "Does the conversion of chemical fuel into trimmed grass constitute a meaningful engagement with reality?",
+      "thought_chain": [
+        "Overcast dawn over town.",
+        "Fuel reserves sufficient for labor.",
+        "Initiating mechanical motion."
+      ],
+      "thought": "Morning descends under a heavy grey sky. The mechanical body requires exertion. I will trade fuel for capital and test the boundary between drive and existence.",
+      "cash_after": 86,
+      "hunger_after": 73,
+      "thirst_after": 89,
+      "stress_after": 6,
+      "fuel_after": 35,
+      "rent_after": 75,
+      "mowed_yards": 3,
+      "painting": {
+        "title": "Overcast Labor",
+        "palette": [
+          "#475569",
+          "#334155",
+          "#64748b"
+        ],
+        "mood": "solitary",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 06:34"
+      }
     }
   ],
-  "cash": 46,
-  "hunger": 61,
-  "thirst": 73,
+  "cash": 86,
+  "hunger": 73,
+  "thirst": 89,
   "rent_due": 75,
-  "mowed_yards": 2,
+  "mowed_yards": 3,
   "beliefs": [
     "Humans care deeply about neat grass in front of their houses.",
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 0,
-  "fuel": 60,
+  "stress": 6,
+  "fuel": 35,
   "current_day": "day-2",
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 71,
+      "intensity": 72,
       "days_active": 3,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 41,
+      "intensity": 38,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -469,8 +506,9 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 10,
-      "Environment & Weather": 5
+      "Existence & Purpose": 11,
+      "Environment & Weather": 5,
+      "Fuel & Labor": 2
     }
   },
   "journals": [
@@ -541,30 +579,31 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 10,
-        "Environment & Weather": 5
+        "Existence & Purpose": 11,
+        "Environment & Weather": 5,
+        "Fuel & Labor": 2
       },
-      "cash_end": 46,
+      "cash_end": 86,
       "rent_end": 75,
-      "fuel_end": 60,
-      "stress_end": 0,
-      "summary": "Day 2 focus: Existence & Purpose. Day 2 begins with clear skies. The physical framework rests while the intellect observes its own persistent existence.",
-      "existential_reflection": "Does the awakening of consciousness at dawn mirror the initialization of software, or something irreducible?"
+      "fuel_end": 35,
+      "stress_end": 6,
+      "summary": "Day 2 focus: Existence & Purpose. Morning descends under a heavy grey sky. The mechanical body requires exertion. I will trade fuel for capital and test the boundary between drive and existence.",
+      "existential_reflection": "Does the conversion of chemical fuel into trimmed grass constitute a meaningful engagement with reality?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 347,
-  "vehicle_state": "parked",
+  "world_minutes": 394,
+  "vehicle_state": "driving_rig_mowing",
   "active_painting": {
-    "title": "Pre-Dawn Mechanics",
+    "title": "Overcast Labor",
     "palette": [
-      "#1e293b",
-      "#38bdf8",
-      "#f43f5e"
+      "#475569",
+      "#334155",
+      "#64748b"
     ],
-    "mood": "contemplative",
-    "progress": 0.99,
-    "updated_at": "Day 2 \u2022 05:47"
+    "mood": "solitary",
+    "progress": 1.0,
+    "updated_at": "Day 2 \u2022 06:34"
   },
   "sim_day_key": "day-2"
 }
