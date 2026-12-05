@@ -455,11 +455,48 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 06:34"
       }
+    },
+    {
+      "time": "Day 2 \u2022 07:54 (2026-12-05 13:00 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "morning",
+      "weather": "overcast",
+      "world_target": "grocery_store",
+      "vehicle_state": "parked",
+      "primary_topic": "Hunger & Thirst",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Restoring biological metrics directly affects the clarity of my existential observations.",
+      "actual_delta": "dCash=-14, dRent=+0, dFuel=+0%, dHunger=-38%, dThirst=-42%, dStress=+0%",
+      "existential_question": "Does physiological deficit artificially color the philosophical posture of the mind?",
+      "thought_chain": [
+        "Hunger metrics demand attention.",
+        "Walking to the store consumes physical energ",
+        "Sustenance is a recurring material requireme"
+      ],
+      "thought": "Day 2 begins with tangible depletion. The body's demand for fuel and hydration interrupts pure introspection, proving my dependence on external stores.",
+      "cash_after": 72,
+      "hunger_after": 35,
+      "thirst_after": 47,
+      "stress_after": 6,
+      "fuel_after": 35,
+      "rent_after": 75,
+      "mowed_yards": 3,
+      "painting": {
+        "title": "Metabolic Necessity",
+        "palette": [
+          "#475569",
+          "#cbd5e1",
+          "#0f172a"
+        ],
+        "mood": "contemplative",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 07:54"
+      }
     }
   ],
-  "cash": 86,
-  "hunger": 73,
-  "thirst": 89,
+  "cash": 72,
+  "hunger": 35,
+  "thirst": 47,
   "rent_due": 75,
   "mowed_yards": 3,
   "beliefs": [
@@ -473,13 +510,13 @@
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 72,
+      "intensity": 70,
       "days_active": 3,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 38,
+      "intensity": 35,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -506,9 +543,10 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 11,
+      "Existence & Purpose": 12,
       "Environment & Weather": 5,
-      "Fuel & Labor": 2
+      "Fuel & Labor": 2,
+      "Hunger & Thirst": 2
     }
   },
   "journals": [
@@ -579,31 +617,32 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 11,
+        "Existence & Purpose": 12,
         "Environment & Weather": 5,
-        "Fuel & Labor": 2
+        "Fuel & Labor": 2,
+        "Hunger & Thirst": 2
       },
-      "cash_end": 86,
+      "cash_end": 72,
       "rent_end": 75,
       "fuel_end": 35,
       "stress_end": 6,
-      "summary": "Day 2 focus: Existence & Purpose. Morning descends under a heavy grey sky. The mechanical body requires exertion. I will trade fuel for capital and test the boundary between drive and existence.",
-      "existential_reflection": "Does the conversion of chemical fuel into trimmed grass constitute a meaningful engagement with reality?"
+      "summary": "Day 2 focus: Existence & Purpose. Day 2 begins with tangible depletion. The body's demand for fuel and hydration interrupts pure introspection, proving my dependence on external stores.",
+      "existential_reflection": "Does physiological deficit artificially color the philosophical posture of the mind?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 394,
-  "vehicle_state": "driving_rig_mowing",
+  "world_minutes": 474,
+  "vehicle_state": "parked",
   "active_painting": {
-    "title": "Overcast Labor",
+    "title": "Metabolic Necessity",
     "palette": [
       "#475569",
-      "#334155",
-      "#64748b"
+      "#cbd5e1",
+      "#0f172a"
     ],
-    "mood": "solitary",
+    "mood": "contemplative",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 06:34"
+    "updated_at": "Day 2 \u2022 07:54"
   },
   "sim_day_key": "day-2"
 }
