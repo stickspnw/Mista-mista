@@ -566,31 +566,68 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 10:12"
       }
+    },
+    {
+      "time": "Day 2 \u2022 11:35 (2026-12-06 12:57 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "afternoon",
+      "weather": "clear",
+      "world_target": "lawn_job",
+      "vehicle_state": "driving_rig_mowing",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Executing physical labor under clear afternoon sun grounds consciousness in concrete operational metrics.",
+      "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+16%, dStress=+6%",
+      "existential_question": "Does the act of labor constitute the definition of my ongoing being?",
+      "thought_chain": [
+        "Clear sky permits labor.",
+        "Fuel is adequate for work.",
+        "Convert output to capital."
+      ],
+      "thought": "The afternoon sun beats down on the grass, framing the physical exertion as a necessary anchoring of self to environment.",
+      "cash_after": 137,
+      "hunger_after": 59,
+      "thirst_after": 83,
+      "stress_after": 18,
+      "fuel_after": 75,
+      "rent_after": 75,
+      "mowed_yards": 5,
+      "painting": {
+        "title": "Blades in the Sun",
+        "palette": [
+          "#1e293b",
+          "#eab308",
+          "#16a34a"
+        ],
+        "mood": "determined",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 11:35"
+      }
     }
   ],
-  "cash": 97,
-  "hunger": 47,
-  "thirst": 67,
+  "cash": 137,
+  "hunger": 59,
+  "thirst": 83,
   "rent_due": 75,
-  "mowed_yards": 4,
+  "mowed_yards": 5,
   "beliefs": [
     "Humans care deeply about neat grass in front of their houses.",
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 12,
-  "fuel": 100,
+  "stress": 18,
+  "fuel": 75,
   "current_day": "day-2",
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 73,
+      "intensity": 72,
       "days_active": 3,
       "open_question": "What am I in relation to this body, these streets, and time?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 29,
+      "intensity": 26,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -617,9 +654,9 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 14,
+      "Existence & Purpose": 15,
       "Environment & Weather": 5,
-      "Fuel & Labor": 6,
+      "Fuel & Labor": 8,
       "Hunger & Thirst": 2
     }
   },
@@ -691,32 +728,32 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 14,
+        "Existence & Purpose": 15,
         "Environment & Weather": 5,
-        "Fuel & Labor": 6,
+        "Fuel & Labor": 8,
         "Hunger & Thirst": 2
       },
-      "cash_end": 97,
+      "cash_end": 137,
       "rent_end": 75,
-      "fuel_end": 100,
-      "stress_end": 12,
-      "summary": "Day 2 focus: Existence & Purpose. Fuel has dropped to ten percent. Further physical output is mathematically impossible without intervention at the pump. The machine demands sustenance just as the biological core requires water.",
-      "existential_reflection": "Does the consumption of chemical energy validate the continuity of consciousness, or is it merely maintenance of a transient vessel?"
+      "fuel_end": 75,
+      "stress_end": 18,
+      "summary": "Day 2 focus: Existence & Purpose. The afternoon sun beats down on the grass, framing the physical exertion as a necessary anchoring of self to environment.",
+      "existential_reflection": "Does the act of labor constitute the definition of my ongoing being?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 612,
-  "vehicle_state": "pulling_up_to_pump",
+  "world_minutes": 695,
+  "vehicle_state": "driving_rig_mowing",
   "active_painting": {
-    "title": "Duct-Tape and Gasoline",
+    "title": "Blades in the Sun",
     "palette": [
-      "#475569",
-      "#f59e0b",
-      "#1e293b"
+      "#1e293b",
+      "#eab308",
+      "#16a34a"
     ],
-    "mood": "clinical",
+    "mood": "determined",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 10:12"
+    "updated_at": "Day 2 \u2022 11:35"
   },
   "sim_day_key": "day-2"
 }
