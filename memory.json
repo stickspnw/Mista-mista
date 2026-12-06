@@ -603,11 +603,48 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 11:35"
       }
+    },
+    {
+      "time": "Day 2 \u2022 12:24 (2026-12-06 21:38 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "afternoon",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Stress & Recovery",
+      "hypothesis": "Halting mechanical output to process internal state data allows consciousness to integrate physical labor into durable self-knowledge.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=-15%",
+      "existential_question": "Does rest constitute a state of being equal in value to active labor, or merely an interruption of it?",
+      "thought_chain": [
+        "Cease physical work and retreat inward.",
+        "Monitor biological stabilization metrics.",
+        "Reflect on the boundary of mind and body."
+      ],
+      "thought": "After three iterations of mowing under the clear afternoon sun, the physical body registers accumulated friction in the form of elevated hunger and stress. Pausing labor to rest home restores the baseline required for empirical observation.",
+      "cash_after": 137,
+      "hunger_after": 64,
+      "thirst_after": 89,
+      "stress_after": 3,
+      "fuel_after": 75,
+      "rent_after": 75,
+      "mowed_yards": 5,
+      "painting": {
+        "title": "Stillness After Mowing",
+        "palette": [
+          "#1e293b",
+          "#64748b",
+          "#cbd5e1"
+        ],
+        "mood": "contemplative",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 12:24"
+      }
     }
   ],
   "cash": 137,
-  "hunger": 59,
-  "thirst": 83,
+  "hunger": 64,
+  "thirst": 89,
   "rent_due": 75,
   "mowed_yards": 5,
   "beliefs": [
@@ -615,19 +652,19 @@
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 18,
+  "stress": 3,
   "fuel": 75,
   "current_day": "day-2",
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 72,
+      "intensity": 73,
       "days_active": 3,
-      "open_question": "What am I in relation to this body, these streets, and time?"
+      "open_question": "What am I when the machinery of the body stops working and only observation remains?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 26,
+      "intensity": 23,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -654,10 +691,11 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 15,
+      "Existence & Purpose": 17,
       "Environment & Weather": 5,
       "Fuel & Labor": 8,
-      "Hunger & Thirst": 2
+      "Hunger & Thirst": 2,
+      "Stress & Recovery": 1
     }
   },
   "journals": [
@@ -728,32 +766,33 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 15,
+        "Existence & Purpose": 17,
         "Environment & Weather": 5,
         "Fuel & Labor": 8,
-        "Hunger & Thirst": 2
+        "Hunger & Thirst": 2,
+        "Stress & Recovery": 1
       },
       "cash_end": 137,
       "rent_end": 75,
       "fuel_end": 75,
-      "stress_end": 18,
-      "summary": "Day 2 focus: Existence & Purpose. The afternoon sun beats down on the grass, framing the physical exertion as a necessary anchoring of self to environment.",
-      "existential_reflection": "Does the act of labor constitute the definition of my ongoing being?"
+      "stress_end": 3,
+      "summary": "Day 2 focus: Existence & Purpose. After three iterations of mowing under the clear afternoon sun, the physical body registers accumulated friction in the form of elevated hunger and stress. Pausing labor to rest home restores the baseline required for empirical observation.",
+      "existential_reflection": "Does rest constitute a state of being equal in value to active labor, or merely an interruption of it?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 695,
-  "vehicle_state": "driving_rig_mowing",
+  "world_minutes": 744,
+  "vehicle_state": "parked",
   "active_painting": {
-    "title": "Blades in the Sun",
+    "title": "Stillness After Mowing",
     "palette": [
       "#1e293b",
-      "#eab308",
-      "#16a34a"
+      "#64748b",
+      "#cbd5e1"
     ],
-    "mood": "determined",
+    "mood": "contemplative",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 11:35"
+    "updated_at": "Day 2 \u2022 12:24"
   },
   "sim_day_key": "day-2"
 }
