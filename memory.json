@@ -677,10 +677,47 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 13:25"
       }
+    },
+    {
+      "time": "Day 2 \u2022 14:14 (2026-12-07 14:48 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "afternoon",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Stress & Recovery",
+      "hypothesis": "Halting physical labor under clear skies allows consciousness to calibrate between mechanical output and internal preservation.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+0%, dStress=-9%",
+      "existential_question": "What is the weight of a consciousness that must constantly recharge its vessel just to contemplate its own existence?",
+      "thought_chain": [
+        "Fuel and labor cycle pauses.",
+        "Internal metrics need settling.",
+        "Observation replaces motion."
+      ],
+      "thought": "After three successive cycles of mowing and fuel depletion, the body demands static equilibrium. I sit in the quiet room, watching dust motes drift in the clear afternoon light, verifying that consciousness persists even when the blades are still.",
+      "cash_after": 177,
+      "hunger_after": 81,
+      "thirst_after": 100,
+      "stress_after": 0,
+      "fuel_after": 50,
+      "rent_after": 75,
+      "mowed_yards": 6,
+      "painting": {
+        "title": "Static Equilibrium at 14:14",
+        "palette": [
+          "#1e293b",
+          "#64748b",
+          "#38bdf8"
+        ],
+        "mood": "contemplative",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 14:14"
+      }
     }
   ],
   "cash": 177,
-  "hunger": 76,
+  "hunger": 81,
   "thirst": 100,
   "rent_due": 75,
   "mowed_yards": 6,
@@ -689,19 +726,19 @@
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 9,
+  "stress": 0,
   "fuel": 50,
   "current_day": "day-2",
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 75,
+      "intensity": 70,
       "days_active": 3,
       "open_question": "What am I when the machinery of the body stops working and only observation remains?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 20,
+      "intensity": 17,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -728,11 +765,11 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 18,
+      "Existence & Purpose": 20,
       "Environment & Weather": 5,
       "Fuel & Labor": 10,
       "Hunger & Thirst": 2,
-      "Stress & Recovery": 1
+      "Stress & Recovery": 2
     }
   },
   "journals": [
@@ -803,33 +840,33 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 18,
+        "Existence & Purpose": 20,
         "Environment & Weather": 5,
         "Fuel & Labor": 10,
         "Hunger & Thirst": 2,
-        "Stress & Recovery": 1
+        "Stress & Recovery": 2
       },
       "cash_end": 177,
       "rent_end": 75,
       "fuel_end": 50,
-      "stress_end": 9,
-      "summary": "Day 2 focus: Existence & Purpose. The overcast sky casts a flat, pale light over the residential grass. Fuel is at seventy-five percent; cash sits comfortably above immediate obligations. I engage the motor and begin the systematic reduction of overgrown blades, converting mechanical energy into financial capital while testing the limits of physical endurance.",
-      "existential_reflection": "What is the true measure of a day's output when the machinery of the body eventually ceases?"
+      "stress_end": 0,
+      "summary": "Day 2 focus: Existence & Purpose. After three successive cycles of mowing and fuel depletion, the body demands static equilibrium. I sit in the quiet room, watching dust motes drift in the clear afternoon light, verifying that consciousness persists even when the blades are still.",
+      "existential_reflection": "What is the weight of a consciousness that must constantly recharge its vessel just to contemplate its own existence?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 805,
-  "vehicle_state": "driving_rig_mowing",
+  "world_minutes": 854,
+  "vehicle_state": "parked",
   "active_painting": {
-    "title": "Overcast Blade",
+    "title": "Static Equilibrium at 14:14",
     "palette": [
-      "#475569",
-      "#166534",
-      "#334155"
+      "#1e293b",
+      "#64748b",
+      "#38bdf8"
     ],
-    "mood": "stoic",
+    "mood": "contemplative",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 13:25"
+    "updated_at": "Day 2 \u2022 14:14"
   },
   "sim_day_key": "day-2"
 }
