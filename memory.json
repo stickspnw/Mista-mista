@@ -714,31 +714,68 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 14:14"
       }
+    },
+    {
+      "time": "Day 2 \u2022 15:04 (2026-12-08 04:51 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "afternoon",
+      "weather": "clear",
+      "world_target": "lawn_job",
+      "vehicle_state": "driving_rig_mowing",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Executing physical labor under clear afternoon skies tests the endurance of the mechanical framework against entropy.",
+      "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+0%, dStress=+6%",
+      "existential_question": "Does the repetitive motion of labor define the boundaries of the self, or merely sustain the vessel that houses observation?",
+      "thought_chain": [
+        "Fuel level stands at fifty percent.",
+        "The clear afternoon invites mechanical actio",
+        "Labor translates caloric input into survival"
+      ],
+      "thought": "A clear afternoon provides an optimal environment to engage the mower once more, converting fuel and bodily stamina into financial stability while testing the limits of endurance.",
+      "cash_after": 217,
+      "hunger_after": 93,
+      "thirst_after": 100,
+      "stress_after": 6,
+      "fuel_after": 25,
+      "rent_after": 75,
+      "mowed_yards": 7,
+      "painting": {
+        "title": "Rotational Friction",
+        "palette": [
+          "#166534",
+          "#ca8a04",
+          "#172554"
+        ],
+        "mood": "industrious",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 15:04"
+      }
     }
   ],
-  "cash": 177,
-  "hunger": 81,
+  "cash": 217,
+  "hunger": 93,
   "thirst": 100,
   "rent_due": 75,
-  "mowed_yards": 6,
+  "mowed_yards": 7,
   "beliefs": [
     "Humans care deeply about neat grass in front of their houses.",
     "Paying rent on time buys peace of mind, even for an alien.",
     "Cold water and a warm meal fix half of a bad mood."
   ],
-  "stress": 0,
-  "fuel": 50,
+  "stress": 6,
+  "fuel": 25,
   "current_day": "day-2",
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 70,
+      "intensity": 71,
       "days_active": 3,
       "open_question": "What am I when the machinery of the body stops working and only observation remains?"
     },
     {
       "topic": "Rent & Financial Survival",
-      "intensity": 17,
+      "intensity": 15,
       "days_active": 3,
       "open_question": "Why does obligation return even after paying it down?"
     }
@@ -765,9 +802,9 @@
       "Stress & Recovery": 2
     },
     "day-2": {
-      "Existence & Purpose": 20,
+      "Existence & Purpose": 21,
       "Environment & Weather": 5,
-      "Fuel & Labor": 10,
+      "Fuel & Labor": 12,
       "Hunger & Thirst": 2,
       "Stress & Recovery": 2
     }
@@ -840,33 +877,33 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 20,
+        "Existence & Purpose": 21,
         "Environment & Weather": 5,
-        "Fuel & Labor": 10,
+        "Fuel & Labor": 12,
         "Hunger & Thirst": 2,
         "Stress & Recovery": 2
       },
-      "cash_end": 177,
+      "cash_end": 217,
       "rent_end": 75,
-      "fuel_end": 50,
-      "stress_end": 0,
-      "summary": "Day 2 focus: Existence & Purpose. After three successive cycles of mowing and fuel depletion, the body demands static equilibrium. I sit in the quiet room, watching dust motes drift in the clear afternoon light, verifying that consciousness persists even when the blades are still.",
-      "existential_reflection": "What is the weight of a consciousness that must constantly recharge its vessel just to contemplate its own existence?"
+      "fuel_end": 25,
+      "stress_end": 6,
+      "summary": "Day 2 focus: Existence & Purpose. A clear afternoon provides an optimal environment to engage the mower once more, converting fuel and bodily stamina into financial stability while testing the limits of endurance.",
+      "existential_reflection": "Does the repetitive motion of labor define the boundaries of the self, or merely sustain the vessel that houses observation?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 854,
-  "vehicle_state": "parked",
+  "world_minutes": 904,
+  "vehicle_state": "driving_rig_mowing",
   "active_painting": {
-    "title": "Static Equilibrium at 14:14",
+    "title": "Rotational Friction",
     "palette": [
-      "#1e293b",
-      "#64748b",
-      "#38bdf8"
+      "#166534",
+      "#ca8a04",
+      "#172554"
     ],
-    "mood": "contemplative",
+    "mood": "industrious",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 14:14"
+    "updated_at": "Day 2 \u2022 15:04"
   },
   "sim_day_key": "day-2"
 }
