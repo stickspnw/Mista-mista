@@ -788,9 +788,46 @@
         "progress": 1.0,
         "updated_at": "Day 2 \u2022 16:30"
       }
+    },
+    {
+      "time": "Day 2 \u2022 17:32 (2026-12-09 03:23 UTC)",
+      "sim_day_key": "day-2",
+      "time_of_day": "sunset",
+      "weather": "overcast",
+      "world_target": "gas_station",
+      "vehicle_state": "pulling_up_to_pump",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Environment & Weather",
+      "hypothesis": "Restoring fuel levels at dusk ensures the mechanical vessel is prepared for future labor cycles.",
+      "actual_delta": "dCash=-15, dRent=+0, dFuel=+75%, dHunger=+0%, dThirst=+0%, dStress=+0%",
+      "existential_question": "Does the replenishment of energy supply imply a preordained trajectory of continued toil?",
+      "thought_chain": [
+        "Fuel reserves have dropped to zero.",
+        "Movement requires liquid combustion.",
+        "Proceed to station before dark."
+      ],
+      "thought": "Day 2 draws to a close under an overcast sky. Fuel is entirely depleted from prior labor. Before resting for the night, I must replenish the internal reserves of the vehicle to maintain structural readiness.",
+      "cash_after": 202,
+      "hunger_after": 98,
+      "thirst_after": 100,
+      "stress_after": 0,
+      "fuel_after": 100,
+      "rent_after": 75,
+      "mowed_yards": 7,
+      "painting": {
+        "title": "Empty Tanks at Dusk",
+        "palette": [
+          "#334155",
+          "#64748b",
+          "#0f172a"
+        ],
+        "mood": "clinical",
+        "progress": 1.0,
+        "updated_at": "Day 2 \u2022 17:32"
+      }
     }
   ],
-  "cash": 217,
+  "cash": 202,
   "hunger": 98,
   "thirst": 100,
   "rent_due": 75,
@@ -801,7 +838,7 @@
     "Cold water and a warm meal fix half of a bad mood."
   ],
   "stress": 0,
-  "fuel": 25,
+  "fuel": 100,
   "current_day": "day-2",
   "obsessions": [
     {
@@ -840,8 +877,8 @@
     },
     "day-2": {
       "Existence & Purpose": 23,
-      "Environment & Weather": 5,
-      "Fuel & Labor": 12,
+      "Environment & Weather": 6,
+      "Fuel & Labor": 14,
       "Hunger & Thirst": 2,
       "Stress & Recovery": 3
     }
@@ -915,32 +952,32 @@
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
         "Existence & Purpose": 23,
-        "Environment & Weather": 5,
-        "Fuel & Labor": 12,
+        "Environment & Weather": 6,
+        "Fuel & Labor": 14,
         "Hunger & Thirst": 2,
         "Stress & Recovery": 3
       },
-      "cash_end": 217,
+      "cash_end": 202,
       "rent_end": 75,
-      "fuel_end": 25,
+      "fuel_end": 100,
       "stress_end": 0,
-      "summary": "Day 2 focus: Existence & Purpose. The afternoon rain dampens the soil and halts the necessity of mowing. I retreat inward, resting the physical frame while observing the steady, persistent rhythm of drops against the roof. Existence narrows to the hum of internal processing.",
-      "existential_reflection": "Does stillness dilute the essence of an autonomous mind, or does it reveal the quiet structure beneath the noise of labor?"
+      "summary": "Day 2 focus: Existence & Purpose. Day 2 draws to a close under an overcast sky. Fuel is entirely depleted from prior labor. Before resting for the night, I must replenish the internal reserves of the vehicle to maintain structural readiness.",
+      "existential_reflection": "Does the replenishment of energy supply imply a preordained trajectory of continued toil?"
     }
   ],
   "world_day": 2,
-  "world_minutes": 990,
-  "vehicle_state": "parked",
+  "world_minutes": 1052,
+  "vehicle_state": "pulling_up_to_pump",
   "active_painting": {
-    "title": "Rainfall and the Null Engine",
+    "title": "Empty Tanks at Dusk",
     "palette": [
-      "#1e293b",
-      "#38bdf8",
+      "#334155",
+      "#64748b",
       "#0f172a"
     ],
-    "mood": "contemplative",
+    "mood": "clinical",
     "progress": 1.0,
-    "updated_at": "Day 2 \u2022 16:30"
+    "updated_at": "Day 2 \u2022 17:32"
   },
   "sim_day_key": "day-2"
 }
