@@ -102,6 +102,28 @@
     .round-heading { min-height: 35px; color: #c8caba; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
     .round-heading span { display: block; margin-top: 4px; color: #777c6e; font-size: 10px; font-weight: 550; letter-spacing: 0; text-transform: none; }
     .round-matches { display: flex; flex: 1; flex-direction: column; justify-content: space-around; gap: 14px; }
+    .pool-summary { margin: 0 0 20px; padding: 14px 16px; background: #d7f36a0c; border: 1px solid #d7f36a35; border-radius: 11px; }
+    .pool-summary strong { color: var(--lime); font-size: 13px; }
+    .pool-summary p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .standings-wrap { overflow-x: auto; margin-bottom: 22px; border: 1px solid #383e32; border-radius: 11px; }
+    .standings { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+    .standings th { padding: 10px 11px; color: #929789; background: #1b2018; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .standings td { padding: 10px 11px; border-top: 1px solid #ffffff0d; white-space: nowrap; }
+    .standings tr.qualifier td { background: #d7f36a0b; }
+    .standings .rank { color: var(--lime); font-weight: 850; }
+    .standings .stat-num { color: #b6baaa; font-variant-numeric: tabular-nums; }
+    .pool-games-title { margin: 0 0 12px; color: #c8caba; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .pool-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
+    .pool-games .match::after { display: none; }
+    .pool-game-number { color: #757a6d; font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .tiebreak-scores { display: flex; flex: 1 1 100%; align-items: center; gap: 5px; margin-top: 3px; color: var(--lime); font-size: 9px; }
+    .tiebreak-scores[hidden] { display: none; }
+    .tiebreak-round { margin: 0 0 22px; }
+    .tiebreak-round h4 { margin: 0 0 10px; color: #c8caba; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .tiebreak-round .pool-games { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }
+    .playoff-start { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; padding: 14px 16px; background: #d7f36a0c; border: 1px solid #d7f36a35; border-radius: 11px; }
+    .playoff-start p { margin: 0; color: #d5d8ca; font-size: 12px; line-height: 1.5; }
+    .playoff-start strong { color: var(--lime); }
     .match {
       position: relative; padding: 8px; background: #11140f; border: 1px solid #3b4135; border-radius: 11px;
     }
@@ -120,7 +142,7 @@
     }
     .pick-winner:hover { background: #d7f36a28; }
     .bye-note { margin: 7px 2px 1px; color: var(--lime); font-size: 9px; }
-    .score-form { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+    .score-form { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
     .score-input { width: 50px; height: 26px; padding: 3px 5px; color: var(--ink); background: #20251d; border: 1px solid #41483a; border-radius: 6px; font-size: 10px; text-align: center; outline: none; }
     .score-input::placeholder { color: #7d8275; }
     .score-dash { color: #6f7468; font-size: 10px; }
@@ -233,6 +255,8 @@
             </div>
             <div class="bracket-tools">
               <button class="button" type="button" id="print-button" hidden>Print bracket</button>
+              <button class="button primary" type="button" id="start-tiebreaker-button" hidden>Start tiebreaker →</button>
+              <button class="button primary" type="button" id="start-playoffs-button" hidden>Start playoffs →</button>
               <button class="button danger" type="button" id="new-bracket-button" hidden>New bracket</button>
             </div>
           </div>
@@ -247,7 +271,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'mista-mista-bracket-v1';
+      const STORAGE_KEY = 'mista-mista-bracket-v2';
       const $ = (selector) => document.querySelector(selector);
       const rosterInput = $('#player-names');
       const toast = $('#toast');
@@ -273,17 +297,34 @@
 
       function loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (!saved) return { title: '', players: [], rounds: null };
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mista-mista-bracket-v1');
+          if (!saved) return { title: '', players: [], stage: null, poolGames: [], tieBreakers: [], playoffs: null };
           const parsed = JSON.parse(saved);
-          if (!Array.isArray(parsed.players) || (parsed.rounds !== null && !Array.isArray(parsed.rounds))) {
+          if (!Array.isArray(parsed.players)) {
             throw new Error('Saved bracket data is not valid.');
           }
-          return parsed;
+          if (Array.isArray(parsed.poolGames)) {
+            return {
+              title: parsed.title || '',
+              players: parsed.players,
+              stage: parsed.stage || null,
+              poolGames: parsed.poolGames,
+              tieBreakers: Array.isArray(parsed.tieBreakers) ? parsed.tieBreakers : [],
+              playoffs: Array.isArray(parsed.playoffs) ? parsed.playoffs : null
+            };
+          }
+          return {
+            title: parsed.title || '',
+            players: parsed.players,
+            stage: null,
+            poolGames: [],
+            tieBreakers: [],
+            playoffs: null
+          };
         } catch (error) {
           console.error('Could not restore the saved bracket:', error);
-          setTimeout(() => showToast('Could not load the saved bracket. Start a new one to continue.'), 0);
-          return { title: '', players: [], rounds: null };
+          setTimeout(() => showToast('Could not load the saved tournament. Start a new one to continue.'), 0);
+          return { title: '', players: [], stage: null, poolGames: [], tieBreakers: [], playoffs: null };
         }
       }
 
@@ -304,17 +345,53 @@
         return `Round ${roundIndex + 1}`;
       }
 
-      function seededSlots(playerCount) {
+      function seededSlots(entrants) {
+        const playerCount = entrants.length;
         let order = [1, 2];
         for (let size = 2; size < 2 ** Math.ceil(Math.log2(playerCount)); size *= 2) {
           const nextSize = size * 2;
           order = order.flatMap((seed) => [seed, nextSize + 1 - seed]);
         }
-        return order.map((seed) => state.players[seed - 1]?.id ?? null);
+        return order.map((seed) => entrants[seed - 1]?.id ?? null);
       }
 
-      function buildBracket() {
-        const slots = seededSlots(state.players.length);
+      function buildPoolGames() {
+        const played = new Map(state.players.map((player) => [player.id, 0]));
+        const opponents = new Map(state.players.map((player) => [player.id, new Map()]));
+        const games = [];
+        while (state.players.some((player) => played.get(player.id) < 3)) {
+          const needingGames = state.players
+            .filter((player) => played.get(player.id) < 3)
+            .sort((a, b) => played.get(a.id) - played.get(b.id) || state.players.indexOf(a) - state.players.indexOf(b));
+          const first = needingGames[0];
+          const second = state.players
+            .filter((player) => player.id !== first.id)
+            .sort((a, b) =>
+              Number(played.get(a.id) >= 3) - Number(played.get(b.id) >= 3) ||
+              played.get(a.id) - played.get(b.id) ||
+              (opponents.get(first.id).get(a.id) || 0) - (opponents.get(first.id).get(b.id) || 0) ||
+              state.players.indexOf(a) - state.players.indexOf(b)
+            )[0];
+          games.push({ players: [first.id, second.id], winner: null, scores: ['', ''], tiebreakScores: ['', ''] });
+          played.set(first.id, played.get(first.id) + 1);
+          played.set(second.id, played.get(second.id) + 1);
+          opponents.get(first.id).set(second.id, (opponents.get(first.id).get(second.id) || 0) + 1);
+          opponents.get(second.id).set(first.id, (opponents.get(second.id).get(first.id) || 0) + 1);
+        }
+        return games;
+      }
+
+      function buildTournament() {
+        state.stage = 'pool';
+        state.poolGames = buildPoolGames();
+        state.tieBreakers = [];
+        state.playoffs = null;
+        saveState();
+        render();
+      }
+
+      function buildPlayoffBracket(entrants) {
+        const slots = seededSlots(entrants);
         const rounds = [];
         let matchCount = slots.length / 2;
         rounds.push({
@@ -333,14 +410,24 @@
             }))
           });
         }
-        state.rounds = rounds;
+        return rounds;
+      }
+
+      function startPlayoffs() {
+        if (state.stage !== 'pool' || !state.poolGames.every((game) => game.winner) ||
+            state.tieBreakers.some((round) => round.matches.some((game) => !game.winner)) ||
+            getTieBreakerGroup().length) return;
+        const qualifiers = getStandings().slice(0, Math.min(4, state.players.length)).map((row) => row.player);
+        state.playoffs = buildPlayoffBracket(qualifiers);
+        state.stage = 'playoffs';
         saveState();
         render();
       }
 
       function getMatchPlayers(roundIndex, matchIndex) {
-        if (roundIndex === 0) return state.rounds[0].matches[matchIndex].slots.map(findPlayer);
-        const previousMatches = state.rounds[roundIndex - 1].matches;
+        const rounds = state.playoffs || [];
+        if (roundIndex === 0) return rounds[0].matches[matchIndex].slots.map(findPlayer);
+        const previousMatches = rounds[roundIndex - 1].matches;
         return [matchWinner(previousMatches[matchIndex * 2]), matchWinner(previousMatches[matchIndex * 2 + 1])];
       }
 
@@ -362,27 +449,123 @@
       }
 
       function finalWinner() {
-        if (!state.rounds?.length) return null;
-        const finalMatch = state.rounds[state.rounds.length - 1].matches[0];
+        if (!state.playoffs?.length) return null;
+        const finalMatch = state.playoffs[state.playoffs.length - 1].matches[0];
         return matchWinner(finalMatch);
+      }
+
+      function getStandings() {
+        const stats = new Map(state.players.map((player, seed) => [player.id, {
+          player, seed, wins: 0, losses: 0, played: 0, pointsFor: 0, pointsAgainst: 0,
+          tieWins: 0, tieLosses: 0, tiePlayed: 0, tiePointsFor: 0, tiePointsAgainst: 0
+        }]));
+        state.poolGames.forEach((game) => {
+          const [first, second] = game.players.map((id) => stats.get(id));
+          if (!first || !second) return;
+          first.played += 1;
+          second.played += 1;
+          if (game.scores?.[0] !== '' && game.scores?.[1] !== '') {
+            first.pointsFor += Number(game.scores[0]);
+            first.pointsAgainst += Number(game.scores[1]);
+            second.pointsFor += Number(game.scores[1]);
+            second.pointsAgainst += Number(game.scores[0]);
+          }
+          const winner = stats.get(game.winner);
+          if (winner) {
+            winner.wins += 1;
+            (winner.player.id === first.player.id ? second : first).losses += 1;
+          }
+        });
+        state.tieBreakers.forEach((round) => round.matches.forEach((game) => {
+          const [first, second] = game.players.map((id) => stats.get(id));
+          if (!first || !second) return;
+          first.tiePlayed += 1;
+          second.tiePlayed += 1;
+          if (game.scores?.[0] !== '' && game.scores?.[1] !== '') {
+            first.tiePointsFor += Number(game.scores[0]);
+            first.tiePointsAgainst += Number(game.scores[1]);
+            second.tiePointsFor += Number(game.scores[1]);
+            second.tiePointsAgainst += Number(game.scores[0]);
+          }
+          if (game.tiebreakScores?.[0] !== '' && game.tiebreakScores?.[1] !== '') {
+            first.tiePointsFor += Number(game.tiebreakScores[0]);
+            first.tiePointsAgainst += Number(game.tiebreakScores[1]);
+            second.tiePointsFor += Number(game.tiebreakScores[1]);
+            second.tiePointsAgainst += Number(game.tiebreakScores[0]);
+          }
+          const winner = stats.get(game.winner);
+          if (winner) {
+            winner.tieWins += 1;
+            (winner.player.id === first.player.id ? second : first).tieLosses += 1;
+          }
+        }));
+        return [...stats.values()].sort((a, b) =>
+          b.wins - a.wins ||
+          (b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst) ||
+          b.pointsFor - a.pointsFor ||
+          b.tieWins - a.tieWins ||
+          (b.tiePointsFor - b.tiePointsAgainst) - (a.tiePointsFor - a.tiePointsAgainst) ||
+          b.tiePointsFor - a.tiePointsFor ||
+          a.seed - b.seed
+        );
+      }
+
+      function getTieBreakerGroup() {
+        const qualifierCount = Math.min(4, state.players.length);
+        const standings = getStandings();
+        if (standings.length <= qualifierCount) return [];
+        const key = (row) => [
+          row.wins,
+          row.pointsFor - row.pointsAgainst,
+          row.pointsFor,
+          row.tieWins,
+          row.tiePointsFor - row.tiePointsAgainst,
+          row.tiePointsFor
+        ].join(':');
+        const cutoffKey = key(standings[qualifierCount - 1]);
+        if (key(standings[qualifierCount]) !== cutoffKey) return [];
+        return standings.filter((row) => key(row) === cutoffKey).map((row) => row.player);
+      }
+
+      function startTieBreakerRound() {
+        if (state.stage !== 'pool' || !state.poolGames.every((game) => game.winner)) return;
+        const previous = state.tieBreakers[state.tieBreakers.length - 1];
+        if (previous?.matches.some((game) => !game.winner)) return;
+        const tiedPlayers = getTieBreakerGroup();
+        if (tiedPlayers.length < 2) return;
+        const matches = [];
+        for (let first = 0; first < tiedPlayers.length; first += 1) {
+          for (let second = first + 1; second < tiedPlayers.length; second += 1) {
+            matches.push({
+              players: [tiedPlayers[first].id, tiedPlayers[second].id],
+              winner: null,
+              scores: ['', ''],
+              tiebreakScores: ['', '']
+            });
+          }
+        }
+        state.tieBreakers.push({ matches });
+        saveState();
+        render();
       }
 
       function renderRoster() {
         const list = $('#roster-list');
         $('#player-count').textContent = state.players.length;
         $('#create-button').disabled = state.players.length < 2;
-        $('#roster-subtitle').textContent = state.rounds
-          ? 'Bracket is live. Start a new one to change players.'
+        $('#create-button').innerHTML = 'Build my tournament <span aria-hidden="true">→</span>';
+        $('#roster-subtitle').textContent = state.stage
+          ? 'Tournament is live. Start a new one to change players.'
           : 'Add players, one name per line.';
-        $('#seed-note').textContent = state.rounds
-          ? 'Seeds are locked for this bracket.'
+        $('#seed-note').textContent = state.stage
+          ? 'Seeds are locked for this tournament.'
           : 'Players are seeded in lineup order.';
         $('#tournament-title').value = state.title || '';
-        $('#tournament-title').disabled = Boolean(state.rounds);
-        rosterInput.disabled = Boolean(state.rounds);
-        $('#roster-form').querySelectorAll('button').forEach((button) => { button.disabled = Boolean(state.rounds); });
-        $('#shuffle-button').disabled = Boolean(state.rounds) || state.players.length < 2;
-        $('#clear-button').disabled = Boolean(state.rounds) || state.players.length === 0;
+        $('#tournament-title').disabled = Boolean(state.stage);
+        rosterInput.disabled = Boolean(state.stage);
+        $('#roster-form').querySelectorAll('button').forEach((button) => { button.disabled = Boolean(state.stage); });
+        $('#shuffle-button').disabled = Boolean(state.stage) || state.players.length < 2;
+        $('#clear-button').disabled = Boolean(state.stage) || state.players.length === 0;
 
         if (!state.players.length) {
           list.innerHTML = '<p class="empty-roster">Your bracket starts with the people in the room. Add two or more names to get going.</p>';
@@ -392,20 +575,32 @@
           <div class="player-row">
             <span class="seed">${index + 1}</span>
             <span class="player-name">${escapeHtml(player.name)}</span>
-            ${state.rounds ? '' : `<button class="remove-player" type="button" data-action="remove-player" data-player="${escapeHtml(player.id)}" aria-label="Remove ${escapeHtml(player.name)}">×</button>`}
+            ${state.stage ? '' : `<button class="remove-player" type="button" data-action="remove-player" data-player="${escapeHtml(player.id)}" aria-label="Remove ${escapeHtml(player.name)}">×</button>`}
           </div>
         `).join('');
       }
 
-      function renderTeam(player, match, side, roundIndex, matchIndex, active) {
+      function renderTeam(player, match, side, roundIndex, matchIndex, active, phase = 'playoffs') {
         if (!player) return '<div class="team tbd"><span class="team-name">To be decided</span></div>';
         const winner = matchWinner(match);
         const score = match.scores?.[side];
-        const canPick = active && !match.slots?.includes(null);
+        const canPick = active && (!match.slots || !match.slots.includes(null));
         return `<div class="team${winner?.id === player.id ? ' winner' : ''}">
           <span class="team-name" title="${escapeHtml(player.name)}">${escapeHtml(player.name)}</span>
           ${score !== '' && score !== undefined ? `<span class="team-score">${escapeHtml(score)}</span>` : ''}
-          ${canPick ? `<button class="pick-winner" type="button" data-action="winner" data-round="${roundIndex}" data-match="${matchIndex}" data-winner="${escapeHtml(player.id)}" aria-label="Select ${escapeHtml(player.name)} as winner">WIN</button>` : ''}
+          ${canPick ? `<button class="pick-winner" type="button" data-action="winner" data-phase="${phase}" data-round="${roundIndex}" data-match="${matchIndex}" data-winner="${escapeHtml(player.id)}" aria-label="Select ${escapeHtml(player.name)} as winner">WIN</button>` : ''}
+        </div>`;
+      }
+
+      function renderTiebreakScores(players, match) {
+        const tied = match.scores?.[0] !== '' && match.scores?.[1] !== '' &&
+          Number(match.scores[0]) === Number(match.scores[1]);
+        const scores = match.tiebreakScores || ['', ''];
+        return `<div class="tiebreak-scores" ${tied ? '' : 'hidden'}>
+          <span>TB</span>
+          <input class="score-input tiebreak-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[0].name)} tiebreak score" value="${escapeHtml(scores[0] ?? '')}">
+          <span>–</span>
+          <input class="score-input tiebreak-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[1].name)} tiebreak score" value="${escapeHtml(scores[1] ?? '')}">
         </div>`;
       }
 
@@ -416,49 +611,146 @@
         const canScore = playable && !hasBye;
         const scores = match.scores || ['', ''];
         const scoreForm = canScore ? `
-          <form class="score-form" data-action="score" data-round="${roundIndex}" data-match="${matchIndex}">
-            <input class="score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[0].name)} score" value="${escapeHtml(scores[0] ?? '')}">
+          <form class="score-form" data-action="score" data-phase="playoffs" data-round="${roundIndex}" data-match="${matchIndex}">
+            <input class="score-input main-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[0].name)} score" value="${escapeHtml(scores[0] ?? '')}">
             <span class="score-dash">–</span>
-            <input class="score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[1].name)} score" value="${escapeHtml(scores[1] ?? '')}">
+            <input class="score-input main-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[1].name)} score" value="${escapeHtml(scores[1] ?? '')}">
             <button class="save-score" type="submit">Save score</button>
+            ${renderTiebreakScores(players, match)}
           </form>` : '';
         return `<article class="match">
           <div class="match-label"><span>Match ${matchIndex + 1}</span>${hasBye ? '<span>Bye</span>' : ''}</div>
-          ${renderTeam(players[0], match, 0, roundIndex, matchIndex, canScore)}
-          ${renderTeam(players[1], match, 1, roundIndex, matchIndex, canScore)}
+          ${renderTeam(players[0], match, 0, roundIndex, matchIndex, canScore, 'playoffs')}
+          ${renderTeam(players[1], match, 1, roundIndex, matchIndex, canScore, 'playoffs')}
           ${hasBye ? '<p class="bye-note">Advances automatically</p>' : ''}
           ${scoreForm}
         </article>`;
       }
 
+      function renderPoolMatch(game, gameIndex, phase = 'pool', label = 'Pool game') {
+        const players = game.players.map(findPlayer);
+        const canScore = players.every(Boolean);
+        const roundIndex = phase === 'tiebreak' ? game.roundIndex : 0;
+        const scores = game.scores || ['', ''];
+        const scoreForm = canScore ? `
+          <form class="score-form" data-action="score" data-phase="${phase}" data-game="${gameIndex}" data-round="${phase === 'tiebreak' ? game.roundIndex : ''}">
+            <input class="score-input main-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[0].name)} score" value="${escapeHtml(scores[0] ?? '')}">
+            <span class="score-dash">–</span>
+            <input class="score-input main-score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[1].name)} score" value="${escapeHtml(scores[1] ?? '')}">
+            <button class="save-score" type="submit">Save score</button>
+            ${renderTiebreakScores(players, game)}
+          </form>` : '';
+        return `<article class="match">
+          <div class="match-label"><span>${label} ${gameIndex + 1}</span>${game.winner ? '<span>Final</span>' : ''}</div>
+          ${renderTeam(players[0], game, 0, roundIndex, gameIndex, canScore, phase)}
+          ${renderTeam(players[1], game, 1, roundIndex, gameIndex, canScore, phase)}
+          ${scoreForm}
+        </article>`;
+      }
+
+      function renderStandings() {
+        const standings = getStandings();
+        const qualifiers = Math.min(4, state.players.length);
+        return `<div class="standings-wrap">
+          <table class="standings">
+            <thead><tr><th>Seed</th><th>Player</th><th>Played</th><th>W</th><th>L</th><th>TB W</th><th>Diff</th></tr></thead>
+            <tbody>${standings.map((row, index) => `
+              <tr class="${index < qualifiers ? 'qualifier' : ''}">
+                <td class="rank">${index + 1}</td>
+                <td>${escapeHtml(row.player.name)}</td>
+                <td class="stat-num">${row.played}/3</td>
+                <td class="stat-num">${row.wins}</td>
+                <td class="stat-num">${row.losses}</td>
+                <td class="stat-num">${row.tieWins}</td>
+                <td class="stat-num">${row.pointsFor - row.pointsAgainst > 0 ? '+' : ''}${row.pointsFor - row.pointsAgainst}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      }
+
       function renderBracket() {
         const scroll = $('#bracket-scroll');
         const championArea = $('#champion-area');
-        $('#print-button').hidden = !state.rounds;
-        $('#new-bracket-button').hidden = !state.rounds;
-        if (!state.rounds) {
+        const inPool = state.stage === 'pool';
+        const inPlayoffs = state.stage === 'playoffs' && Array.isArray(state.playoffs);
+        const poolComplete = inPool && state.poolGames.every((game) => game.winner);
+        const latestTieRound = state.tieBreakers[state.tieBreakers.length - 1];
+        const tieRoundComplete = !latestTieRound || latestTieRound.matches.every((game) => game.winner);
+        const tiedPlayers = poolComplete && tieRoundComplete ? getTieBreakerGroup() : [];
+        const needsTieBreaker = tiedPlayers.length > 1;
+        $('#print-button').hidden = !inPlayoffs;
+        $('#start-tiebreaker-button').hidden = !needsTieBreaker;
+        $('#start-playoffs-button').hidden = !poolComplete || !tieRoundComplete || needsTieBreaker;
+        $('#new-bracket-button').hidden = !state.stage;
+        if (!state.stage) {
           $('#status-dot').classList.remove('live');
           $('#bracket-status').textContent = state.players.length
-            ? 'Add one more player to begin'
+            ? 'Ready to start pool play'
             : 'Waiting for players';
           championArea.innerHTML = '';
           scroll.innerHTML = `<div class="bracket-empty">
             <div>
               <div class="empty-art" aria-hidden="true">⌘</div>
               <h3>Your bracket is waiting</h3>
-              <p>Add your players, then build a bracket. Uneven lineups get automatic first-round byes.</p>
+              <p>Add your players to build a tournament where everyone plays at least three pool games before playoffs.</p>
             </div>
           </div>`;
           return;
         }
         $('#status-dot').classList.add('live');
+        championArea.innerHTML = '';
+        if (inPool) {
+          const completed = state.poolGames.filter((game) => game.winner).length;
+          const currentTieRound = latestTieRound && !tieRoundComplete
+            ? latestTieRound
+            : null;
+          $('#bracket-status').textContent = !poolComplete
+            ? `${completed} of ${state.poolGames.length} pool games decided`
+            : currentTieRound
+              ? `Tiebreaker round ${state.tieBreakers.length}: ${currentTieRound.matches.filter((game) => game.winner).length} of ${currentTieRound.matches.length}`
+              : needsTieBreaker
+                ? `${tiedPlayers.length} players tied for the final playoff spot`
+                : 'Pool play complete';
+          const qualifiers = Math.min(4, state.players.length);
+          let playoffAction;
+          if (!poolComplete) {
+            playoffAction = `<div class="pool-summary"><strong>Everyone gets at least three games.</strong><p>Finish all ${state.poolGames.length} pool matchups to set the standings. The top ${qualifiers} advance to single-elimination playoffs.</p></div>`;
+          } else if (currentTieRound) {
+            playoffAction = `<div class="pool-summary"><strong>Tiebreaker round ${state.tieBreakers.length} is underway.</strong><p>Decide every tiebreaker game to settle the playoff seeds.</p></div>`;
+          } else if (needsTieBreaker) {
+            playoffAction = `<div class="playoff-start">
+              <p><strong>${tiedPlayers.length} players are tied at the playoff cutoff.</strong><br>Play a head-to-head tiebreaker round to settle the final spots.</p>
+              <button class="button primary" type="button" data-action="start-tiebreaker">Start tiebreaker →</button>
+            </div>`;
+          } else {
+            playoffAction = `<div class="playoff-start">
+              <p><strong>Pool play is complete.</strong><br>The top ${qualifiers} ${qualifiers === 1 ? 'player advances' : 'players advance'} to playoffs.</p>
+              <button class="button primary" type="button" data-action="start-playoffs">Start playoffs →</button>
+            </div>`;
+          }
+          const tieBreakerHtml = state.tieBreakers.map((round, roundIndex) => `
+            <section class="tiebreak-round">
+              <h4>Tiebreaker round ${roundIndex + 1}</h4>
+              <div class="pool-games">${round.matches.map((game, gameIndex) =>
+                renderPoolMatch({ ...game, roundIndex }, gameIndex, 'tiebreak', 'Tiebreaker game')
+              ).join('')}</div>
+            </section>
+          `).join('');
+          scroll.innerHTML = `${playoffAction}
+            ${renderStandings()}
+            <h3 class="pool-games-title">Pool play · ${state.poolGames.length} games</h3>
+            <div class="pool-games">${state.poolGames.map((game, gameIndex) => renderPoolMatch(game, gameIndex)).join('')}</div>
+            ${tieBreakerHtml}`;
+          return;
+        }
         const champion = finalWinner();
-        const completed = state.rounds.reduce((sum, round, roundIndex) =>
+        const completed = state.playoffs.reduce((sum, round, roundIndex) =>
           sum + round.matches.filter((match, matchIndex) => {
             const players = getMatchPlayers(roundIndex, matchIndex);
             return (roundIndex === 0 && players.filter(Boolean).length === 1) || Boolean(match.winner);
           }).length, 0);
-        const total = state.rounds.reduce((sum, round) => sum + round.matches.length, 0);
+        const total = state.playoffs.reduce((sum, round) => sum + round.matches.length, 0);
         $('#bracket-status').textContent = champion
           ? 'Tournament complete'
           : `${completed} of ${total} matchups decided`;
@@ -467,9 +759,11 @@
           <div><small>Bracket champion</small><strong>${escapeHtml(champion.name)}</strong></div>
           <em>🏆 ${escapeHtml(state.title || 'Bracket Night')}</em>
         </div>` : '';
-        scroll.innerHTML = `<div class="rounds">${state.rounds.map((round, roundIndex) => `
-          <section class="round" aria-label="${roundName(roundIndex, state.rounds.length)}">
-            <h3 class="round-heading">${roundName(roundIndex, state.rounds.length)}<span>${round.matches.length} ${round.matches.length === 1 ? 'match' : 'matches'}</span></h3>
+        scroll.innerHTML = `${renderStandings()}
+          <h3 class="pool-games-title">Playoffs · Top ${Math.min(4, state.players.length)}</h3>
+          <div class="rounds">${state.playoffs.map((round, roundIndex) => `
+          <section class="round" aria-label="${roundName(roundIndex, state.playoffs.length)}">
+            <h3 class="round-heading">${roundName(roundIndex, state.playoffs.length)}<span>${round.matches.length} ${round.matches.length === 1 ? 'match' : 'matches'}</span></h3>
             <div class="round-matches">${round.matches.map((match, matchIndex) => renderMatch(roundIndex, matchIndex, match)).join('')}</div>
           </section>
         `).join('')}</div>`;
@@ -494,22 +788,46 @@
 
       function clearDependentMatches(roundIndex, matchIndex) {
         let nextMatchIndex = Math.floor(matchIndex / 2);
-        for (let nextRound = roundIndex + 1; nextRound < state.rounds.length; nextRound += 1) {
-          const match = state.rounds[nextRound].matches[nextMatchIndex];
+        for (let nextRound = roundIndex + 1; nextRound < state.playoffs.length; nextRound += 1) {
+          const match = state.playoffs[nextRound].matches[nextMatchIndex];
           match.winner = null;
           match.scores = ['', ''];
+          match.tiebreakScores = ['', ''];
           nextMatchIndex = Math.floor(nextMatchIndex / 2);
         }
       }
 
-      function setWinner(roundIndex, matchIndex, winnerId, scores = null) {
-        const match = state.rounds[roundIndex]?.matches[matchIndex];
+      function setPoolWinner(gameIndex, winnerId, scores = null, tiebreakScores = null) {
+        const game = state.poolGames[gameIndex];
+        if (!game || !game.players.includes(winnerId)) return;
+        if (state.tieBreakers.length) state.tieBreakers = [];
+        game.winner = winnerId;
+        if (scores) game.scores = scores;
+        if (tiebreakScores) game.tiebreakScores = tiebreakScores;
+        saveState();
+        render();
+      }
+
+      function setTieBreakerWinner(roundIndex, gameIndex, winnerId, scores = null, tiebreakScores = null) {
+        const game = state.tieBreakers[roundIndex]?.matches[gameIndex];
+        if (!game || !game.players.includes(winnerId)) return;
+        if (roundIndex < state.tieBreakers.length - 1) state.tieBreakers = state.tieBreakers.slice(0, roundIndex + 1);
+        game.winner = winnerId;
+        if (scores) game.scores = scores;
+        if (tiebreakScores) game.tiebreakScores = tiebreakScores;
+        saveState();
+        render();
+      }
+
+      function setWinner(roundIndex, matchIndex, winnerId, scores = null, tiebreakScores = null) {
+        const match = state.playoffs[roundIndex]?.matches[matchIndex];
         if (!match) return;
         const players = getMatchPlayers(roundIndex, matchIndex);
         if (!players.every(Boolean) || !players.some((player) => player.id === winnerId)) return;
         if (match.winner !== winnerId) clearDependentMatches(roundIndex, matchIndex);
         match.winner = winnerId;
         if (scores) match.scores = scores;
+        if (tiebreakScores) match.tiebreakScores = tiebreakScores;
         saveState();
         render();
       }
@@ -529,8 +847,8 @@
 
       $('#create-button').addEventListener('click', () => {
         if (state.players.length < 2) return;
-        buildBracket();
-        showToast(`Bracket built for ${state.players.length} players.`);
+        buildTournament();
+        showToast(`Pool play set: ${state.poolGames.length} games, with at least three for every player.`);
       });
 
       $('#shuffle-button').addEventListener('click', () => {
@@ -552,7 +870,7 @@
 
       $('#roster-list').addEventListener('click', (event) => {
         const button = event.target.closest('[data-action="remove-player"]');
-        if (!button || state.rounds) return;
+        if (!button || state.stage) return;
         state.players = state.players.filter((player) => player.id !== button.dataset.player);
         saveState();
         render();
@@ -560,36 +878,71 @@
 
       $('#bracket-scroll').addEventListener('click', (event) => {
         const button = event.target.closest('[data-action="winner"]');
-        if (!button) return;
+        if (!button) {
+          if (event.target.closest('[data-action="start-tiebreaker"]')) startTieBreakerRound();
+          else if (event.target.closest('[data-action="start-playoffs"]')) startPlayoffs();
+          return;
+        }
+        if (button.dataset.phase === 'pool') {
+          setPoolWinner(Number(button.dataset.match), button.dataset.winner);
+          return;
+        }
+        if (button.dataset.phase === 'tiebreak') {
+          setTieBreakerWinner(Number(button.dataset.round), Number(button.dataset.match), button.dataset.winner);
+          return;
+        }
         setWinner(Number(button.dataset.round), Number(button.dataset.match), button.dataset.winner);
+      });
+
+      $('#bracket-scroll').addEventListener('input', (event) => {
+        if (!event.target.matches('.main-score-input')) return;
+        const form = event.target.closest('.score-form');
+        const scores = [...form.querySelectorAll('.main-score-input')].map((input) => input.value.trim());
+        const tied = scores[0] !== '' && scores[1] !== '' && Number(scores[0]) === Number(scores[1]);
+        form.querySelector('.tiebreak-scores').hidden = !tied;
       });
 
       $('#bracket-scroll').addEventListener('submit', (event) => {
         const form = event.target.closest('form[data-action="score"]');
         if (!form) return;
         event.preventDefault();
-        const inputs = [...form.querySelectorAll('input')];
-        const scores = inputs.map((input) => input.value.trim());
+        const scores = [...form.querySelectorAll('.main-score-input')].map((input) => input.value.trim());
+        const tiebreakScores = [...form.querySelectorAll('.tiebreak-score-input')].map((input) => input.value.trim());
         if (scores.some((score) => score === '' || !Number.isInteger(Number(score)) || Number(score) < 0)) {
           showToast('Enter a non-negative whole-number score for both players.');
           return;
         }
-        if (Number(scores[0]) === Number(scores[1])) {
-          showToast('Scores are tied. Choose a winner before saving.');
+        const tied = Number(scores[0]) === Number(scores[1]);
+        if (tied && tiebreakScores.some((score) => score === '' || !Number.isInteger(Number(score)) || Number(score) < 0)) {
+          showToast('Scores are tied. Enter both tiebreak scores before saving.');
+          form.querySelector('.tiebreak-scores').hidden = false;
+          return;
+        }
+        if (tied && Number(tiebreakScores[0]) === Number(tiebreakScores[1])) {
+          showToast('Tiebreak scores must be different to decide a winner.');
           return;
         }
         const roundIndex = Number(form.dataset.round);
         const matchIndex = Number(form.dataset.match);
-        const players = getMatchPlayers(roundIndex, matchIndex);
-        const winner = Number(scores[0]) > Number(scores[1]) ? players[0] : players[1];
-        setWinner(roundIndex, matchIndex, winner.id, scores);
+        const players = form.dataset.phase === 'pool'
+          ? state.poolGames[Number(form.dataset.game)].players.map(findPlayer)
+          : form.dataset.phase === 'tiebreak'
+            ? state.tieBreakers[roundIndex].matches[Number(form.dataset.game)].players.map(findPlayer)
+            : getMatchPlayers(roundIndex, matchIndex);
+        const decisiveScores = tied ? tiebreakScores : scores;
+        const winner = Number(decisiveScores[0]) > Number(decisiveScores[1]) ? players[0] : players[1];
+        if (form.dataset.phase === 'pool') setPoolWinner(Number(form.dataset.game), winner.id, scores, tied ? tiebreakScores : ['', '']);
+        else if (form.dataset.phase === 'tiebreak') setTieBreakerWinner(roundIndex, Number(form.dataset.game), winner.id, scores, tied ? tiebreakScores : ['', '']);
+        else setWinner(roundIndex, matchIndex, winner.id, scores, tied ? tiebreakScores : ['', '']);
       });
 
       $('#print-button').addEventListener('click', () => window.print());
+      $('#start-tiebreaker-button').addEventListener('click', startTieBreakerRound);
+      $('#start-playoffs-button').addEventListener('click', startPlayoffs);
 
       $('#new-bracket-button').addEventListener('click', () => {
         if (!window.confirm('Start a new bracket? This will clear the current tournament.')) return;
-        state = { title: '', players: [], rounds: null };
+        state = { title: '', players: [], stage: null, poolGames: [], tieBreakers: [], playoffs: null };
         saveState();
         render();
       });
