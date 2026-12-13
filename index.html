@@ -1,1587 +1,602 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mista-mista • Living 3D World</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130f">
+  <link rel="icon" href="data:,">
+  <title>Bracket Night — Mista-mista</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #070d18; color: #f1f5f9;
-      font-family: system-ui, -apple-system, sans-serif;
-      touch-action: none;
+    :root {
+      color-scheme: dark;
+      --ink: #f4f2e9;
+      --muted: #9c9e91;
+      --paper: #191d17;
+      --panel: #20251d;
+      --line: #383e32;
+      --lime: #d7f36a;
+      --orange: #ff875c;
+      --shadow: 0 18px 55px #080a0780;
     }
-    #canvas-wrap { position: fixed; inset: 0; }
-    .hud-top {
-      position: fixed; top: 10px; left: 10px; right: 10px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      pointer-events: none; z-index: 10;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 0%, #353d203d, transparent 38rem),
+        radial-gradient(ellipse at 4% 48%, #252d2030, transparent 36rem),
+        #10130f;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    .panel {
-      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 12px; padding: 8px 11px; pointer-events: auto;
-      max-width: 100%;
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(1240px, calc(100% - 40px)); margin: 0 auto; padding: 25px 0 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; color: #14170e; background: var(--lime); border-radius: 9px; font-size: 18px; }
+    .top-note { color: var(--muted); font-size: 12px; }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin: 72px 0 38px; }
+    .eyebrow { margin: 0 0 12px; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font-size: clamp(42px, 7vw, 78px); line-height: .96; letter-spacing: -.075em; }
+    h1 span { color: var(--lime); }
+    .hero-copy { max-width: 310px; margin: 0 0 5px; color: #b6b8ad; font-size: 14px; line-height: 1.65; }
+    .layout { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); align-items: start; gap: 18px; }
+    .panel { overflow: hidden; background: linear-gradient(150deg, #23281f, #191d17 75%); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 21px 16px; }
+    .panel-title { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .count { display: inline-flex; min-width: 34px; height: 28px; align-items: center; justify-content: center; padding: 0 9px; color: var(--lime); background: #d7f36a18; border: 1px solid #d7f36a40; border-radius: 99px; font-size: 12px; font-weight: 800; }
+    .roster-form { padding: 0 21px 17px; }
+    .roster-input {
+      display: block; width: 100%; min-height: 82px; resize: vertical; padding: 12px 13px;
+      color: var(--ink); background: #11140f; border: 1px solid #42483a; border-radius: 11px;
+      font-size: 13px; line-height: 1.45; outline: none;
     }
-    .hud-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
-    .clock-pill {
-      background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(125, 211, 252, 0.35);
-      color: #7dd3fc; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-variant-numeric: tabular-nums;
+    .roster-input:focus, .title-input:focus, .score-input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px #d7f36a18; }
+    .roster-input::placeholder, .title-input::placeholder { color: #73776b; }
+    .hint { margin: 8px 0 13px; color: #83877b; font-size: 11px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .button {
+      display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 13px; color: var(--ink); background: #2b3126; border: 1px solid #454c3d;
+      border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 750;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
     }
-    .activity-pill {
-      background: rgba(37, 99, 235, 0.25); border: 1px solid rgba(96, 165, 250, 0.4);
-      color: #bfdbfe; border-radius: 8px; padding: 2px 8px; font-size: 11px;
+    .button:hover:not(:disabled) { transform: translateY(-1px); background: #353d2d; border-color: #69734d; }
+    .button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+    .button:disabled { cursor: not-allowed; opacity: .42; }
+    .button.primary { color: #14170e; background: var(--lime); border-color: var(--lime); }
+    .button.primary:hover:not(:disabled) { background: #e4ff82; border-color: #e4ff82; }
+    .button.quiet { color: #c3c6b9; background: transparent; border-color: transparent; }
+    .button.danger { color: #ffab91; }
+    .roster-list { max-height: 310px; overflow: auto; padding: 0 12px 12px; }
+    .empty-roster { margin: 0 9px 14px; padding: 20px 14px; color: #898d80; background: #131610; border: 1px dashed #41473a; border-radius: 11px; font-size: 12px; line-height: 1.55; text-align: center; }
+    .player-row { display: flex; align-items: center; gap: 10px; min-height: 43px; padding: 6px 9px; border-bottom: 1px solid #ffffff0d; }
+    .seed { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; color: #b2b6a7; background: #30362a; border-radius: 7px; font-size: 10px; font-weight: 800; }
+    .player-name { overflow: hidden; flex: 1; color: #e4e5dc; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .remove-player { display: grid; width: 28px; height: 28px; place-items: center; color: #a4a799; background: transparent; border: 0; border-radius: 7px; cursor: pointer; font-size: 18px; }
+    .remove-player:hover { color: #ffab91; background: #ff875c18; }
+    .roster-footer { padding: 15px 21px 20px; border-top: 1px solid #ffffff0c; }
+    .roster-footer .button { width: 100%; min-height: 44px; }
+    .roster-tools { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .roster-tools .button { min-height: 31px; padding: 0 7px; font-size: 11px; }
+    .title-wrap { display: flex; gap: 9px; padding: 0 21px 18px; }
+    .title-input { width: 100%; min-width: 0; padding: 9px 11px; color: var(--ink); background: #11140f; border: 1px solid #42483a; border-radius: 9px; font-size: 13px; outline: none; }
+    .right-column { min-width: 0; }
+    .bracket-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px 21px; }
+    .bracket-head h2 { margin: 0; font-size: 15px; }
+    .bracket-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .status-dot { width: 7px; height: 7px; background: #a6a99b; border-radius: 50%; }
+    .status-dot.live { background: var(--lime); box-shadow: 0 0 12px #d7f36a90; }
+    .bracket-tools { display: flex; gap: 7px; }
+    .bracket-tools .button { min-height: 32px; padding: 0 9px; font-size: 11px; }
+    .bracket-scroll { min-height: 430px; overflow: auto; padding: 20px; border-top: 1px solid #ffffff0d; }
+    .bracket-empty { display: grid; min-height: 385px; place-items: center; text-align: center; }
+    .empty-art { display: grid; width: 76px; height: 76px; place-items: center; margin: 0 auto 17px; color: var(--lime); background: #d7f36a0c; border: 1px solid #d7f36a35; border-radius: 24px; font-size: 35px; transform: rotate(-5deg); }
+    .bracket-empty h3 { margin: 0 0 7px; font-size: 16px; }
+    .bracket-empty p { max-width: 255px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .rounds { display: flex; align-items: stretch; gap: 25px; width: max-content; min-width: 100%; }
+    .round { display: flex; width: 216px; flex: 0 0 216px; flex-direction: column; }
+    .round-heading { min-height: 35px; color: #c8caba; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .round-heading span { display: block; margin-top: 4px; color: #777c6e; font-size: 10px; font-weight: 550; letter-spacing: 0; text-transform: none; }
+    .round-matches { display: flex; flex: 1; flex-direction: column; justify-content: space-around; gap: 14px; }
+    .match {
+      position: relative; padding: 8px; background: #11140f; border: 1px solid #3b4135; border-radius: 11px;
     }
-    .ai-pill {
-      background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #a7f3d0; border-radius: 8px; padding: 2px 8px; font-size: 11px;
+    .match::after { position: absolute; top: 50%; left: calc(100% + 1px); width: 13px; height: 1px; background: #59604c; content: ""; }
+    .round:last-child .match::after { display: none; }
+    .match-label { display: flex; justify-content: space-between; margin: 0 2px 6px; color: #757a6d; font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .team { display: flex; min-height: 34px; align-items: center; gap: 5px; padding: 4px 6px; color: #d9dbd1; background: #20251d; border-radius: 6px; font-size: 11px; }
+    .team + .team { margin-top: 4px; }
+    .team.winner { color: #eaffaa; background: #d7f36a17; }
+    .team.tbd { color: #787d70; background: #ffffff05; font-style: italic; }
+    .team-name { overflow: hidden; flex: 1; text-overflow: ellipsis; white-space: nowrap; }
+    .team-score { color: #c1c5b5; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .pick-winner {
+      flex: 0 0 auto; padding: 3px 6px; color: var(--lime); background: #d7f36a12;
+      border: 1px solid #d7f36a35; border-radius: 5px; cursor: pointer; font-size: 9px; font-weight: 800;
     }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 5px; }
-    .stat strong { color: #7dd3fc; }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; align-items: flex-start; }
-    .btn {
-      background: #2563eb; color: #fff; border: none; border-radius: 10px;
-      padding: 7px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    .pick-winner:hover { background: #d7f36a28; }
+    .bye-note { margin: 7px 2px 1px; color: var(--lime); font-size: 9px; }
+    .score-form { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+    .score-input { width: 50px; height: 26px; padding: 3px 5px; color: var(--ink); background: #20251d; border: 1px solid #41483a; border-radius: 6px; font-size: 10px; text-align: center; outline: none; }
+    .score-input::placeholder { color: #7d8275; }
+    .score-dash { color: #6f7468; font-size: 10px; }
+    .save-score { flex: 1; min-height: 26px; padding: 0 4px; color: #c9ccbf; background: #292f24; border: 1px solid #41483a; border-radius: 6px; cursor: pointer; font-size: 9px; font-weight: 700; }
+    .save-score:hover { color: var(--lime); border-color: #d7f36a66; }
+    .champion {
+      display: flex; align-items: center; gap: 15px; margin-bottom: 18px; padding: 16px 19px;
+      background: linear-gradient(110deg, #d7f36a24, #d7f36a08);
+      border: 1px solid #d7f36a62; border-radius: 14px; animation: reveal .4s ease both;
     }
-    .btn.alt {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+    .trophy { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; color: #161a10; background: var(--lime); border-radius: 13px; font-size: 22px; }
+    .champion small { display: block; margin-bottom: 3px; color: var(--lime); font-size: 9px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .champion strong { font-size: 17px; letter-spacing: -.03em; }
+    .champion em { margin-left: auto; color: #aab197; font-size: 11px; font-style: normal; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 4; max-width: min(420px, calc(100vw - 40px)); padding: 12px 15px; color: #f4f2e9; background: #292f24; border: 1px solid #59604c; border-radius: 10px; box-shadow: var(--shadow); font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .footer-note { margin-top: 17px; color: #73776b; font-size: 10px; text-align: center; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      body { color: #171a13; background: #fff; }
+      .shell { width: 100%; padding: 0; }
+      .topbar, .hero, .layout > section:first-child, .footer-note, .bracket-tools { display: none !important; }
+      .layout { display: block; }
+      .panel { background: #fff; border-color: #bbb; box-shadow: none; }
+      .bracket-head { color: #171a13; }
+      .bracket-scroll { min-height: 0; overflow: visible; }
+      .rounds { gap: 12px; }
+      .round { width: 190px; flex-basis: 190px; }
+      .round-heading, .round-heading span, .match-label { color: #444; }
+      .match { background: #fff; border-color: #aaa; break-inside: avoid; }
+      .team, .team.tbd, .team.winner { color: #171a13; background: #f3f4f0; }
+      .score-form, .pick-winner { display: none; }
+      .champion { color: #171a13; background: #f1f7dd; }
     }
-    .btn.active-mode {
-      background: #0284c7;
-      border: 1px solid #7dd3fc;
+    @media (max-width: 820px) {
+      .hero { align-items: start; flex-direction: column; margin-top: 52px; gap: 15px; }
+      .hero-copy { max-width: 430px; }
+      .layout { grid-template-columns: 1fr; }
+      .roster-list { max-height: 260px; }
+      .bracket-scroll { min-height: 390px; }
     }
-    .drawer-modal {
-      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
-      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 16px; padding: 14px; max-height: 74vh; overflow-y: auto;
-      display: none; font-size: 12px;
-    }
-    .drawer-modal.open { display: block; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .tab-btn {
-      background: rgba(30, 41, 59, 0.9); color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
-    .card {
-      background: rgba(30, 41, 59, 0.68);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 10px; padding: 10px; margin-bottom: 8px;
-    }
-    .meta { color: #94a3b8; font-size: 11px; margin-top: 4px; }
-    .accent { color: #93c5fd; margin-top: 4px; }
-    .bar-bg {
-      width: 100%; height: 7px; background: rgba(15, 23, 42, 0.9);
-      border-radius: 999px; overflow: hidden; margin-top: 5px;
-    }
-    .bar-fill { height: 100%; background: #38bdf8; border-radius: 999px; }
-    .req-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .req-input {
-      flex: 1; min-width: 160px; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px;
-      padding: 7px 9px; font-size: 12px;
-    }
-    #err-banner {
-      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50;
-      background: rgba(30, 41, 59, 0.95); color: #fde68a;
-      border: 1px solid #f59e0b; border-radius: 10px; padding: 10px;
-      font-size: 12px; display: block; word-break: break-word;
-    }
-    #err-banner.is-error {
-      background: rgba(127, 29, 29, 0.95); color: #fecaca;
-      border-color: #f87171;
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 24px, 1240px); padding-top: 15px; }
+      .top-note { font-size: 10px; }
+      .hero { margin: 42px 0 24px; }
+      .hero-copy { font-size: 13px; }
+      .panel-head, .bracket-head { padding-right: 15px; padding-left: 15px; }
+      .roster-form, .title-wrap { padding-right: 15px; padding-left: 15px; }
+      .roster-footer { padding-right: 15px; padding-left: 15px; }
+      .bracket-head { align-items: flex-start; flex-direction: column; }
+      .bracket-scroll { padding: 15px; }
+      .bracket-empty { min-height: 340px; }
+      .champion { gap: 10px; padding: 13px; }
+      .champion em { font-size: 9px; }
     }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
-  <div id="canvas-wrap"></div>
-  <div id="err-banner">Booting script...</div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Mista-mista</div>
+      <div class="top-note">Make the matchup. Play it out.</div>
+    </header>
 
-  <div class="hud-top">
-    <div class="panel">
-      <div class="hud-title">
-        <span>Mista-mista • <span id="hud-focus">Existence &amp; Purpose</span></span>
-        <span class="clock-pill" id="hud-clock">Day 1 • 22:00</span>
-        <span class="activity-pill" id="hud-activity">Exploring the world</span>
-        <span class="ai-pill" id="hud-ai-status">AI: Local Mode</span>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Your tournament starts here</p>
+        <h1 id="page-title">Bracket <span>Night.</span></h1>
       </div>
-      <div class="stats">
-        <div class="stat">Fuel: <strong id="hud-fuel">100% (Free)</strong></div>
-        <div class="stat">Thirst: <strong id="hud-thirst">28%</strong></div>
-        <div class="stat">Stress: <strong id="hud-stress">22%</strong></div>
-        <div class="stat">Summits: <strong id="hud-summits">0</strong></div>
-      </div>
-    </div>
-    <div class="controls-row">
-      <button class="btn active-mode" id="toggle-cam">Cam: 3rd Person</button>
-      <button class="btn alt" id="cycle-time">night</button>
-      <button class="btn alt" id="cycle-weather">clear</button>
-      <button class="btn alt" id="sync-now">Sync</button>
-      <button class="btn" id="open-drawer">Brain Tab</button>
-    </div>
-  </div>
+      <p class="hero-copy">Add your crew, build a bracket, and keep the wins coming. Every matchup, bye, and champion—sorted.</p>
+    </section>
 
-  <div class="drawer-modal" id="mind-drawer">
-    <div class="drawer-head">
-      <strong>Brain Tab • Live AI, Obsessions, Office PC &amp; Logs</strong>
-      <button class="btn alt" id="close-drawer">Close</button>
+    <div class="layout">
+      <section class="panel" aria-labelledby="roster-title">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" id="roster-title">The lineup</h2>
+            <p class="panel-subtitle" id="roster-subtitle">Add players, one name per line.</p>
+          </div>
+          <span class="count" id="player-count" aria-live="polite">0</span>
+        </div>
+        <div class="title-wrap">
+          <input class="title-input" id="tournament-title" maxlength="48" aria-label="Tournament name" placeholder="Tournament name">
+        </div>
+        <form class="roster-form" id="roster-form">
+          <label for="player-names" class="panel-subtitle">Add one or more players</label>
+          <textarea class="roster-input" id="player-names" placeholder="e.g.&#10;Alex&#10;Jordan&#10;Sam" aria-describedby="roster-hint"></textarea>
+          <p class="hint" id="roster-hint">Paste a list or type names separated by new lines.</p>
+          <div class="button-row">
+            <button class="button primary" type="submit">＋ Add players</button>
+            <button class="button" type="button" id="shuffle-button">⤨ Shuffle seeds</button>
+          </div>
+        </form>
+        <div class="roster-tools">
+          <span class="panel-subtitle" id="seed-note">Players are seeded in lineup order.</span>
+          <button class="button quiet danger" type="button" id="clear-button">Clear all</button>
+        </div>
+        <div class="roster-list" id="roster-list" aria-live="polite"></div>
+        <div class="roster-footer">
+          <button class="button primary" type="button" id="create-button" disabled>Build my bracket <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="right-column" aria-labelledby="bracket-title">
+        <div class="panel">
+          <div class="bracket-head">
+            <div>
+              <h2 id="bracket-title">The bracket</h2>
+              <div class="bracket-status"><span class="status-dot" id="status-dot"></span><span id="bracket-status">Waiting for players</span></div>
+            </div>
+            <div class="bracket-tools">
+              <button class="button" type="button" id="print-button" hidden>Print bracket</button>
+              <button class="button danger" type="button" id="new-bracket-button" hidden>New bracket</button>
+            </div>
+          </div>
+          <div id="champion-area"></div>
+          <div class="bracket-scroll" id="bracket-scroll" tabindex="0" aria-label="Tournament bracket"></div>
+        </div>
+        <p class="footer-note">Your bracket is saved on this device automatically.</p>
+      </section>
     </div>
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="brain">Brain &amp; Live AI</button>
-      <button class="tab-btn" data-tab="office">Office PC &amp; Requests</button>
-      <button class="tab-btn" data-tab="journal">Nightly Journal</button>
-      <button class="tab-btn" data-tab="rules">Rules &amp; Logs</button>
-    </div>
-    <div id="tab-content-brain"></div>
-    <div id="tab-content-office" style="display:none;"></div>
-    <div id="tab-content-journal" style="display:none;"></div>
-    <div id="tab-content-rules" style="display:none;"></div>
-  </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    function setStatusBanner(msg, isError = false) {
-      const b = document.getElementById('err-banner');
-      if (b) {
-        b.style.display = 'block';
-        b.classList.toggle('is-error', isError);
-        b.textContent = (isError ? 'Error: ' : 'Status: ') + (msg || 'Unknown');
-      }
-    }
-    window.addEventListener('error', (ev) => setStatusBanner(ev.message, true));
-    window.addEventListener('unhandledrejection', (ev) => {
-      const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Promise rejected');
-      setStatusBanner(reason, true);
-    });
-  </script>
+    (() => {
+      const STORAGE_KEY = 'mista-mista-bracket-v1';
+      const $ = (selector) => document.querySelector(selector);
+      const rosterInput = $('#player-names');
+      const toast = $('#toast');
+      let toastTimer;
+      let state = loadState();
 
-  <script type="module">
-    setStatusBanner('1. Module started, loading Three.js...');
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-    try {
-      setStatusBanner('2. THREE & OrbitControls loaded, building world...');
-
-      const EARTH_ANIMAL_NOTES = [
-        { title: 'Earth Oceans & Climate', fact: 'Oceans cover ~71% of Earth and circulate heat globally, shaping weather patterns, coastlines, and marine life.' },
-        { title: 'Octopuses & Cephalopods', fact: 'Octopuses have three hearts, blue copper-based blood, and distributed neurons across their arms for tactile problem-solving.' },
-        { title: 'African Elephants', fact: 'Elephants use low-frequency infrasound rumbles across kilometers, maintain complex family herds, and reshape savanna ecosystems.' },
-        { title: 'Arctic Terns & Migration', fact: 'Arctic terns travel tens of thousands of miles each year between polar regions, following daylight across hemispheres.' }
-      ];
-
-      const SPEECH_POOLS = {
-        wander: [
-          'Let me see what feels right next.',
-          'Switching gears for a bit.',
-          'Time to stretch my legs.',
-          'What needs attention around here?'
-        ],
-        hike_mountain: [
-          'Heading up the mountain trail for fresh air.',
-          'Climb looks steep—steady pace up the ridge.',
-          'Nothing beats a hike to clear the mind.',
-          'Taking the trail up toward the summit.'
-        ],
-        diner: [
-          'Stopping by Starlight Diner for a free drink & bite.',
-          'Taking a quick break at the diner.',
-          'Warm spot at Starlight Diner—everything is free.',
-          'Dropping into the diner for a breather.'
-        ],
-        grocery_store: [
-          'Grabbing free drinks and food at Fresh Market.',
-          'Market stop to cool down and rehydrate.',
-          'Checking the market shelves.',
-          'Quick stop at Fresh Market.'
-        ],
-        gas_station: [
-          'Car needs a quick free top-off at the pump.',
-          'Pulling the car over to the fuel pump.',
-          'Free fuel here—topping right back up.',
-          'Fuel stop before heading out.'
-        ],
-        home_office: [
-          'Checking Earth and animal notes on the PC.',
-          'Curious what is in the encyclopedia today.',
-          'Reviewing world requests at the desk.',
-          'Spending a few minutes reading at the PC.'
-        ],
-        city_park: [
-          'Sitting by the pond under the warm lamps.',
-          'Taking a quiet seat on the pond bench.',
-          'Watching the water glow for a bit.',
-          'Unwinding on the bench beside the pond.'
-        ],
-        arcade: [
-          'Putting a few strokes on the studio canvas.',
-          'Trying out some color on the easel.',
-          'Short painting session before moving on.',
-          'Working on the canvas for a little while.'
-        ],
-        home_rest: [
-          'Getting some actual rest tonight.',
-          'Long day—time to lie down.',
-          'Closing my eyes till morning.',
-          'Turning in for a while.'
-        ]
-      };
-
-      const VALID_KEYS = [
-        'hike_mountain',
-        'city_park',
-        'home_office',
-        'diner',
-        'grocery_store',
-        'gas_station',
-        'arcade',
-        'home_rest'
-      ];
-
-      const FALLBACK = {
-        worldDay: 1,
-        worldMinutes: 1320,
-        simClock: 'Day 1 • 22:00',
-        timeOfDay: 'night',
-        weather: 'clear',
-        vehicleState: 'parked',
-        activePainting: { title: 'First Light on the Curb', palette: ['#38bdf8', '#f97316', '#0f172a'], progress: 0.4 },
-        fuel: 100, thirst: 28, stress: 22, summitsReached: 0,
-        worldRequests: ['A quiet bench by the pond with warm lanterns', 'More wildflower patches near the south road'],
-        obsessions: [
-          { topic: 'Existence & Purpose', intensity: 64, days_active: 1, open_question: 'What am I in relation to this body, these streets, and time?' },
-          { topic: 'Nature & Movement', intensity: 54, days_active: 1, open_question: 'How does stepping onto a mountain trail shift my perspective?' }
-        ],
-        learnedRules: [
-          { rule: 'Sitting on the pond bench under warm lamps helps ease stress.', confidence: 0.85, trials: 2 },
-          { rule: 'Hiking up the mountain trail lowers stress and gives a clear view from the summit.', confidence: 0.85, trials: 2 },
-          { rule: 'Fuel and food at the stations and market are completely free.', confidence: 0.9, trials: 2 }
-        ],
-        todayTopics: { 'Existence & Purpose': 2 },
-        journals: [],
-        latest: {
-          world_target: 'home_office',
-          existential_question: 'What am I in relation to this body, these streets, and time?',
-          thought_chain: ['Checking what I feel like doing', 'Reading Earth & animal notes', 'Writing a world request']
-        },
-        recentLogs: []
-      };
-
-      let aiProvider = 'gemini';
-      let userApiKey = '';
-      let userModel = 'gemini-2.5-flash';
-      let aiStatusLabel = 'AI: Local Mode';
-      let aiRequestInFlight = false;
-
-      function setAiBadge(text) {
-        aiStatusLabel = text;
-        const el = document.getElementById('hud-ai-status');
-        if (el) el.textContent = text;
+      function makeId() {
+        return globalThis.crypto?.randomUUID?.() || `player-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       }
 
-      let STATE = { ...FALLBACK };
-      let worldRequests = [...(FALLBACK.worldRequests || [])];
-      let simWorldDay = Number(STATE.worldDay || 1);
-      let simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-      let simFuel = 100;
-      let simThirst = STATE.thirst ?? 28;
-      let simStress = STATE.stress ?? 22;
-      let summitsCount = STATE.summitsReached || 0;
-      let obsList = [...(STATE.obsessions || [])], rulesList = [...(STATE.learnedRules || [])];
-      let todayTopics = { ...(STATE.todayTopics || {}) }, journalsList = [...(STATE.journals || [])];
-      let logsList = [...(STATE.recentLogs || [])];
-
-      let activeKey = STATE.latest?.world_target || 'home_office';
-      let lastCompletedKey = null;
-      const recentActivityKeys = [];
-      const recentThoughtLines = [];
-      const recentActivityLabels = [];
-      let currentMotivation = 'Checking Earth & animal notes on the PC';
-      let waypoints = [], carWaypoints = [];
-      let thoughtQueue = [...(STATE.latest?.thought_chain || ['Evaluating what I want to do...'])];
-      let thoughtTimer = 0, taskElapsed = 0, taskDuration = 15;
-      let applied = false, sleepingOnBed = false;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 320);
-      camera.position.set(0, 16, 30);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      document.getElementById('canvas-wrap').appendChild(renderer.domElement);
-
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.maxPolarAngle = Math.PI / 2 - 0.04;
-      controls.target.set(0, 1.2, 0);
-
-      let followThirdPerson = true;
-      const camBtn = document.getElementById('toggle-cam');
-      function updateCamButton() {
-        camBtn.textContent = followThirdPerson ? 'Cam: 3rd Person' : 'Cam: Free Orbit';
-        camBtn.classList.toggle('active-mode', followThirdPerson);
-      }
-      camBtn.onclick = () => {
-        followThirdPerson = !followThirdPerson;
-        updateCamButton();
-      };
-
-      const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.2);
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
-      sun.position.set(22, 34, 18);
-      sun.castShadow = true;
-      scene.add(hemi, sun);
-
-      const skyPresets = {
-        morning:   { bg: 0x4a7ab0, fog: 0x5c8bc2, hemi: 1.2,  sun: 1.65, sunColor: 0xfef3c7, sunPos: [-24, 18, 16], night: false, sunny: true },
-        afternoon: { bg: 0x38bdf8, fog: 0x7dd3fc, hemi: 1.35, sun: 2.05, sunColor: 0xffffff, sunPos: [18, 34, 14],  night: false, sunny: true },
-        sunset:    { bg: 0x7c2d12, fog: 0x9a3412, hemi: 0.95, sun: 1.45, sunColor: 0xfb923c, sunPos: [28, 11, -12], night: true,  sunny: false },
-        night:     { bg: 0x060b14, fog: 0x0a111f, hemi: 0.55, sun: 0.35, sunColor: 0x93c5fd, sunPos: [-16, 26, -18], night: true,  sunny: false }
-      };
-      const timeOrder = ['morning', 'afternoon', 'sunset', 'night'];
-      const weatherOrder = ['clear', 'overcast', 'rain'];
-      let manualTimeOverride = null;
-      let currentTime = STATE.timeOfDay || 'night';
-      let currentWeather = STATE.weather || 'clear';
-      const lampBulbs = [], warmLampBulbs = [], winMats = [], doorPivots = [];
-
-      const rainCount = 650;
-      const rainGeo = new THREE.BufferGeometry();
-      const rainPos = new Float32Array(rainCount * 3);
-      for (let i = 0; i < rainCount; i++) {
-        rainPos[i * 3] = (Math.random() - 0.5) * 86;
-        rainPos[i * 3 + 1] = Math.random() * 26;
-        rainPos[i * 3 + 2] = (Math.random() - 0.5) * 86;
-      }
-      rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-      const rainPoints = new THREE.Points(
-        rainGeo,
-        new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.22, transparent: true, opacity: 0.75 })
-      );
-      scene.add(rainPoints);
-
-      function timeFromMinutes(mins) {
-        const h = Math.floor((mins % 1440) / 60);
-        if (h >= 5 && h < 11) return 'morning';
-        if (h >= 11 && h < 17) return 'afternoon';
-        if (h >= 17 && h < 21) return 'sunset';
-        return 'night';
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
       }
 
-      function isSunlitNow() {
-        const p = skyPresets[currentTime] || skyPresets.afternoon;
-        return Boolean(p.sunny) && currentWeather !== 'rain';
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
       }
 
-      function interruptSleepIfSunlit() {
-        if (sleepingOnBed && isSunlitNow()) {
-          sleepingOnBed = false;
-          bodyRig.rotation.x = 0;
-          bodyRig.position.y = 0;
-          simStress = Math.max(0, simStress - 8);
-          setThought(pickNonRepeating(['Morning light is up.', 'Sun came through—time to move.', 'Waking up with the daylight.'], recentThoughtLines));
-          setActivityLabel('Up with the morning light');
-          syncHud();
-          startMove('home_office');
-        }
-      }
-
-      function applyAtmosphere() {
-        const p = skyPresets[currentTime] || skyPresets.afternoon;
-        const bg = new THREE.Color(p.bg);
-        const fg = new THREE.Color(p.fog);
-        let si = p.sun, fd = 0.01;
-        if (currentWeather === 'overcast') {
-          bg.lerp(new THREE.Color(0x475569), 0.55);
-          fg.lerp(new THREE.Color(0x475569), 0.6);
-          si *= 0.55; fd = 0.014;
-        } else if (currentWeather === 'rain') {
-          bg.lerp(new THREE.Color(0x1e293b), 0.72);
-          fg.lerp(new THREE.Color(0x1e293b), 0.78);
-          si *= 0.4; fd = 0.017;
-        }
-        scene.background = bg;
-        scene.fog = new THREE.FogExp2(fg.getHex(), fd);
-        hemi.intensity = p.hemi;
-        sun.intensity = si;
-        sun.color.setHex(p.sunColor);
-        sun.position.set(...p.sunPos);
-        const lampsOn = p.night || currentWeather === 'rain';
-        for (const b of lampBulbs) b.material.emissiveIntensity = lampsOn ? 1.5 : 0.05;
-        for (const wb of warmLampBulbs) wb.material.emissiveIntensity = lampsOn ? 2.1 : 0.55;
-        for (const w of winMats) w.emissiveIntensity = lampsOn ? 0.9 : 0.22;
-        rainPoints.visible = currentWeather === 'rain';
-        document.getElementById('cycle-time').textContent = currentTime;
-        document.getElementById('cycle-weather').textContent = currentWeather;
-        interruptSleepIfSunlit();
-      }
-
-      function makeSign(txt, bg, fg) {
-        const c = document.createElement('canvas');
-        c.width = 512; c.height = 128;
-        const x = c.getContext('2d');
-        x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
-        x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(10, 10, 492, 108);
-        x.fillStyle = fg; x.font = 'bold 36px system-ui, sans-serif';
-        x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.fillText(txt, 256, 66);
-        return new THREE.CanvasTexture(c);
-      }
-
-      function buildOpenRoom(width, depth, wallHeight, wallColor, floorColor, doorWidth = 1.45) {
-        const room = new THREE.Group();
-        const fl = new THREE.Mesh(
-          new THREE.BoxGeometry(width, 0.14, depth),
-          new THREE.MeshStandardMaterial({ color: floorColor, roughness: 0.84 })
-        );
-        fl.position.y = 0.07;
-
-        const wMat = new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.78 });
-        const backW = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, 0.22), wMat);
-        backW.position.set(0, wallHeight / 2 + 0.07, -depth / 2 + 0.11);
-
-        const leftW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
-        leftW.position.set(-width / 2 + 0.11, wallHeight / 2 + 0.07, 0);
-
-        const rightW = new THREE.Mesh(new THREE.BoxGeometry(0.22, wallHeight, depth - 0.22), wMat);
-        rightW.position.set(width / 2 - 0.11, wallHeight / 2 + 0.07, 0);
-
-        const sideSpan = Math.max(0.6, (width - doorWidth) / 2);
-        const frontL = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
-        frontL.position.set(-(doorWidth / 2 + sideSpan / 2), wallHeight / 2 + 0.07, depth / 2 - 0.11);
-
-        const frontR = new THREE.Mesh(new THREE.BoxGeometry(sideSpan, wallHeight, 0.22), wMat);
-        frontR.position.set(doorWidth / 2 + sideSpan / 2, wallHeight / 2 + 0.07, depth / 2 - 0.11);
-
-        const headerH = 0.62;
-        const header = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.1, headerH, 0.22), wMat);
-        header.position.set(0, wallHeight - headerH / 2 + 0.07, depth / 2 - 0.11);
-
-        const pivot = new THREE.Group();
-        pivot.position.set(-doorWidth / 2 + 0.06, 0.14, depth / 2 - 0.08);
-        const doorPanel = new THREE.Mesh(
-          new THREE.BoxGeometry(doorWidth - 0.12, wallHeight - headerH - 0.12, 0.09),
-          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 })
-        );
-        doorPanel.position.set((doorWidth - 0.12) / 2, (wallHeight - headerH - 0.12) / 2, 0);
-        pivot.add(doorPanel);
-
-        const hingeWorldAnchor = new THREE.Group();
-        hingeWorldAnchor.position.set(0, 0, depth / 2 + 0.35);
-
-        room.add(fl, backW, leftW, rightW, frontL, frontR, header, pivot, hingeWorldAnchor);
-        doorPivots.push({ pivot, anchor: hingeWorldAnchor });
-        return room;
-      }
-
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), new THREE.MeshStandardMaterial({ color: 0x264d36, roughness: 0.92 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 });
-      const walkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
-      const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-      for (const [w, d, x, z] of [[5.4, 96, 0, 0], [96, 5.4, 0, 0], [78, 4.8, 0, 18]]) {
-        const r = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
-        r.rotation.x = -Math.PI / 2; r.position.set(x, 0.015, z); r.receiveShadow = true; scene.add(r);
-      }
-      for (const [w, d, x, z] of [[26, 15.5, -16.5, -11], [24, 15, 16, -11], [24, 11, -16, 9.5], [24, 11, 16, 9.5], [48, 9, 0, 26]]) {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(w + 0.24, 0.11, d + 0.24), curbMat); c.position.set(x, 0.055, z);
-        const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), walkMat); p.position.set(x, 0.06, z); p.receiveShadow = true;
-        scene.add(c, p);
-      }
-
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.35 });
-      for (const [lx, lz] of [[-3.2, -12], [3.2, -12], [-3.2, 6], [3.2, 6], [-12, -3.2], [12, -3.2], [-12, 15.2], [12, 15.2]]) {
-        const l = new THREE.Group();
-        const po = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.1, 3.6, 10), poleMat); po.position.y = 1.8;
-        const bu = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfacc15, emissiveIntensity: 0.2 }));
-        bu.position.set(0.35, 3.55, 0); lampBulbs.push(bu);
-        l.add(po, bu); l.position.set(lx, 0, lz); scene.add(l);
-      }
-
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
-      for (const [tx, tz, s] of [[-28, -16, 1.05], [-5.2, -16, 0.9], [6, -16, 1.0], [26, -16, 1.1], [-26, 6, 0.95], [26, 6, 1.05], [-21, 27, 1.15], [21, 27, 1.0], [11, 24, 0.85], [19, 28, 1.1]]) {
-        const tr = new THREE.Group();
-        const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.9, 10), trunkMat); tk.position.y = 0.95; tk.castShadow = true;
-        const cn = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s, 1), leafMat); cn.position.y = 2.55 * s; cn.castShadow = true;
-        tr.add(tk, cn); tr.position.set(tx, 0, tz); scene.add(tr);
-      }
-
-      const birds = [];
-      const birdSpecs = [
-        { cx: 0, cz: 4, rx: 14, rz: 10, y: 8.5, speed: 0.42, phase: 0.0, color: 0xf8fafc },
-        { cx: -6, cz: 10, rx: 12, rz: 9, y: 10.2, speed: 0.36, phase: 1.4, color: 0xe2e8f0 },
-        { cx: 8, cz: 14, rx: 11, rz: 8, y: 9.4, speed: 0.48, phase: 2.7, color: 0xfef08a },
-        { cx: -14, cz: 20, rx: 9, rz: 7, y: 12.0, speed: 0.34, phase: 4.0, color: 0xbae6fd },
-        { cx: 6, cz: -4, rx: 13, rz: 10, y: 7.8, speed: 0.45, phase: 5.2, color: 0xf8fafc }
-      ];
-      for (const spec of birdSpecs) {
-        const bGroup = new THREE.Group();
-        const bodyMesh = new THREE.Mesh(
-          new THREE.ConeGeometry(0.14, 0.55, 8),
-          new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.5 })
-        );
-        bodyMesh.rotation.x = Math.PI / 2;
-
-        const wingMat = new THREE.MeshStandardMaterial({ color: spec.color, side: THREE.DoubleSide, roughness: 0.5 });
-        const leftWingPivot = new THREE.Group();
-        const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.22), wingMat);
-        leftWing.position.set(-0.27, 0, 0);
-        leftWingPivot.add(leftWing);
-
-        const rightWingPivot = new THREE.Group();
-        const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.22), wingMat);
-        rightWing.position.set(0.27, 0, 0);
-        rightWingPivot.add(rightWing);
-
-        bGroup.add(bodyMesh, leftWingPivot, rightWingPivot);
-        scene.add(bGroup);
-        birds.push({ group: bGroup, leftWingPivot, rightWingPivot, spec });
-      }
-
-      const spots = {}, pickables = [];
-      function tagMeshes(obj, k) {
-        obj.traverse(o => {
-          if (o.isMesh) {
-            o.castShadow = true;
-            o.receiveShadow = true;
-            o.userData.spotKey = k;
-            if (!pickables.includes(o)) pickables.push(o);
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return { title: '', players: [], rounds: null };
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed.players) || (parsed.rounds !== null && !Array.isArray(parsed.rounds))) {
+            throw new Error('Saved bracket data is not valid.');
           }
+          return parsed;
+        } catch (error) {
+          console.error('Could not restore the saved bracket:', error);
+          setTimeout(() => showToast('Could not load the saved bracket. Start a new one to continue.'), 0);
+          return { title: '', players: [], rounds: null };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error('Could not save the bracket:', error);
+          showToast('Could not save changes on this device.');
+        }
+      }
+
+      function roundName(roundIndex, totalRounds) {
+        const remaining = totalRounds - roundIndex;
+        if (remaining === 1) return 'Championship';
+        if (remaining === 2) return 'Semifinals';
+        if (remaining === 3) return 'Quarterfinals';
+        return `Round ${roundIndex + 1}`;
+      }
+
+      function seededSlots(playerCount) {
+        let order = [1, 2];
+        for (let size = 2; size < 2 ** Math.ceil(Math.log2(playerCount)); size *= 2) {
+          const nextSize = size * 2;
+          order = order.flatMap((seed) => [seed, nextSize + 1 - seed]);
+        }
+        return order.map((seed) => state.players[seed - 1]?.id ?? null);
+      }
+
+      function buildBracket() {
+        const slots = seededSlots(state.players.length);
+        const rounds = [];
+        let matchCount = slots.length / 2;
+        rounds.push({
+          matches: Array.from({ length: matchCount }, (_, index) => ({
+            slots: [slots[index * 2], slots[index * 2 + 1]],
+            winner: null,
+            scores: ['', '']
+          }))
         });
-      }
-      function regSpot(k, g, sp, lbl) {
-        spots[k] = { group: g, standPos: new THREE.Vector3(...sp), label: lbl };
-        tagMeshes(g, k);
-        scene.add(g);
-      }
-
-      const pcScreenTexCanvas = document.createElement('canvas'); pcScreenTexCanvas.width = 256; pcScreenTexCanvas.height = 160;
-      const pcScreenCtx = pcScreenTexCanvas.getContext('2d');
-      const pcScreenTex = new THREE.CanvasTexture(pcScreenTexCanvas);
-      function drawPcScreen() {
-        pcScreenCtx.fillStyle = '#0f172a'; pcScreenCtx.fillRect(0, 0, 256, 160);
-        pcScreenCtx.strokeStyle = '#38bdf8'; pcScreenCtx.lineWidth = 4; pcScreenCtx.strokeRect(8, 8, 240, 144);
-        pcScreenCtx.fillStyle = '#7dd3fc'; pcScreenCtx.font = 'bold 18px system-ui, sans-serif';
-        pcScreenCtx.fillText('EARTH & ANIMALS OS', 20, 38);
-        pcScreenCtx.fillStyle = '#e2e8f0'; pcScreenCtx.font = '14px system-ui, sans-serif';
-        pcScreenCtx.fillText('• Oceans, Forests & Wild Fauna', 20, 68);
-        pcScreenCtx.fillText('• World Request Box Active', 20, 94);
-        pcScreenCtx.fillStyle = '#fbbf24';
-        pcScreenCtx.fillText(`Requests queued: ${worldRequests.length}`, 20, 124);
-        pcScreenTex.needsUpdate = true;
-      }
-      drawPcScreen();
-
-      const houseComplex = new THREE.Group(); houseComplex.position.set(-11.5, 0.12, -10.5);
-      const homeGroup = new THREE.Group();
-      const homeRoom = buildOpenRoom(5.4, 4.6, 2.7, 0xe2e8f0, 0x92400e, 1.45);
-      homeRoom.position.set(-2.6, 0, 0);
-      const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.05), new THREE.MeshStandardMaterial({ color: 0x78350f })); bedFrame.position.set(-4.1, 0.31, -0.75);
-      const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.22, 1.9), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); mattress.position.set(-4.1, 0.56, -0.75);
-      const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.24, 1.15), new THREE.MeshStandardMaterial({ color: 0x2563eb })); blanket.position.set(-4.1, 0.57, -0.4);
-      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe0f2fe })); pillow.position.set(-4.1, 0.71, -1.42);
-      const homeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('HOME & BED', '#1e293b', '#fde047') }));
-      homeSign.position.set(-2.6, 3.02, 2.24);
-      homeGroup.add(homeRoom, bedFrame, mattress, blanket, pillow, homeSign);
-
-      const officeGroup = new THREE.Group();
-      const officeRoom = buildOpenRoom(4.4, 4.6, 2.7, 0xcbd5e1, 0x334155, 1.35);
-      officeRoom.position.set(2.0, 0, 0);
-      const deskMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 0.85), new THREE.MeshStandardMaterial({ color: 0x78350f })); deskMesh.position.set(2.0, 0.54, -1.35);
-      const monitorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, 0.08), new THREE.MeshStandardMaterial({ map: pcScreenTex })); monitorMesh.position.set(2.0, 1.35, -1.45);
-      const officeSign = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 0.12), new THREE.MeshStandardMaterial({ map: makeSign('OFFICE & PC', '#0f172a', '#67e8f9') }));
-      officeSign.position.set(2.0, 3.02, 2.24);
-      officeGroup.add(officeRoom, deskMesh, monitorMesh, officeSign);
-
-      houseComplex.add(homeGroup, officeGroup);
-      scene.add(houseComplex);
-      tagMeshes(homeGroup, 'home_rest');
-      tagMeshes(officeGroup, 'home_office');
-
-      const bedWorldPos = new THREE.Vector3(-15.6, 0.82, -11.25);
-      const officeWorldPos = new THREE.Vector3(-9.5, 0.12, -10.8);
-      spots.home_rest = { group: homeGroup, standPos: new THREE.Vector3(-14.1, 0, -4.4), label: 'house bed' };
-      spots.home_office = { group: officeGroup, standPos: new THREE.Vector3(-9.5, 0, -4.4), label: 'office & computer' };
-
-      const storeG = new THREE.Group(); storeG.position.set(10, 0.12, -10.5);
-      const storeRoom = buildOpenRoom(7.4, 5.2, 3.0, 0xf8fafc, 0xdbeafe, 1.6);
-      const storeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.45, 5.5), new THREE.MeshStandardMaterial({ color: 0x15803d })); storeRoof.position.set(0, 3.25, 0);
-      const ms = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE MARKET', '#14532d', '#ffffff') })); ms.position.set(0, 3.55, 2.68);
-      const shelfRack = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.35, 0.85), new THREE.MeshStandardMaterial({ color: 0x475569 })); shelfRack.position.set(0, 0.82, -1.45);
-      const foodItems = [];
-      for (let i = 0; i < 8; i++) {
-        const item = new THREE.Mesh(
-          new THREE.BoxGeometry(0.36, 0.34, 0.36),
-          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0x0ea5e9 })
-        );
-        item.position.set(-1.55 + i * 0.44, 1.66, -1.45);
-        storeG.add(item); foodItems.push(item);
-      }
-      storeG.add(storeRoom, storeRoof, ms, shelfRack);
-      regSpot('grocery_store', storeG, [10, 0, -4.4], 'free market shelf');
-
-      const dinerG = new THREE.Group(); dinerG.position.set(21.5, 0.12, -10.5);
-      const dinerRoom = buildOpenRoom(6.6, 4.8, 2.8, 0xe11d48, 0xfef3c7, 1.5);
-      const ds = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.58, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE DINER', '#881337', '#fde047') })); ds.position.set(0, 3.15, 2.34);
-      const dinerCounter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.95, 0.8), new THREE.MeshStandardMaterial({ color: 0x991b1b })); dinerCounter.position.set(0, 0.62, -1.25);
-      const dinerFood = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.25, 14), new THREE.MeshStandardMaterial({ color: 0xfbbf24 })); dinerFood.position.set(0, 1.22, -1.25);
-      dinerG.add(dinerRoom, ds, dinerCounter, dinerFood);
-      regSpot('diner', dinerG, [21.5, 0, -4.4], 'free diner counter');
-
-      const gasG = new THREE.Group(); gasG.position.set(-20.5, 0.12, 9.5);
-      const gasKiosk = buildOpenRoom(4.2, 3.4, 2.6, 0x1e3a8a, 0xcbd5e1, 1.3);
-      gasKiosk.position.set(0, 0, -0.8);
-      const gr = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.38, 5.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })); gr.position.set(0, 3.1, 0.4);
-      const gs = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.54, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('FREE FUEL', '#1e3a8a', '#fde047') })); gs.position.set(0, 3.15, 2.95);
-      const fuelPump = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.7), new THREE.MeshStandardMaterial({ color: 0x22c55e })); fuelPump.position.set(0, 0.92, 1.55);
-      gasG.add(gasKiosk, gr, gs, fuelPump);
-      const pumpTargetPos = new THREE.Vector3(-20.5, 0.12, 4.4);
-      regSpot('gas_station', gasG, [-20.5, 0, 4.2], 'free fuel pump');
-
-      const carG = new THREE.Group(); carG.position.set(-10.5, 0.12, 9.5);
-      const carMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.35 });
-      const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.78, 3.6), carMat);
-      carBody.position.set(0, 0.74, 0);
-      const carCabin = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.56, 1.85), carMat);
-      carCabin.position.set(0, 1.36, -0.18);
-      const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2, metalness: 0.2 });
-      const carGlass = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.44, 1.72), winMat);
-      carGlass.position.set(0, 1.35, -0.18);
-      const wheelMeshes = [];
-      const tGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); tGeo.rotateZ(Math.PI / 2);
-      const tMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-      for (const [wx, wy, wz] of [[-0.98, 0.38, 1.15], [0.98, 0.38, 1.15], [-0.98, 0.38, -1.15], [0.98, 0.38, -1.15]]) {
-        const wh = new THREE.Mesh(tGeo, tMat); wh.position.set(wx, wy, wz); carG.add(wh); wheelMeshes.push(wh);
-      }
-      carG.add(carBody, carCabin, carGlass);
-      regSpot('gas_station', carG, [-10.5, 0, 4.2], 'mista car');
-
-      const arcG = new THREE.Group(); arcG.position.set(10.5, 0.12, 9.5);
-      const arcRoom = buildOpenRoom(6.2, 4.6, 2.9, 0x312e81, 0xe2e8f0, 1.5);
-      const asg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.6, 0.16), new THREE.MeshStandardMaterial({ map: makeSign('PAINTING STUDIO', '#4c1d95', '#67e8f9') })); asg.position.set(0, 3.22, 2.25);
-      const artCanvasEl = document.createElement('canvas'); artCanvasEl.width = 256; artCanvasEl.height = 192;
-      const artCtx = artCanvasEl.getContext('2d');
-      const artTex = new THREE.CanvasTexture(artCanvasEl);
-      const studioEasel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.45, 0.12), new THREE.MeshStandardMaterial({ map: artTex }));
-      studioEasel.position.set(0, 1.45, -1.25);
-      const easelStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 0.14), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      easelStand.position.set(0, 0.85, -1.35);
-      arcG.add(arcRoom, asg, studioEasel, easelStand);
-      regSpot('arcade', arcG, [10.5, 0, 4.2], 'painting canvas');
-
-      function updatePaintingCanvas(art) {
-        const p = Array.isArray(art?.palette) && art.palette.length >= 3 ? art.palette : ['#38bdf8', '#f97316', '#0f172a'];
-        const prog = Math.max(0.15, Math.min(1, Number(art?.progress ?? 0.5)));
-        artCtx.fillStyle = p[2] || '#0f172a';
-        artCtx.fillRect(0, 0, 256, 192);
-        artCtx.fillStyle = p[0] || '#38bdf8';
-        artCtx.beginPath();
-        artCtx.arc(85, 96, 48 * prog, 0, Math.PI * 2);
-        artCtx.fill();
-        artCtx.fillStyle = p[1] || '#f97316';
-        artCtx.fillRect(120, 52, 96 * prog, 88 * prog);
-        artCtx.strokeStyle = '#f8fafc';
-        artCtx.lineWidth = 4;
-        artCtx.strokeRect(10, 10, 236, 172);
-        artTex.needsUpdate = true;
-      }
-      updatePaintingCanvas(STATE.activePainting);
-
-      const parkG = new THREE.Group(); parkG.position.set(14, 0.12, 26);
-      const pond = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45 })
-      );
-      pond.position.set(0, 0.04, 0);
-
-      const pondRim = new THREE.Mesh(
-        new THREE.TorusGeometry(3.22, 0.12, 10, 32),
-        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 })
-      );
-      pondRim.rotation.x = Math.PI / 2;
-      pondRim.position.set(0, 0.06, 0);
-
-      const ps = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 0.5, 0.14),
-        new THREE.MeshStandardMaterial({ map: makeSign('PARK & POND', '#14532d', '#bbf7d0') })
-      );
-      ps.position.set(-4.2, 1.2, -2.8);
-
-      const benchG = new THREE.Group();
-      benchG.position.set(-3.1, 0, 1.6);
-      benchG.rotation.y = Math.PI / 2.6;
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72 });
-      const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
-      const seatPlank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.1, 0.56), woodMat);
-      seatPlank.position.set(0, 0.48, 0);
-      const backPlank = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.42, 0.08), woodMat);
-      backPlank.position.set(0, 0.76, -0.24);
-      backPlank.rotation.x = -0.14;
-      for (const lx of [-0.75, 0.75]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.52), ironMat);
-        leg.position.set(lx, 0.24, 0);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.52), ironMat);
-        arm.position.set(lx, 0.68, 0);
-        benchG.add(leg, arm);
-      }
-      benchG.add(seatPlank, backPlank);
-
-      const warmLampPositions = [
-        [-4.2, 0, 2.5],
-        [-2.0, 0, -2.2],
-        [3.6, 0, -1.8]
-      ];
-      for (const [wx, wy, wz] of warmLampPositions) {
-        const wLamp = new THREE.Group();
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.35, 10), ironMat);
-        post.position.y = 1.18;
-        const capHood = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.22, 12), ironMat);
-        capHood.position.y = 2.48;
-        const warmBulb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.21, 14, 14),
-          new THREE.MeshStandardMaterial({
-            color: 0xffedd5,
-            emissive: 0xff9f1c,
-            emissiveIntensity: 1.4,
-            roughness: 0.25
-          })
-        );
-        warmBulb.position.y = 2.32;
-        warmLampBulbs.push(warmBulb);
-        wLamp.add(post, capHood, warmBulb);
-        wLamp.position.set(wx, wy, wz);
-        parkG.add(wLamp);
-      }
-
-      parkG.add(pond, pondRim, ps, benchG);
-      regSpot('city_park', parkG, [11.2, 0, 27.3], 'pond bench');
-
-      const mtnG = new THREE.Group(); mtnG.position.set(-24, 0.12, 27);
-      const basePeak = new THREE.Mesh(
-        new THREE.ConeGeometry(9.2, 7.2, 7),
-        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
-      );
-      basePeak.position.set(0, 3.6, 0);
-
-      const midPeak = new THREE.Mesh(
-        new THREE.ConeGeometry(6.1, 5.2, 7),
-        new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.88 })
-      );
-      midPeak.position.set(0.8, 6.2, -0.5);
-
-      const upperPeak = new THREE.Mesh(
-        new THREE.ConeGeometry(3.2, 3.3, 6),
-        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.82 })
-      );
-      upperPeak.position.set(1.2, 8.4, -0.8);
-
-      const trailPath = new THREE.Mesh(
-        new THREE.BoxGeometry(1.3, 0.08, 6.4),
-        new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.92 })
-      );
-      trailPath.position.set(1.5, 0.05, -5.2);
-
-      const summitPost = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.1, 1.5, 8),
-        new THREE.MeshStandardMaterial({ color: 0x78350f })
-      );
-      summitPost.position.set(1.2, 9.8, -0.8);
-
-      const summitFlag = new THREE.Mesh(
-        new THREE.BoxGeometry(0.9, 0.45, 0.06),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
-      );
-      summitFlag.position.set(1.65, 10.3, -0.8);
-
-      const mtnSign = new THREE.Mesh(
-        new THREE.BoxGeometry(3.4, 0.56, 0.16),
-        new THREE.MeshStandardMaterial({ map: makeSign('HIKING TRAIL', '#1e293b', '#86efac') })
-      );
-      mtnSign.position.set(1.8, 1.4, -2.2);
-
-      mtnG.add(basePeak, midPeak, upperPeak, trailPath, summitPost, summitFlag, mtnSign);
-      regSpot('hike_mountain', mtnG, [-22.2, 0, 19.6], 'hiking mountain trail');
-
-      const mista = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
-      const bodyRig = new THREE.Group();
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.85, 16), skin); torso.position.y = 0.78;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 20), skin); head.scale.set(1.12, 0.94, 1); head.position.y = 1.46;
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2563eb })); cap.position.y = 1.66;
-      const heldFood = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      heldFood.position.set(0.42, 0.95, 0.22); heldFood.visible = false;
-      bodyRig.add(torso, head, cap, heldFood);
-
-      const bCanvas = document.createElement('canvas'); bCanvas.width = 512; bCanvas.height = 160;
-      const bCtx = bCanvas.getContext('2d'), bTex = new THREE.CanvasTexture(bCanvas);
-      const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bTex, transparent: true, depthTest: false }));
-      bubble.scale.set(4.5, 1.35, 1); bubble.position.set(0, 2.75, 0); bubble.renderOrder = 999;
-
-      function fillRoundRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      }
-
-      function pickNonRepeating(options, historyList, maxHistory = 4) {
-        const list = Array.isArray(options) && options.length ? options : ['Thinking through my next move.'];
-        const unused = list.filter(item => !historyList.includes(item));
-        const pool = unused.length ? unused : list;
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-        historyList.unshift(chosen);
-        if (historyList.length > maxHistory) historyList.pop();
-        return chosen;
-      }
-
-      function setThought(txt) {
-        const line = String(txt).slice(0, 42);
-        bCtx.clearRect(0, 0, 512, 160);
-        bCtx.fillStyle = 'rgba(15,23,42,0.93)'; bCtx.strokeStyle = '#38bdf8'; bCtx.lineWidth = 6;
-        fillRoundRect(bCtx, 18, 14, 476, 114, 32);
-        bCtx.fill(); bCtx.stroke();
-        bCtx.fillStyle = '#f8fafc'; bCtx.font = 'bold 24px system-ui, sans-serif';
-        bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
-        bCtx.fillText(line, 256, 74);
-        bTex.needsUpdate = true;
-      }
-
-      function speakLine(lines) {
-        setThought(pickNonRepeating(lines, recentThoughtLines));
-      }
-
-      function buildContextualThoughtChain(key) {
-        const pool = SPEECH_POOLS[key] || SPEECH_POOLS.wander;
-        const first = pickNonRepeating(pool, recentThoughtLines);
-        const secondCandidates = [
-          simThirst >= 60 ? 'Could use some free water soon.' : null,
-          simStress >= 45 ? 'A hike or pond bench break would help.' : null,
-          'Watching the birds and taking it easy.'
-        ].filter(Boolean);
-        const second = secondCandidates.length
-          ? pickNonRepeating(secondCandidates, recentThoughtLines)
-          : pickNonRepeating(SPEECH_POOLS.wander, recentThoughtLines);
-        const third = pickNonRepeating(pool, recentThoughtLines);
-        return [first, second, third];
-      }
-
-      async function loadAiConfigFromRepo() {
-        try {
-          const res = await fetch(`./ai-config.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const cfg = await res.json();
-          if (cfg && typeof cfg.apiKey === 'string' && cfg.apiKey.trim()) {
-            userApiKey = cfg.apiKey.trim();
-            if (typeof cfg.model === 'string' && cfg.model.trim()) userModel = cfg.model.trim();
-            if (typeof cfg.provider === 'string' && cfg.provider.trim()) aiProvider = cfg.provider.trim().toLowerCase();
-            setAiBadge('AI: Ready');
-            syncHud();
-          }
-        } catch (_) {}
-      }
-
-      async function callLlmText(systemPrompt, userPayload, maxTokens = 160) {
-        if (!userApiKey.trim()) return null;
-
-        if (aiProvider === 'gemini') {
-          const modelName = (userModel || 'gemini-2.5-flash').trim().replace(/^models\//, '');
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(userApiKey.trim())}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
-              generationConfig: {
-                temperature: 0.85,
-                maxOutputTokens: maxTokens
-              }
-            })
-          });
-          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-          const data = await res.json();
-          return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
-        }
-
-        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${userApiKey.trim()}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': window.location.origin,
-            'X-OpenRouter-Title': 'Mista-mista 3D World'
-          },
-          body: JSON.stringify({
-            model: (userModel || 'openrouter/free').trim(),
-            temperature: 0.85,
-            max_tokens: maxTokens,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: JSON.stringify(userPayload) }
-            ]
-          })
-        });
-        if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}`);
-        const data = await res.json();
-        return (data?.choices?.[0]?.message?.content || '').trim();
-      }
-
-      async function askLiveAiForDecision() {
-        if (!userApiKey.trim() || aiRequestInFlight) return null;
-        aiRequestInFlight = true;
-        setAiBadge('AI: Thinking...');
-        try {
-          const raw = await callLlmText(
-            'You are Mista, a thoughtful character in a peaceful 3D town with a mountain trail, pond bench with warm lamps, car, free market, free diner, painting studio, home PC, and bed. ' +
-            'Pick a natural next activity and write 3 short, natural thought lines (each under 38 chars) that do NOT repeat recent lines. ' +
-            'Respond ONLY with valid JSON: {"target":"...","motivation":"...","thoughts":["...","...","..."]}',
-            {
-              clock: formatClock(),
-              timeOfDay: currentTime,
-              weather: currentWeather,
-              thirst: Math.round(simThirst),
-              stress: Math.round(simStress),
-              lastCompletedKey,
-              recentActivityKeys,
-              recentThoughtLines: recentThoughtLines.slice(0, 4),
-              validTargets: VALID_KEYS
-            },
-            180
-          );
-          if (!raw) throw new Error('Empty AI response');
-          const cleaned = raw.replace(/```json|```/gi, '').trim();
-          const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-          const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-
-          const target = VALID_KEYS.includes(parsed.target) ? parsed.target : null;
-          const motivation = typeof parsed.motivation === 'string' && parsed.motivation.trim()
-            ? parsed.motivation.trim().slice(0, 42)
-            : null;
-          const thoughts = Array.isArray(parsed.thoughts)
-            ? parsed.thoughts.map(t => String(t || '').trim()).filter(Boolean).slice(0, 3)
-            : [];
-
-          if (!target || !thoughts.length) throw new Error('Incomplete AI JSON');
-          setAiBadge('AI: Live Connected');
-          return { target, motivation, thoughts };
-        } catch (_) {
-          setAiBadge('AI: Fallback Local');
-          return null;
-        } finally {
-          aiRequestInFlight = false;
-        }
-      }
-
-      async function askLiveAiThoughtLine() {
-        if (!userApiKey.trim() || aiRequestInFlight) return null;
-        aiRequestInFlight = true;
-        setAiBadge('AI: Thinking...');
-        try {
-          const raw = await callLlmText(
-            'You are Mista in a 3D town. Output ONE brief, natural first-person thought (under 36 chars, no quotes). Never repeat any phrase in recentLines.',
-            {
-              activity: activeKey,
-              timeOfDay: currentTime,
-              weather: currentWeather,
-              stress: Math.round(simStress),
-              thirst: Math.round(simThirst),
-              recentLines: recentThoughtLines.slice(0, 4)
-            },
-            60
-          );
-          const line = String(raw || '').replace(/^["']|["']$/g, '').trim().slice(0, 40);
-          if (!line) throw new Error('Empty AI line');
-          recentThoughtLines.unshift(line);
-          if (recentThoughtLines.length > 4) recentThoughtLines.pop();
-          setAiBadge('AI: Live Connected');
-          return line;
-        } catch (_) {
-          setAiBadge('AI: Fallback Local');
-          return null;
-        } finally {
-          aiRequestInFlight = false;
-        }
-      }
-
-      mista.add(bodyRig, bubble);
-      mista.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      mista.position.set(-9.5, 0, -4.4); scene.add(mista);
-
-      function formatClock() {
-        const m = Math.floor(simWorldMinutes) % 1440;
-        const hh = String(Math.floor(m / 60)).padStart(2, '0');
-        const mm = String(m % 60).padStart(2, '0');
-        return `Day ${simWorldDay} • ${hh}:${mm}`;
-      }
-
-      function setActivityLabel(label) {
-        const chosen = pickNonRepeating([label], recentActivityLabels, 3) || label;
-        document.getElementById('hud-activity').textContent = chosen;
-      }
-
-      function renderOfficeTab() {
-        const notesHtml = EARTH_ANIMAL_NOTES.map(n =>
-          `<div class="card"><strong>${n.title}</strong><div style="margin-top:4px;color:#e2e8f0">${n.fact}</div></div>`
-        ).join('');
-        const reqItemsHtml = worldRequests.length
-          ? worldRequests.map((r, i) => `<div class="card"><strong>Request #${i + 1}</strong><div style="margin-top:4px">${r}</div></div>`).join('')
-          : '<div class="meta">No world requests yet.</div>';
-
-        document.getElementById('tab-content-office').innerHTML =
-          `<div class="card"><strong>Office Computer • World Request Box</strong><div class="meta">Submit something Mista wants or asks for in his world:</div>` +
-          `<div class="req-row"><input class="req-input" id="world-req-input" placeholder="Request a feature, object, or change in Mista's world..." /><button class="btn" id="submit-world-req">Send</button></div>` +
-          `<div style="margin-top:8px">${reqItemsHtml}</div></div>` +
-          `<div class="card"><strong>Earth &amp; Animals Encyclopedia</strong><div class="meta">Reference notes loaded on the office computer:</div></div>` +
-          notesHtml;
-
-        const btn = document.getElementById('submit-world-req');
-        const inp = document.getElementById('world-req-input');
-        if (btn && inp) {
-          const sendReq = () => {
-            const val = inp.value.trim();
-            if (!val) return;
-            worldRequests.unshift(val);
-            worldRequests = worldRequests.slice(0, 12);
-            STATE.worldRequests = worldRequests;
-            drawPcScreen();
-            renderOfficeTab();
-            speakLine([`Saved request: ${val.slice(0, 26)}`, `Added to the box: ${val.slice(0, 24)}`, 'Noted that idea on the PC.']);
-          };
-          btn.onclick = sendReq;
-          inp.addEventListener('keydown', e => { if (e.key === 'Enter') sendReq(); });
-        }
-      }
-
-      function syncHud() {
-        simFuel = 100;
-        document.getElementById('hud-clock').textContent = formatClock();
-        document.getElementById('hud-focus').textContent = obsList[0]?.topic || 'Existence & Purpose';
-        document.getElementById('hud-fuel').textContent = `${simFuel}% (Free)`;
-        document.getElementById('hud-thirst').textContent = `${Math.round(simThirst)}%`;
-        document.getElementById('hud-stress').textContent = `${Math.round(simStress)}%`;
-        document.getElementById('hud-summits').textContent = `${summitsCount}`;
-        setAiBadge(aiStatusLabel);
-        drawPcScreen();
-
-        const tot = Object.values(todayTopics).reduce((a, b) => a + b, 0) || 1;
-        const tRows = Object.entries(todayTopics).sort((a, b) => b[1] - a[1]).map(([t, c]) => {
-          const p = Math.round((c / tot) * 100);
-          return `<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><span>${t}</span><strong>${p}%</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
-        }).join('') || '<div>No topics yet.</div>';
-
-        const aiCardHtml =
-          `<div class="card"><strong>Live AI Status (${aiProvider.toUpperCase()})</strong>` +
-          `<div class="meta">Loaded automatically from <code>./ai-config.json</code> via your GitHub Secret (<code>GEMINI_API_KEY</code>).</div>` +
-          `<div class="meta">Model: <strong>${userModel}</strong> • Status: <strong>${aiStatusLabel}</strong></div></div>`;
-
-        document.getElementById('tab-content-brain').innerHTML =
-          aiCardHtml +
-          `<div class="card"><strong>Existential Question</strong><div class="accent">"${STATE.latest?.existential_question || 'What am I in relation to this body, these streets, and time?'}"</div><div class="meta">Canvas: "${STATE.activePainting?.title || 'Town Study'}" (${Math.round((STATE.activePainting?.progress || 0.4) * 100)}%)</div></div>` +
-          `<div class="card"><strong>Headspace Distribution</strong><div style="margin-top:8px">${tRows}</div></div>` +
-          obsList.map(o => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${o.topic}</strong><span>${o.intensity}/100 • d=${o.days_active || 1}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${o.intensity}%"></div></div><div style="color:#cbd5e1;margin-top:6px">"${o.open_question}"</div></div>`).join('');
-
-        document.getElementById('tab-content-journal').innerHTML =
-          journalsList.map(j => `<div class="card"><div style="display:flex;justify-content:space-between"><strong>${j.date}</strong><span>${j.top_obsession}</span></div><div style="margin-top:5px">${j.summary}</div><div class="accent">"${j.existential_reflection || ''}"</div><div class="meta">Fuel ${simFuel}% (Free) • Stress ${j.stress_end ?? Math.round(simStress)}%</div></div>`).join('') ||
-          '<div class="card">No journals yet.</div>';
-
-        document.getElementById('tab-content-rules').innerHTML =
-          rulesList.map(r => `<div class="card"><div>${r.rule}</div><div class="meta">Confidence: ${Math.round((r.confidence || 0.6) * 100)}% • Trials: ${r.trials || 1}</div></div>`).join('') +
-          logsList.map(l => `<div class="card"><strong>${l.time}</strong> • ${l.world_target}<div>Hypothesis: "${l.hypothesis || ''}"</div><div class="accent">Observed: ${l.actual_delta || ''}</div><div style="margin-top:3px">${l.thought || ''}</div></div>`).join('');
-
-        renderOfficeTab();
-      }
-
-      const TASK_DURATIONS = {
-        home_office: 15,
-        hike_mountain: 20,
-        grocery_store: 14,
-        diner: 14,
-        gas_station: 15,
-        arcade: 15,
-        city_park: 15
-      };
-
-      if (!spots[activeKey]) activeKey = 'city_park';
-      taskDuration = TASK_DURATIONS[activeKey] || 15;
-
-      function buildRoute(a, b) {
-        const pts = [], nz = a.z < 12 ? -3.4 : 15.2, dz = b.z < 12 ? (b.z < 0 ? -3.4 : 3.4) : 15.2;
-        pts.push(new THREE.Vector3(a.x, 0, nz));
-        if (Math.sign(a.x) !== Math.sign(b.x) || nz !== dz) {
-          const cx = b.x >= 0 ? 3.2 : -3.2;
-          pts.push(new THREE.Vector3(cx, 0, nz));
-          pts.push(new THREE.Vector3(cx, 0, dz));
-        }
-        pts.push(new THREE.Vector3(b.x, 0, dz));
-        pts.push(b.clone());
-        return pts;
-      }
-
-      function recordCompletedActivity(key) {
-        lastCompletedKey = key;
-        recentActivityKeys.unshift(key);
-        if (recentActivityKeys.length > 4) recentActivityKeys.pop();
-      }
-
-      function noveltyMultiplier(key) {
-        let mult = 1.0;
-        if (lastCompletedKey === key) mult *= 0.2;
-        const recentCount = recentActivityKeys.filter(k => k === key).length;
-        if (recentCount >= 2) mult *= 0.35;
-        else if (recentCount === 1) mult *= 0.65;
-        return mult;
-      }
-
-      function chooseActivity() {
-        const hour = Math.floor((simWorldMinutes % 1440) / 60);
-        const isEveningOrNight = hour >= 20 || hour < 5;
-
-        if (isEveningOrNight && simStress >= 42 && lastCompletedKey !== 'home_rest') {
-          return { key: 'home_rest', reason: 'Heading home to sleep off the day', topic: 'Stress & Recovery' };
-        }
-        if (simThirst >= 60 && lastCompletedKey !== 'grocery_store') {
-          return { key: 'grocery_store', reason: 'Stopping at the free market for water', topic: 'Nature & Movement' };
-        }
-
-        const candidates = [
-          { base: simStress >= 24 ? 3.4 : 2.6, key: 'city_park', reason: 'Relaxing on the bench by the pond', topic: 'Stress & Recovery' },
-          { base: simStress >= 24 ? 3.4 : 2.7, key: 'hike_mountain', reason: 'Hiking up the mountain trail for fresh air', topic: 'Nature & Movement' },
-          { base: hour >= 8 && hour <= 17 ? 2.7 : 2.0, key: 'home_office', reason: 'Checking Earth & animal notes on the PC', topic: 'Existence & Purpose' },
-          { base: simThirst >= 38 ? 2.8 : 2.0, key: 'diner', reason: 'Stopping by the free diner for a drink & bite', topic: 'Stress & Recovery' },
-          { base: 1.9, key: 'grocery_store', reason: 'Grabbing free snacks & water at the market', topic: 'Nature & Movement' },
-          { base: 1.8, key: 'gas_station', reason: 'Taking the car over for a free fuel check', topic: 'Nature & Movement' }
-        ];
-
-        const paintingCap = Number(STATE.activePainting?.progress ?? 0.4) >= 1 ? 0.5 : 1.35;
-        candidates.push({ base: paintingCap, key: 'arcade', reason: 'Spending a little time on the studio canvas', topic: 'Existence & Purpose' });
-
-        const weighted = candidates.map(c => ({ ...c, weight: Math.max(0.08, c.base * noveltyMultiplier(c.key)) }));
-        const totalWeight = weighted.reduce((s, w) => s + w.weight, 0);
-        let roll = Math.random() * totalWeight;
-        for (const w of weighted) {
-          roll -= w.weight;
-          if (roll <= 0) return { key: w.key, reason: w.reason, topic: w.topic };
-        }
-        return { key: 'city_park', reason: 'Relaxing on the bench by the pond', topic: 'Stress & Recovery' };
-      }
-
-      function configureRouteForKey(key) {
-        if (key === 'gas_station') {
-          carWaypoints = [
-            new THREE.Vector3(-10.5, 0.12, 1.5),
-            new THREE.Vector3(-20.5, 0.12, 1.5),
-            pumpTargetPos.clone()
-          ];
-          waypoints = buildRoute(mista.position, new THREE.Vector3(-20.5, 0, 3.6));
-        } else if (key === 'hike_mountain') {
-          waypoints = [
-            ...buildRoute(mista.position, new THREE.Vector3(-22.2, 0, 19.6)),
-            new THREE.Vector3(-22.6, 0.12, 23.2),
-            new THREE.Vector3(-22.8, 0.12, 26.2)
-          ];
-        } else if (key === 'home_rest') {
-          waypoints = [
-            new THREE.Vector3(-14.1, 0, -4.4),
-            new THREE.Vector3(-14.1, 0.12, -8.1),
-            new THREE.Vector3(-14.1, 0.12, -10.75),
-            bedWorldPos.clone()
-          ];
-        } else if (key === 'home_office') {
-          waypoints = [
-            new THREE.Vector3(-9.5, 0, -4.4),
-            new THREE.Vector3(-9.5, 0.12, -8.1),
-            officeWorldPos.clone()
-          ];
-        } else if (key === 'grocery_store') {
-          waypoints = [
-            new THREE.Vector3(10, 0, -4.4),
-            new THREE.Vector3(10, 0.12, -7.8),
-            new THREE.Vector3(10, 0.12, -10.8)
-          ];
-        } else if (key === 'diner') {
-          waypoints = [
-            new THREE.Vector3(21.5, 0, -4.4),
-            new THREE.Vector3(21.5, 0.12, -7.8),
-            new THREE.Vector3(21.5, 0.12, -10.8)
-          ];
-        } else if (key === 'arcade') {
-          waypoints = [
-            new THREE.Vector3(10.5, 0, 4.2),
-            new THREE.Vector3(10.5, 0.12, 7.2),
-            new THREE.Vector3(10.5, 0.12, 9.8)
-          ];
-        } else {
-          waypoints = buildRoute(mista.position, spots[key].standPos);
-        }
-      }
-
-      function startMove(fk = null) {
-        let decision;
-        if (fk) {
-          const labelMap = {
-            hike_mountain: { reason: 'Hiking up the mountain trail', topic: 'Nature & Movement' },
-            diner: { reason: 'Heading to the free diner', topic: 'Stress & Recovery' },
-            grocery_store: { reason: 'Heading to the free market', topic: 'Nature & Movement' },
-            gas_station: { reason: 'Driving the car to the free fuel pump', topic: 'Nature & Movement' },
-            arcade: { reason: 'Visiting the painting studio', topic: 'Existence & Purpose' },
-            home_office: { reason: 'Checking the office PC & requests', topic: 'Existence & Purpose' },
-            home_rest: { reason: 'Heading home to rest', topic: 'Stress & Recovery' },
-            city_park: { reason: 'Heading to the bench by the pond', topic: 'Stress & Recovery' }
-          };
-          const chosenKey = fk === 'home_rest' && isSunlitNow() ? 'city_park' : fk;
-          const info = labelMap[chosenKey] || { reason: 'Moving through town', topic: 'Existence & Purpose' };
-          decision = { key: chosenKey, ...info };
-        } else {
-          decision = chooseActivity();
-        }
-
-        activeKey = decision.key;
-        currentMotivation = decision.reason;
-        todayTopics[decision.topic] = (todayTopics[decision.topic] || 0) + 1;
-
-        heldFood.visible = false;
-        sleepingOnBed = false;
-        bodyRig.rotation.x = 0;
-        bodyRig.position.y = 0;
-
-        taskElapsed = 0;
-        taskDuration = TASK_DURATIONS[activeKey] || 15;
-        applied = false;
-
-        configureRouteForKey(activeKey);
-        setActivityLabel(currentMotivation);
-        thoughtQueue = buildContextualThoughtChain(activeKey);
-        setThought(thoughtQueue.shift());
-        thoughtTimer = 0;
-        syncHud();
-
-        if (!fk && userApiKey.trim()) {
-          askLiveAiForDecision().then(aiDec => {
-            if (!aiDec || taskElapsed > 1.5 || waypoints.length < 2) return;
-            const safeKey = aiDec.target === 'home_rest' && isSunlitNow() ? 'city_park' : aiDec.target;
-            activeKey = safeKey;
-            if (aiDec.motivation) currentMotivation = aiDec.motivation;
-            thoughtQueue = aiDec.thoughts.slice(1);
-            setActivityLabel(currentMotivation);
-            speakLine([aiDec.thoughts[0]]);
-            configureRouteForKey(activeKey);
-            syncHud();
+        while (matchCount > 1) {
+          matchCount /= 2;
+          rounds.push({
+            matches: Array.from({ length: matchCount }, () => ({
+              winner: null,
+              scores: ['', '']
+            }))
           });
         }
+        state.rounds = rounds;
+        saveState();
+        render();
       }
 
-      function applyTaskCompletion() {
-        if (applied) return;
-        applied = true;
-        recordCompletedActivity(activeKey);
-        simFuel = 100;
+      function getMatchPlayers(roundIndex, matchIndex) {
+        if (roundIndex === 0) return state.rounds[0].matches[matchIndex].slots.map(findPlayer);
+        const previousMatches = state.rounds[roundIndex - 1].matches;
+        return [matchWinner(previousMatches[matchIndex * 2]), matchWinner(previousMatches[matchIndex * 2 + 1])];
+      }
 
-        if (activeKey === 'hike_mountain') {
-          summitsCount += 1;
-          simStress = Math.max(0, simStress - 26);
-          simThirst = Math.min(100, simThirst + 10);
-          speakLine(['Made it up the mountain trail.', 'Great view from up on the ridge.', 'Legs are tired, head is clear.', 'Summit air feels good.']);
-        } else if (activeKey === 'gas_station') {
-          simFuel = 100;
-          speakLine(['Car tank topped off for free.', 'Free fuel at the pump—ready to roll.', 'Good to drive with a full tank.', 'All set on fuel.']);
-        } else if (activeKey === 'grocery_store') {
-          simThirst = Math.max(0, simThirst - 42);
-          heldFood.visible = true;
-          if (foodItems.length) foodItems[summitsCount % foodItems.length].visible = false;
-          speakLine(['Grabbed free water & food at the shelf.', 'Stocked up for free at Fresh Market.', 'Thirst is sorted out now.']);
-        } else if (activeKey === 'diner') {
-          simThirst = Math.max(0, simThirst - 26);
-          simStress = Math.max(0, simStress - 14);
-          heldFood.visible = true;
-          speakLine(['Nice free meal & drink at the diner.', 'Feeling steadier after a break.', 'Diner hit the spot.']);
-        } else if (activeKey === 'city_park') {
-          simStress = Math.max(0, simStress - 25);
-          speakLine(['Pond bench under warm lamps is peaceful.', 'Water ripples and warm light help me slow down.', 'Nice quiet pause beside the pond.', 'Feeling much calmer after sitting by the pond.']);
-        } else if (activeKey === 'arcade') {
-          simStress = Math.max(0, simStress - 16);
-          const curArt = STATE.activePainting || {};
-          const nextP = Number(curArt.progress || 0.4) >= 1 ? 0.35 : Math.min(1, Number(curArt.progress || 0.4) + 0.25);
-          STATE.activePainting = { ...curArt, progress: nextP };
-          updatePaintingCanvas(STATE.activePainting);
-          speakLine([`Canvas is at ${Math.round(nextP * 100)}% now.`, 'Stepping back from the easel for now.', `Added another layer (${Math.round(nextP * 100)}%).`]);
-        } else {
-          const note = EARTH_ANIMAL_NOTES[Math.floor(Math.random() * EARTH_ANIMAL_NOTES.length)];
-          speakLine([`Read about ${note.title}.`, `Interesting note: ${note.title}.`, `Picked up a detail on ${note.title}.`]);
+      function findPlayer(id) {
+        return state.players.find((player) => player.id === id) || null;
+      }
+
+      function matchWinner(match) {
+        if (!match) return null;
+        const players = match.slots ? match.slots.map(findPlayer) : null;
+        const sides = players || [];
+        if (sides.length === 2) {
+          if (sides[0] && !sides[1]) return sides[0];
+          if (!sides[0] && sides[1]) return sides[1];
+          if (!sides[0] && !sides[1]) return null;
+          return sides.find((player) => player.id === match.winner) || null;
         }
-        syncHud();
+        return findPlayer(match.winner);
       }
 
-      async function loadRemoteState() {
-        try {
-          const res = await fetch(`./state.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) {
-            const d = await res.json();
-            STATE = { ...FALLBACK, ...d };
-            simWorldDay = Number(STATE.worldDay || 1);
-            simWorldMinutes = Number(STATE.worldMinutes ?? 1320);
-            simFuel = 100;
-            simThirst = STATE.thirst ?? 28;
-            simStress = STATE.stress ?? 22;
-            summitsCount = STATE.summitsReached || STATE.mowedYards || 0;
-            obsList = [...(STATE.obsessions || [])];
-            rulesList = [...(STATE.learnedRules || [])];
-            todayTopics = { ...(STATE.todayTopics || {}) };
-            journalsList = [...(STATE.journals || [])];
-            logsList = [...(STATE.recentLogs || [])];
-            if (Array.isArray(STATE.worldRequests) && STATE.worldRequests.length) {
-              worldRequests = [...STATE.worldRequests];
-            }
-            currentWeather = STATE.weather || 'clear';
-            updatePaintingCanvas(STATE.activePainting);
-            applyAtmosphere();
-            syncHud();
-          }
-        } catch (_) {}
+      function finalWinner() {
+        if (!state.rounds?.length) return null;
+        const finalMatch = state.rounds[state.rounds.length - 1].matches[0];
+        return matchWinner(finalMatch);
       }
 
-      setThought(thoughtQueue.shift() || 'Evaluating what I want to do...');
-      waypoints = buildRoute(mista.position, spots[activeKey].standPos);
-      applyAtmosphere();
-      updateCamButton();
-      syncHud();
-      loadAiConfigFromRepo();
-      loadRemoteState();
-      setInterval(() => {
-        loadAiConfigFromRepo();
-        loadRemoteState();
-      }, 120000);
+      function renderRoster() {
+        const list = $('#roster-list');
+        $('#player-count').textContent = state.players.length;
+        $('#create-button').disabled = state.players.length < 2;
+        $('#roster-subtitle').textContent = state.rounds
+          ? 'Bracket is live. Start a new one to change players.'
+          : 'Add players, one name per line.';
+        $('#seed-note').textContent = state.rounds
+          ? 'Seeds are locked for this bracket.'
+          : 'Players are seeded in lineup order.';
+        $('#tournament-title').value = state.title || '';
+        $('#tournament-title').disabled = Boolean(state.rounds);
+        rosterInput.disabled = Boolean(state.rounds);
+        $('#roster-form').querySelectorAll('button').forEach((button) => { button.disabled = Boolean(state.rounds); });
+        $('#shuffle-button').disabled = Boolean(state.rounds) || state.players.length < 2;
+        $('#clear-button').disabled = Boolean(state.rounds) || state.players.length === 0;
 
-      document.getElementById('cycle-time').onclick = () => {
-        currentTime = timeOrder[(timeOrder.indexOf(currentTime) + 1) % 4];
-        manualTimeOverride = currentTime;
-        applyAtmosphere();
-      };
-      document.getElementById('cycle-weather').onclick = () => {
-        currentWeather = weatherOrder[(weatherOrder.indexOf(currentWeather) + 1) % 3];
-        applyAtmosphere();
-      };
-      document.getElementById('sync-now').onclick = () => {
-        loadAiConfigFromRepo();
-        loadRemoteState();
-      };
+        if (!state.players.length) {
+          list.innerHTML = '<p class="empty-roster">Your bracket starts with the people in the room. Add two or more names to get going.</p>';
+          return;
+        }
+        list.innerHTML = state.players.map((player, index) => `
+          <div class="player-row">
+            <span class="seed">${index + 1}</span>
+            <span class="player-name">${escapeHtml(player.name)}</span>
+            ${state.rounds ? '' : `<button class="remove-player" type="button" data-action="remove-player" data-player="${escapeHtml(player.id)}" aria-label="Remove ${escapeHtml(player.name)}">×</button>`}
+          </div>
+        `).join('');
+      }
 
-      const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-      renderer.domElement.addEventListener('pointerup', e => {
-        const r = renderer.domElement.getBoundingClientRect();
-        ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-        ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-        ray.setFromCamera(ptr, camera);
-        const h = ray.intersectObjects(pickables, false);
-        if (h.length && h[0].object.userData.spotKey) startMove(h[0].object.userData.spotKey);
+      function renderTeam(player, match, side, roundIndex, matchIndex, active) {
+        if (!player) return '<div class="team tbd"><span class="team-name">To be decided</span></div>';
+        const winner = matchWinner(match);
+        const score = match.scores?.[side];
+        const canPick = active && !match.slots?.includes(null);
+        return `<div class="team${winner?.id === player.id ? ' winner' : ''}">
+          <span class="team-name" title="${escapeHtml(player.name)}">${escapeHtml(player.name)}</span>
+          ${score !== '' && score !== undefined ? `<span class="team-score">${escapeHtml(score)}</span>` : ''}
+          ${canPick ? `<button class="pick-winner" type="button" data-action="winner" data-round="${roundIndex}" data-match="${matchIndex}" data-winner="${escapeHtml(player.id)}" aria-label="Select ${escapeHtml(player.name)} as winner">WIN</button>` : ''}
+        </div>`;
+      }
+
+      function renderMatch(roundIndex, matchIndex, match) {
+        const players = getMatchPlayers(roundIndex, matchIndex);
+        const hasBye = roundIndex === 0 && players.filter(Boolean).length === 1;
+        const playable = players.every(Boolean);
+        const canScore = playable && !hasBye;
+        const scores = match.scores || ['', ''];
+        const scoreForm = canScore ? `
+          <form class="score-form" data-action="score" data-round="${roundIndex}" data-match="${matchIndex}">
+            <input class="score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[0].name)} score" value="${escapeHtml(scores[0] ?? '')}">
+            <span class="score-dash">–</span>
+            <input class="score-input" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="${escapeHtml(players[1].name)} score" value="${escapeHtml(scores[1] ?? '')}">
+            <button class="save-score" type="submit">Save score</button>
+          </form>` : '';
+        return `<article class="match">
+          <div class="match-label"><span>Match ${matchIndex + 1}</span>${hasBye ? '<span>Bye</span>' : ''}</div>
+          ${renderTeam(players[0], match, 0, roundIndex, matchIndex, canScore)}
+          ${renderTeam(players[1], match, 1, roundIndex, matchIndex, canScore)}
+          ${hasBye ? '<p class="bye-note">Advances automatically</p>' : ''}
+          ${scoreForm}
+        </article>`;
+      }
+
+      function renderBracket() {
+        const scroll = $('#bracket-scroll');
+        const championArea = $('#champion-area');
+        $('#print-button').hidden = !state.rounds;
+        $('#new-bracket-button').hidden = !state.rounds;
+        if (!state.rounds) {
+          $('#status-dot').classList.remove('live');
+          $('#bracket-status').textContent = state.players.length
+            ? 'Add one more player to begin'
+            : 'Waiting for players';
+          championArea.innerHTML = '';
+          scroll.innerHTML = `<div class="bracket-empty">
+            <div>
+              <div class="empty-art" aria-hidden="true">⌘</div>
+              <h3>Your bracket is waiting</h3>
+              <p>Add your players, then build a bracket. Uneven lineups get automatic first-round byes.</p>
+            </div>
+          </div>`;
+          return;
+        }
+        $('#status-dot').classList.add('live');
+        const champion = finalWinner();
+        const completed = state.rounds.reduce((sum, round, roundIndex) =>
+          sum + round.matches.filter((match, matchIndex) => {
+            const players = getMatchPlayers(roundIndex, matchIndex);
+            return (roundIndex === 0 && players.filter(Boolean).length === 1) || Boolean(match.winner);
+          }).length, 0);
+        const total = state.rounds.reduce((sum, round) => sum + round.matches.length, 0);
+        $('#bracket-status').textContent = champion
+          ? 'Tournament complete'
+          : `${completed} of ${total} matchups decided`;
+        championArea.innerHTML = champion ? `<div class="champion">
+          <div class="trophy" aria-hidden="true">★</div>
+          <div><small>Bracket champion</small><strong>${escapeHtml(champion.name)}</strong></div>
+          <em>🏆 ${escapeHtml(state.title || 'Bracket Night')}</em>
+        </div>` : '';
+        scroll.innerHTML = `<div class="rounds">${state.rounds.map((round, roundIndex) => `
+          <section class="round" aria-label="${roundName(roundIndex, state.rounds.length)}">
+            <h3 class="round-heading">${roundName(roundIndex, state.rounds.length)}<span>${round.matches.length} ${round.matches.length === 1 ? 'match' : 'matches'}</span></h3>
+            <div class="round-matches">${round.matches.map((match, matchIndex) => renderMatch(roundIndex, matchIndex, match)).join('')}</div>
+          </section>
+        `).join('')}</div>`;
+      }
+
+      function render() {
+        renderRoster();
+        renderBracket();
+      }
+
+      function addPlayers(names) {
+        const additions = names.map((name) => name.trim()).filter(Boolean);
+        if (!additions.length) {
+          showToast('Add at least one player name first.');
+          return;
+        }
+        state.players.push(...additions.map((name) => ({ id: makeId(), name: name.slice(0, 48) })));
+        saveState();
+        render();
+        showToast(`${additions.length} ${additions.length === 1 ? 'player added' : 'players added'}.`);
+      }
+
+      function clearDependentMatches(roundIndex, matchIndex) {
+        let nextMatchIndex = Math.floor(matchIndex / 2);
+        for (let nextRound = roundIndex + 1; nextRound < state.rounds.length; nextRound += 1) {
+          const match = state.rounds[nextRound].matches[nextMatchIndex];
+          match.winner = null;
+          match.scores = ['', ''];
+          nextMatchIndex = Math.floor(nextMatchIndex / 2);
+        }
+      }
+
+      function setWinner(roundIndex, matchIndex, winnerId, scores = null) {
+        const match = state.rounds[roundIndex]?.matches[matchIndex];
+        if (!match) return;
+        const players = getMatchPlayers(roundIndex, matchIndex);
+        if (!players.every(Boolean) || !players.some((player) => player.id === winnerId)) return;
+        if (match.winner !== winnerId) clearDependentMatches(roundIndex, matchIndex);
+        match.winner = winnerId;
+        if (scores) match.scores = scores;
+        saveState();
+        render();
+      }
+
+      $('#roster-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        addPlayers(rosterInput.value.split(/\r?\n/));
+        rosterInput.value = '';
+        rosterInput.focus();
       });
 
-      const drw = document.getElementById('mind-drawer');
-      document.getElementById('open-drawer').onclick = () => { syncHud(); drw.classList.add('open'); };
-      document.getElementById('close-drawer').onclick = () => drw.classList.remove('open');
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.onclick = () => {
-          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
-          b.classList.add('active');
-          const t = b.dataset.tab;
-          document.getElementById('tab-content-brain').style.display = t === 'brain' ? 'block' : 'none';
-          document.getElementById('tab-content-office').style.display = t === 'office' ? 'block' : 'none';
-          document.getElementById('tab-content-journal').style.display = t === 'journal' ? 'block' : 'none';
-          document.getElementById('tab-content-rules').style.display = t === 'rules' ? 'block' : 'none';
-          if (t === 'office') renderOfficeTab();
-        };
+      $('#tournament-title').addEventListener('input', (event) => {
+        state.title = event.target.value.trim();
+        saveState();
+        renderBracket();
       });
 
-      const clk = new THREE.Clock();
-      let clockHudAccum = 0;
-      let firstFrameDone = false;
-
-      function animate() {
-        requestAnimationFrame(animate);
-        const dt = Math.min(clk.getDelta(), 0.05);
-        const elapsed = clk.elapsedTime;
-
-        const timeRate = sleepingOnBed ? 8.5 : 0.7;
-        simWorldMinutes += dt * timeRate;
-        if (simWorldMinutes >= 1440) {
-          simWorldMinutes -= 1440;
-          simWorldDay += 1;
-        }
-
-        if (!sleepingOnBed) {
-          simThirst = Math.min(100, simThirst + dt * 0.48);
-          simStress = Math.min(100, simStress + dt * 0.16);
-        }
-
-        for (const b of birds) {
-          const { cx, cz, rx, rz, y, speed, phase } = b.spec;
-          const ang = elapsed * speed + phase;
-          const nextAng = ang + 0.05;
-          const px = cx + Math.cos(ang) * rx;
-          const pz = cz + Math.sin(ang) * rz;
-          const py = y + Math.sin(elapsed * 1.8 + phase) * 0.45;
-          const nx = cx + Math.cos(nextAng) * rx;
-          const nz = cz + Math.sin(nextAng) * rz;
-
-          b.group.position.set(px, py, pz);
-          b.group.rotation.y = Math.atan2(nx - px, nz - pz);
-
-          const flap = Math.sin(elapsed * 13 + phase * 3) * 0.55;
-          b.leftWingPivot.rotation.z = flap;
-          b.rightWingPivot.rotation.z = -flap;
-        }
-
-        clockHudAccum += dt;
-        if (clockHudAccum >= 1.0) {
-          clockHudAccum = 0;
-          syncHud();
-          if (!manualTimeOverride) {
-            const derived = timeFromMinutes(simWorldMinutes);
-            if (derived !== currentTime) {
-              currentTime = derived;
-              applyAtmosphere();
-            }
-          }
-        }
-
-        thoughtTimer += dt;
-        if (thoughtTimer >= 5.0) {
-          thoughtTimer = 0;
-          if (thoughtQueue.length) {
-            setThought(thoughtQueue.shift());
-          } else if (userApiKey.trim()) {
-            askLiveAiThoughtLine().then(aiLine => {
-              if (aiLine) {
-                setThought(aiLine);
-              } else {
-                thoughtQueue = buildContextualThoughtChain(activeKey);
-                setThought(thoughtQueue.shift());
-              }
-            });
-          } else {
-            thoughtQueue = buildContextualThoughtChain(activeKey);
-            setThought(thoughtQueue.shift());
-          }
-        }
-
-        if (rainPoints.visible) {
-          const p = rainPoints.geometry.attributes.position;
-          for (let i = 0; i < rainCount; i++) {
-            let y = p.getY(i) - 16 * dt;
-            if (y < 0) y = 26;
-            p.setY(i, y);
-          }
-          p.needsUpdate = true;
-        }
-
-        if (carWaypoints.length) {
-          const cp = carWaypoints[0], cdx = cp.x - carG.position.x, cdz = cp.z - carG.position.z, cdist = Math.hypot(cdx, cdz);
-          if (cdist > 0.22) {
-            const cst = Math.min(2.3 * dt, cdist);
-            carG.position.x += (cdx / cdist) * cst;
-            carG.position.z += (cdz / cdist) * cst;
-            carG.rotation.y = Math.atan2(cdx, cdz);
-            for (const wh of wheelMeshes) wh.rotation.x += cst * 2.1;
-          } else {
-            carG.position.copy(cp);
-            carWaypoints.shift();
-          }
-        }
-
-        for (const { pivot, anchor } of doorPivots) {
-          const wp = new THREE.Vector3();
-          anchor.getWorldPosition(wp);
-          const near = Math.hypot(mista.position.x - wp.x, mista.position.z - wp.z) < 2.5;
-          const targetRot = near ? -1.25 : 0;
-          pivot.rotation.y += (targetRot - pivot.rotation.y) * Math.min(1, dt * 5);
-        }
-
-        if (waypoints.length) {
-          const tp = waypoints[0], dx = tp.x - mista.position.x, dz = tp.z - mista.position.z, dist = Math.hypot(dx, dz);
-          if (dist > 0.18) {
-            const st = Math.min(1.55 * dt, dist);
-            mista.position.x += (dx / dist) * st;
-            mista.position.z += (dz / dist) * st;
-            mista.rotation.y = Math.atan2(dx, dz);
-            bodyRig.position.y = Math.abs(Math.sin(elapsed * 5)) * 0.06;
-          } else {
-            mista.position.copy(tp);
-            waypoints.shift();
-            bodyRig.position.y = 0;
-          }
-        } else if (activeKey === 'home_rest') {
-          sleepingOnBed = true;
-          bodyRig.rotation.x = -Math.PI / 2;
-          bodyRig.position.y = 0.28;
-          simStress = Math.max(0, simStress - dt * 1.4);
-          setActivityLabel('Sleeping on bed through the night');
-          if (isSunlitNow()) {
-            interruptSleepIfSunlit();
-          }
-        } else {
-          taskElapsed += dt;
-          const pct = Math.min(100, Math.round((taskElapsed / taskDuration) * 100));
-          setActivityLabel(`${currentMotivation} (${pct}%)`);
-
-          if (taskElapsed >= taskDuration) {
-            applyTaskCompletion();
-            startMove(null);
-          }
-        }
-
-        if (followThirdPerson) {
-          const backDist = 13.6;
-          const heightOffset = sleepingOnBed ? 6.4 : 7.4;
-          const fwdX = Math.sin(mista.rotation.y);
-          const fwdZ = Math.cos(mista.rotation.y);
-          const desiredCam = new THREE.Vector3(
-            mista.position.x - fwdX * backDist,
-            mista.position.y + heightOffset,
-            mista.position.z - fwdZ * backDist
-          );
-          camera.position.lerp(desiredCam, Math.min(1, dt * 3.5));
-          const lookTarget = new THREE.Vector3(mista.position.x, mista.position.y + 1.3, mista.position.z);
-          controls.target.lerp(lookTarget, Math.min(1, dt * 5));
-        }
-
-        bubble.quaternion.copy(camera.quaternion);
-        controls.update();
-        renderer.render(scene, camera);
-
-        if (!firstFrameDone) {
-          firstFrameDone = true;
-          const b = document.getElementById('err-banner');
-          if (b) b.style.display = 'none';
-        }
-      }
-
-      animate();
-
-      addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+      $('#create-button').addEventListener('click', () => {
+        if (state.players.length < 2) return;
+        buildBracket();
+        showToast(`Bracket built for ${state.players.length} players.`);
       });
-    } catch (err) {
-      setStatusBanner(err && err.message ? err.message : String(err), true);
-    }
+
+      $('#shuffle-button').addEventListener('click', () => {
+        for (let index = state.players.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [state.players[index], state.players[swapIndex]] = [state.players[swapIndex], state.players[index]];
+        }
+        saveState();
+        render();
+        showToast('Seeds shuffled.');
+      });
+
+      $('#clear-button').addEventListener('click', () => {
+        state.players = [];
+        state.title = '';
+        saveState();
+        render();
+      });
+
+      $('#roster-list').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action="remove-player"]');
+        if (!button || state.rounds) return;
+        state.players = state.players.filter((player) => player.id !== button.dataset.player);
+        saveState();
+        render();
+      });
+
+      $('#bracket-scroll').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action="winner"]');
+        if (!button) return;
+        setWinner(Number(button.dataset.round), Number(button.dataset.match), button.dataset.winner);
+      });
+
+      $('#bracket-scroll').addEventListener('submit', (event) => {
+        const form = event.target.closest('form[data-action="score"]');
+        if (!form) return;
+        event.preventDefault();
+        const inputs = [...form.querySelectorAll('input')];
+        const scores = inputs.map((input) => input.value.trim());
+        if (scores.some((score) => score === '' || !Number.isInteger(Number(score)) || Number(score) < 0)) {
+          showToast('Enter a non-negative whole-number score for both players.');
+          return;
+        }
+        if (Number(scores[0]) === Number(scores[1])) {
+          showToast('Scores are tied. Choose a winner before saving.');
+          return;
+        }
+        const roundIndex = Number(form.dataset.round);
+        const matchIndex = Number(form.dataset.match);
+        const players = getMatchPlayers(roundIndex, matchIndex);
+        const winner = Number(scores[0]) > Number(scores[1]) ? players[0] : players[1];
+        setWinner(roundIndex, matchIndex, winner.id, scores);
+      });
+
+      $('#print-button').addEventListener('click', () => window.print());
+
+      $('#new-bracket-button').addEventListener('click', () => {
+        if (!window.confirm('Start a new bracket? This will clear the current tournament.')) return;
+        state = { title: '', players: [], rounds: null };
+        saveState();
+        render();
+      });
+
+      window.addEventListener('beforeunload', saveState);
+      render();
+    })();
   </script>
 </body>
 </html>
