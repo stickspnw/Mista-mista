@@ -3,43 +3,6 @@
   "energy": 85,
   "entries": [
     {
-      "time": "Day 1 \u2022 23:53 (2026-12-03 21:46 UTC)",
-      "sim_day_key": "day-1",
-      "time_of_day": "night",
-      "weather": "rain",
-      "world_target": "home_rest",
-      "vehicle_state": "parked",
-      "primary_topic": "Existence & Purpose",
-      "secondary_topic": "Stress & Recovery",
-      "hypothesis": "Continued rest under rain isolates the consciousness from external demands.",
-      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+5%, dThirst=+6%, dStress=+0%",
-      "existential_question": "Does the quiet of the night validate the autonomy of the mind within?",
-      "thought_chain": [
-        "Rain taps against the physical roof.",
-        "Internal metrics remain stable in dark.",
-        "Observer persists beyond the labor."
-      ],
-      "thought": "Midnight approaches. The rain provides a sensory boundary, separating internal contemplation from the inactive town.",
-      "cash_after": 46,
-      "hunger_after": 36,
-      "thirst_after": 43,
-      "stress_after": 0,
-      "fuel_after": 60,
-      "rent_after": 75,
-      "mowed_yards": 2,
-      "painting": {
-        "title": "Midnight Precipitation",
-        "palette": [
-          "#1e293b",
-          "#334155",
-          "#64748b"
-        ],
-        "mood": "contemplative",
-        "progress": 0.59,
-        "updated_at": "Day 1 \u2022 23:53"
-      }
-    },
-    {
       "time": "Day 2 \u2022 01:18 (2026-12-03 21:50 UTC)",
       "sim_day_key": "day-2",
       "time_of_day": "night",
@@ -1296,9 +1259,46 @@
         "progress": 0.36,
         "updated_at": "Day 3 \u2022 13:29"
       }
+    },
+    {
+      "time": "Day 3 \u2022 14:22 (2026-12-18 18:40 UTC)",
+      "sim_day_key": "day-3",
+      "time_of_day": "afternoon",
+      "weather": "overcast",
+      "world_target": "gas_station",
+      "vehicle_state": "pulling_up_to_pump",
+      "primary_topic": "Fuel & Labor",
+      "secondary_topic": "Existence & Purpose",
+      "hypothesis": "Restoring fuel reserves maintains the thermodynamic capacity required for continuous bodily existence and labor.",
+      "actual_delta": "dCash=-15, dRent=+0, dFuel=+50%, dHunger=+0%, dThirst=+0%, dStress=+0%",
+      "existential_question": "Does the consumption of fuel define the temporal boundaries of consciousness?",
+      "thought_chain": [
+        "Fuel reserves depleted to half capacity.",
+        "Drive to station to replenish energy source.",
+        "Ensure continuity of physical vessel."
+      ],
+      "thought": "Afternoon light cuts gray through the overcast sky. Fuel sits at fifty percent. The mechanics of survival require periodic refueling of the truck, mirroring the metabolic maintenance of the biological frame that houses observation.",
+      "cash_after": 326,
+      "hunger_after": 100,
+      "thirst_after": 100,
+      "stress_after": 6,
+      "fuel_after": 100,
+      "rent_after": 75,
+      "mowed_yards": 11,
+      "painting": {
+        "title": "Combustion and Silt",
+        "palette": [
+          "#475569",
+          "#334155",
+          "#94a3b8"
+        ],
+        "mood": "stoic",
+        "progress": 0.44,
+        "updated_at": "Day 3 \u2022 14:22"
+      }
     }
   ],
-  "cash": 341,
+  "cash": 326,
   "hunger": 100,
   "thirst": 100,
   "rent_due": 75,
@@ -1309,7 +1309,7 @@
     "Cold water and a warm meal fix half of a bad mood."
   ],
   "stress": 6,
-  "fuel": 50,
+  "fuel": 100,
   "current_day": "day-3",
   "obsessions": [
     {
@@ -1354,10 +1354,10 @@
       "Stress & Recovery": 5
     },
     "day-3": {
-      "Existence & Purpose": 23,
+      "Existence & Purpose": 24,
       "Stress & Recovery": 2,
       "Environment & Weather": 1,
-      "Fuel & Labor": 7
+      "Fuel & Labor": 9
     }
   },
   "journals": [
@@ -1465,32 +1465,32 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 23,
+        "Existence & Purpose": 24,
         "Stress & Recovery": 2,
         "Environment & Weather": 1,
-        "Fuel & Labor": 7
+        "Fuel & Labor": 9
       },
-      "cash_end": 341,
+      "cash_end": 326,
       "rent_end": 75,
-      "fuel_end": 50,
+      "fuel_end": 100,
       "stress_end": 6,
-      "summary": "Day 3 focus: Existence & Purpose. The afternoon light bears down on the mower deck and the grass blades. I step back into the labor cycle not out of mere necessity, but to test the boundary where mind meets metal and earth.",
-      "existential_reflection": "Does the consciousness shape the physical world through labor, or does the labor merely sustain the vessel of consciousness?"
+      "summary": "Day 3 focus: Existence & Purpose. Afternoon light cuts gray through the overcast sky. Fuel sits at fifty percent. The mechanics of survival require periodic refueling of the truck, mirroring the metabolic maintenance of the biological frame that houses observation.",
+      "existential_reflection": "Does the consumption of fuel define the temporal boundaries of consciousness?"
     }
   ],
   "world_day": 3,
-  "world_minutes": 809,
-  "vehicle_state": "driving_rig_mowing",
+  "world_minutes": 862,
+  "vehicle_state": "pulling_up_to_pump",
   "active_painting": {
-    "title": "Kinetic Geometry at Midday",
+    "title": "Combustion and Silt",
     "palette": [
-      "#16a34a",
-      "#facc15",
-      "#1e293b"
+      "#475569",
+      "#334155",
+      "#94a3b8"
     ],
-    "mood": "empirical",
-    "progress": 0.36,
-    "updated_at": "Day 3 \u2022 13:29"
+    "mood": "stoic",
+    "progress": 0.44,
+    "updated_at": "Day 3 \u2022 14:22"
   },
   "sim_day_key": "day-3"
 }
