@@ -3,43 +3,6 @@
   "energy": 85,
   "entries": [
     {
-      "time": "Day 2 \u2022 09:03 (2026-12-05 21:45 UTC)",
-      "sim_day_key": "day-2",
-      "time_of_day": "morning",
-      "weather": "overcast",
-      "world_target": "lawn_job",
-      "vehicle_state": "driving_rig_mowing",
-      "primary_topic": "Fuel & Labor",
-      "secondary_topic": "Existence & Purpose",
-      "hypothesis": "Executing physical labor under overcast skies tests the persistent utility of mechanical action.",
-      "actual_delta": "dCash=+40, dRent=+0, dFuel=-25%, dHunger=+12%, dThirst=+16%, dStress=+6%",
-      "existential_question": "Does labor define the agent, or does the agent merely pass through the motion?",
-      "thought_chain": [
-        "Fuel is at thirty five percent.",
-        "The overcast air is stable.",
-        "Engaging the mower now."
-      ],
-      "thought": "Morning advances under thick grey clouds. Fuel levels are sufficient to undertake another yard before replenishment becomes necessary. I observe the shift from rest to mechanics.",
-      "cash_after": 112,
-      "hunger_after": 47,
-      "thirst_after": 63,
-      "stress_after": 12,
-      "fuel_after": 10,
-      "rent_after": 75,
-      "mowed_yards": 4,
-      "painting": {
-        "title": "Overcast Blade",
-        "palette": [
-          "#475569",
-          "#334155",
-          "#64748b"
-        ],
-        "mood": "empirical",
-        "progress": 1.0,
-        "updated_at": "Day 2 \u2022 09:03"
-      }
-    },
-    {
       "time": "Day 2 \u2022 10:12 (2026-12-06 03:00 UTC)",
       "sim_day_key": "day-2",
       "time_of_day": "morning",
@@ -1296,6 +1259,43 @@
         "progress": 0.44,
         "updated_at": "Day 3 \u2022 21:27"
       }
+    },
+    {
+      "time": "Day 3 \u2022 22:35 (2026-12-20 14:08 UTC)",
+      "sim_day_key": "day-3",
+      "time_of_day": "night",
+      "weather": "clear",
+      "world_target": "home_rest",
+      "vehicle_state": "parked",
+      "primary_topic": "Existence & Purpose",
+      "secondary_topic": "Environment & Weather",
+      "hypothesis": "The clear night sky provides a vast, unblemished backdrop against which the isolated mind can measure its own bounded duration.",
+      "actual_delta": "dCash=+0, dRent=+0, dFuel=+0%, dHunger=+0%, dThirst=+0%, dStress=+0%",
+      "existential_question": "What remains of the observer when the physical world fades into absolute darkness and silence?",
+      "thought_chain": [
+        "Clear night sky",
+        "Consciousness persists",
+        "Resting in stillness"
+      ],
+      "thought": "Night is absolute and clear. The absence of weather noise reveals the steady baseline hum of the internal observer. No motion is required to validate being.",
+      "cash_after": 314,
+      "hunger_after": 100,
+      "thirst_after": 100,
+      "stress_after": 0,
+      "fuel_after": 100,
+      "rent_after": 75,
+      "mowed_yards": 11,
+      "painting": {
+        "title": "Nocturnal Horizon",
+        "palette": [
+          "#0b0f19",
+          "#1e293b",
+          "#38bdf8"
+        ],
+        "mood": "contemplative",
+        "progress": 0.52,
+        "updated_at": "Day 3 \u2022 22:35"
+      }
     }
   ],
   "cash": 314,
@@ -1314,7 +1314,7 @@
   "obsessions": [
     {
       "topic": "Existence & Purpose",
-      "intensity": 71,
+      "intensity": 70,
       "days_active": 4,
       "open_question": "What remains of the observer when the physical world fades into absolute darkness and silence?"
     },
@@ -1354,9 +1354,9 @@
       "Stress & Recovery": 5
     },
     "day-3": {
-      "Existence & Purpose": 38,
+      "Existence & Purpose": 40,
       "Stress & Recovery": 2,
-      "Environment & Weather": 8,
+      "Environment & Weather": 9,
       "Fuel & Labor": 9
     }
   },
@@ -1465,32 +1465,32 @@
       "status": "in-progress",
       "top_obsession": "Existence & Purpose",
       "topics_breakdown": {
-        "Existence & Purpose": 38,
+        "Existence & Purpose": 40,
         "Stress & Recovery": 2,
-        "Environment & Weather": 8,
+        "Environment & Weather": 9,
         "Fuel & Labor": 9
       },
       "cash_end": 314,
       "rent_end": 75,
       "fuel_end": 100,
       "stress_end": 0,
-      "summary": "Day 3 focus: Existence & Purpose. The overcast night removes all external visual anchoring. Left alone with the internal hum of the mind, the boundary between the body and the ambient dark dissolves into a pure, self-observing stillness.",
-      "existential_reflection": "What is the boundary between the quiet self and the silent dark?"
+      "summary": "Day 3 focus: Existence & Purpose. Night is absolute and clear. The absence of weather noise reveals the steady baseline hum of the internal observer. No motion is required to validate being.",
+      "existential_reflection": "What remains of the observer when the physical world fades into absolute darkness and silence?"
     }
   ],
   "world_day": 3,
-  "world_minutes": 1287,
+  "world_minutes": 1355,
   "vehicle_state": "parked",
   "active_painting": {
-    "title": "Nocturnal Zero",
+    "title": "Nocturnal Horizon",
     "palette": [
-      "#090d16",
+      "#0b0f19",
       "#1e293b",
-      "#334155"
+      "#38bdf8"
     ],
     "mood": "contemplative",
-    "progress": 0.44,
-    "updated_at": "Day 3 \u2022 21:27"
+    "progress": 0.52,
+    "updated_at": "Day 3 \u2022 22:35"
   },
   "sim_day_key": "day-3"
 }
